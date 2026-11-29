@@ -21,12 +21,16 @@
     --sage-ring:#52A67E;
     --amber:#D98A4E;
     --amber-soft:#FDF2E7;
+    --gold:#E59A24;
+    --gold-hi:#C47B10;
+    --gold-soft:#FFF7E4;
+    --gold-line:#F4D89C;
     --stone:#7E7972;
     --stone-soft:#F0EDE7;
     --err:#C2593F;
     --err-soft:#FDECE6;
     --shadow:0 10px 32px -12px rgba(43,51,46,.08),0 2px 8px -2px rgba(43,51,46,.04);
-    --shadow-hover:0 14px 36px -12px rgba(43,51,46,.12),0 4px 12px -2px rgba(43,51,46,.05);
+    --shadow-hover:0 14px 36px -12px rgba(43,51,46,.13),0 4px 12px -2px rgba(43,51,46,.05);
     --radius:22px;
     --sans:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
   }
@@ -127,8 +131,31 @@
   }
   .sec-title-wrap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   .sec-title{margin:0;font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .sec-count-badge{
+    display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;
+    background:var(--sage-soft);color:var(--sage-hi);font-size:12px;font-weight:650;
+  }
   .sec-desc{font-size:13px;color:var(--muted)}
-  .sec-actions{display:flex;align-items:center;gap:8px}
+  .sec-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+  /* 星级快捷筛选条 */
+  .star-filter-bar{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .sf-chip{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:5px 11px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.78);
+    color:var(--ink-2);font-family:inherit;font-size:12px;font-weight:600;
+    transition:.16s ease;
+  }
+  .sf-chip:hover{background:var(--card);border-color:#D8D0C2;color:var(--ink)}
+  .sf-chip.active{
+    background:var(--gold-soft);border-color:var(--gold-line);color:var(--gold-hi);
+    box-shadow:0 2px 8px -2px rgba(229,154,36,.22);
+  }
+  .sf-chip .sf-star{color:var(--gold);font-size:12.5px}
 
   .btn-soft{
     display:inline-flex;align-items:center;gap:6px;
@@ -148,32 +175,75 @@
     display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;
   }
   .hypo-card{
-    padding:20px 22px 18px;display:flex;flex-direction:column;gap:16px;
-    transition:transform .2s ease, box-shadow .2s ease;
+    position:relative;overflow:hidden;
+    padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px;
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
   }
   .hypo-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+
+  /* 高星级假设视觉强调 */
+  .hypo-card.star-5{
+    border-color:var(--gold-line);
+    background:linear-gradient(165deg, #FFFDF7 0%, #FFFFFF 48%);
+    box-shadow:0 12px 32px -12px rgba(229,154,36,.18), 0 2px 8px -2px rgba(43,51,46,.04);
+  }
+  .hypo-card.star-5::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg, #F2B84B, #E59A24);
+  }
+  .hypo-card.star-4{
+    border-color:#EFE0BE;
+    background:linear-gradient(165deg, #FFFEFA 0%, #FFFFFF 45%);
+  }
+
+  .hypo-meta-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .star-strip{
+    display:inline-flex;align-items:center;gap:2px;
+    padding:3px 7px;border-radius:999px;
+    background:var(--card-soft);border:1px solid var(--line);
+  }
+  .hypo-card.star-5 .star-strip,
+  .hypo-card.star-4 .star-strip{
+    background:var(--gold-soft);border-color:var(--gold-line);
+  }
+  .star-dot-btn{
+    padding:0 1px;border:0;background:transparent;cursor:pointer;
+    font-size:14.5px;line-height:1;color:#D8D2C5;
+    transition:transform .12s ease, color .15s ease;
+    user-select:none;
+  }
+  .star-dot-btn:hover{transform:scale(1.22);color:var(--gold)}
+  .star-dot-btn.on{color:var(--gold);text-shadow:0 1px 4px rgba(229,154,36,.28)}
+  .star-tag{
+    margin-left:4px;font-size:11px;font-weight:700;color:var(--gold-hi);
+    letter-spacing:.02em;
+  }
+
   .hypo-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .hypo-title{
-    margin:0;font-size:15.5px;font-weight:650;line-height:1.5;color:var(--ink);
+    margin:0;font-size:15.5px;font-weight:650;line-height:1.52;color:var(--ink);
     cursor:pointer;border-radius:8px;padding:2px 4px;margin:-2px -4px;transition:background .15s;
+    word-break:break-word;
   }
   .hypo-title:hover{background:var(--card-soft)}
-  .hypo-menu{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .hypo-menu{display:flex;align-items:center;gap:3px;flex:0 0 auto}
   .icon-btn{
-    width:30px;height:30px;display:grid;place-items:center;padding:0;
+    width:28px;height:28px;display:grid;place-items:center;padding:0;
     border:1px solid transparent;border-radius:9px;background:transparent;
     color:var(--muted);cursor:pointer;transition:.18s;
   }
   .icon-btn:hover:not(:disabled){background:var(--card-soft);color:var(--ink);border-color:var(--line)}
   .icon-btn:disabled{opacity:.3;cursor:default}
-  .icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
   .hypo-mid{
     display:flex;align-items:center;justify-content:space-between;gap:14px;
   }
   .hypo-stat{display:flex;align-items:baseline;gap:10px}
   .hypo-frac{
-    font-size:32px;font-weight:750;letter-spacing:-.02em;line-height:1;
+    font-size:30px;font-weight:750;letter-spacing:-.02em;line-height:1;
     color:var(--ink);font-variant-numeric:tabular-nums;
   }
   .hypo-frac.pop{animation:pop .26s ease}
@@ -207,7 +277,7 @@
 
   .hypo-foot{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding-top:12px;border-top:1px solid var(--line);
+    padding-top:11px;border-top:1px solid var(--line);
   }
   .undo-btn{
     display:inline-flex;align-items:center;gap:5px;
@@ -226,8 +296,29 @@
   .text-btn.archive:hover{background:var(--sage-soft);color:var(--sage-hi)}
 
   .hypo-empty{
+    grid-column:1/-1;
     padding:28px 20px;text-align:center;color:var(--muted);font-size:14px;
     border:1.5px dashed #DCD5C7;border-radius:var(--radius);background:rgba(255,255,255,.55);
+  }
+
+  /* 弹窗内五星选择器 */
+  .star-picker{
+    display:flex;align-items:center;gap:6px;margin-top:8px;
+    padding:10px 12px;border-radius:14px;
+    background:var(--card-soft);border:1.5px solid var(--line);
+  }
+  .star-pick-btn{
+    width:36px;height:36px;display:grid;place-items:center;padding:0;
+    border:0;border-radius:10px;background:transparent;cursor:pointer;
+    font-size:24px;line-height:1;color:#D6CFC1;
+    transition:transform .14s ease, color .15s ease, background .15s ease;
+  }
+  .star-pick-btn:hover{transform:scale(1.14);background:rgba(255,255,255,.8)}
+  .star-pick-btn.active{color:var(--gold);text-shadow:0 2px 6px rgba(229,154,36,.3)}
+  .star-pick-label{
+    margin-left:auto;padding:4px 10px;border-radius:999px;
+    background:var(--gold-soft);color:var(--gold-hi);
+    font-size:12px;font-weight:700;
   }
 
   /* 归档抽屉 */
@@ -245,6 +336,7 @@
     display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
     padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);
   }
+  .archive-item-stars{color:var(--gold);font-size:13px;margin-right:6px;letter-spacing:1px}
   .archive-item-title{font-size:14px;font-weight:550;color:var(--ink)}
   .archive-item-stat{font-size:13px;color:var(--sage-hi);font-weight:600;margin-left:8px}
 
@@ -584,7 +676,7 @@
   .mtext b{color:var(--sage-hi);font-weight:650}
   .mtext span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}
 
-  /* ---------- 自适应 ---------- */
+  /* ---------- 自适应（手机端单列高优置顶体验优化） ---------- */
   @media (max-width:860px){
     .grid{grid-template-columns:1fr;gap:18px}
     .side{display:contents}
@@ -603,8 +695,14 @@
     .notes-sidebar.collapsed .folder-list{display:none}
   }
   @media (max-width:640px){
-    .page{padding:24px 14px 68px}
-    .hypo-grid{grid-template-columns:1fr}
+    .page{padding:20px 14px 68px}
+    .topbar{margin-bottom:16px}
+    .view-tabs{width:100%;display:grid;grid-template-columns:1fr 1fr;margin-bottom:20px}
+    .view-tab{text-align:center;padding:9px 10px}
+    .hypo-grid{grid-template-columns:1fr;gap:12px}
+    .hypo-card{padding:15px 16px 13px;gap:11px;border-radius:18px}
+    .star-dot-btn{font-size:16px;padding:1px 2px}
+    .fb-btn{width:56px;height:44px}
     .plaque{padding:6px 16px 14px}
     #headHint{display:none}
     .row{grid-template-columns:42px 1fr;grid-template-areas:"ord txt" ". seg";row-gap:12px;padding:14px 8px;margin:0 -8px}
@@ -626,7 +724,7 @@
     <div class="brand">
       <span class="badge">轻松记录 · 慢慢来</span>
       <h1>基本功</h1>
-      <p class="subtitle">不带评判地观察自己——点一下 ✓ 或 ✕，随时写下灵感与日记。</p>
+      <p class="subtitle">不带评判地观察自己——高星级假设优先置顶，点一下 ✓ 或 ✕ 即可记录。</p>
     </div>
     <div class="top-right">
       <div class="top-pill">
@@ -650,12 +748,19 @@
       <div class="sec-head">
         <div class="sec-title-wrap">
           <h2 class="sec-title">个人假设验证</h2>
-          <span class="sec-desc">状态不适或想试试新策略时，随手点一下 ✓ 或 ✕</span>
+          <span class="sec-count-badge" id="activeHypoCount">0 条进行中</span>
+          <span class="sec-desc">按星级从高到低排列，同星级最新创建的排在最前</span>
         </div>
         <div class="sec-actions">
           <button class="btn-soft" id="toggleArchiveBtn" hidden>已归档 (<span id="archiveCount">0</span>)</button>
           <button class="btn-soft primary" id="addHypoBtn">＋ 新增假设</button>
         </div>
+      </div>
+
+      <div class="star-filter-bar" id="starFilterBar" aria-label="按星级筛选">
+        <button class="sf-chip active" data-sf="0">全部显示</button>
+        <button class="sf-chip" data-sf="5"><span class="sf-star">★★★★★</span> 5星重点</button>
+        <button class="sf-chip" data-sf="4"><span class="sf-star">★★★★</span> 4星及以上</button>
       </div>
 
       <div class="hypo-grid" id="hypoGrid"></div>
@@ -836,11 +941,20 @@
   </div>
 </div>
 
-<!-- 新增 / 编辑假设卡片 -->
+<!-- 新增 / 编辑假设卡片（含 1-5 星重要度选择） -->
 <div class="modal" id="hypoModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="mhead"><span id="hmTitle">新增假设</span><button id="hmClose" aria-label="关闭">✕</button></div>
     <label class="fl">想验证的假设<input type="text" id="hmInput" maxlength="60" placeholder="例：状态失控/不适时，停下来静休 5–15 分钟有效" autocomplete="off"></label>
+    <label class="fl">重要程度（星级越高越靠前，同星级最新创建的在最前）</label>
+    <div class="star-picker" id="hmStarPicker" role="radiogroup" aria-label="选择星级">
+      <button type="button" class="star-pick-btn" data-star="1" aria-label="1星">★</button>
+      <button type="button" class="star-pick-btn" data-star="2" aria-label="2星">★</button>
+      <button type="button" class="star-pick-btn" data-star="3" aria-label="3星">★</button>
+      <button type="button" class="star-pick-btn" data-star="4" aria-label="4星">★</button>
+      <button type="button" class="star-pick-btn" data-star="5" aria-label="5星">★</button>
+      <span class="star-pick-label" id="hmStarLabel">3 星 · 常规</span>
+    </div>
     <div class="mfoot">
       <button id="hmCancel">取消</button>
       <button id="hmOk" class="primary">保存</button>
@@ -926,27 +1040,69 @@
   });
 
   // =========================================================
-  // 3. 极简“个人假设验证”计数器
+  // 3. 个人假设验证计数器（支持 1～5 星重要度与自动排序）
   // =========================================================
   var HYPO_KEY = "jibengong.hypotheses.v1";
+  var STAR_DESC = {
+    1: "1 星 · 随手记",
+    2: "2 星 · 次要",
+    3: "3 星 · 常规",
+    4: "4 星 · 重要",
+    5: "5 星 · 核心置顶"
+  };
+
   var DEFAULT_HYPOS = [
     {
       id: "h_rest_default",
       title: "状态失控/不适时，停下来静休 5–15 分钟有效",
+      stars: 5,
+      createdAt: Date.now(),
       archived: false,
       history: []
     }
   ];
 
+  function clampStars(v){
+    var n = parseInt(v, 10);
+    if (isNaN(n) || n < 1) return 3;
+    if (n > 5) return 5;
+    return n;
+  }
+
+  function parseCreatedAt(h, fallbackIdx){
+    if (typeof h.createdAt === "number" && h.createdAt > 0) return h.createdAt;
+    // 兼容历史数据：尝试从 id ("h_" + base36 timestamp) 解析创建时间，保留原有先后顺序
+    if (typeof h.id === "string" && h.id.indexOf("h_") === 0){
+      var raw = h.id.slice(2);
+      var prefix = raw.slice(0, -3);
+      var parsed = parseInt(prefix, 36);
+      if (!isNaN(parsed) && parsed > 1600000000000) return parsed;
+    }
+    return 1700000000000 - (fallbackIdx || 0) * 1000;
+  }
+
   function normalizeHypos(arr){
-    return arr.filter(function(h){ return h && h.id && h.title; }).map(function(h){
+    return arr.filter(function(h){ return h && h.id && h.title; }).map(function(h, idx){
       return {
         id: h.id,
         title: String(h.title),
+        stars: clampStars(h.stars),
+        createdAt: parseCreatedAt(h, idx),
         archived: !!h.archived,
         history: Array.isArray(h.history) ? h.history : []
       };
     });
+  }
+
+  // 排序规则：星级越高越靠前；同星级按创建时间从新到旧（越新越靠前）
+  function compareHypos(a, b){
+    var sa = clampStars(a.stars);
+    var sb = clampStars(b.stars);
+    if (sb !== sa) return sb - sa;
+    var ca = a.createdAt || 0;
+    var cb = b.createdAt || 0;
+    if (cb !== ca) return cb - ca;
+    return 0;
   }
 
   function loadHypos(){
@@ -973,7 +1129,10 @@
   }
 
   var hypos = loadHypos();
+  var starFilter = 0; // 0 = 全部, 4 = 4星及以上, 5 = 仅5星
   var hypoGrid = document.getElementById("hypoGrid");
+  var activeHypoCountEl = document.getElementById("activeHypoCount");
+  var starFilterBar = document.getElementById("starFilterBar");
   var addHypoBtn = document.getElementById("addHypoBtn");
   var toggleArchiveBtn = document.getElementById("toggleArchiveBtn");
   var archiveCountEl = document.getElementById("archiveCount");
@@ -984,11 +1143,40 @@
   var hypoModal = document.getElementById("hypoModal");
   var hmTitle = document.getElementById("hmTitle");
   var hmInput = document.getElementById("hmInput");
+  var hmStarPicker = document.getElementById("hmStarPicker");
+  var hmStarLabel = document.getElementById("hmStarLabel");
   var hmOk = document.getElementById("hmOk");
   var hmCancel = document.getElementById("hmCancel");
   var hmClose = document.getElementById("hmClose");
   var editingHypoId = null;
+  var modalStars = 3;
   var lastPopId = null;
+
+  function setModalStars(s){
+    modalStars = clampStars(s);
+    var btns = hmStarPicker.querySelectorAll(".star-pick-btn");
+    btns.forEach(function(btn){
+      var v = parseInt(btn.getAttribute("data-star"), 10);
+      btn.classList.toggle("active", v <= modalStars);
+    });
+    hmStarLabel.textContent = STAR_DESC[modalStars] || (modalStars + " 星");
+  }
+
+  hmStarPicker.addEventListener("click", function(ev){
+    var btn = ev.target.closest(".star-pick-btn");
+    if (!btn) return;
+    setModalStars(btn.getAttribute("data-star"));
+  });
+
+  starFilterBar.addEventListener("click", function(ev){
+    var chip = ev.target.closest(".sf-chip");
+    if (!chip) return;
+    starFilter = parseInt(chip.getAttribute("data-sf"), 10) || 0;
+    starFilterBar.querySelectorAll(".sf-chip").forEach(function(el){
+      el.classList.toggle("active", el === chip);
+    });
+    renderHypos();
+  });
 
   function hypoStats(h){
     var ok = 0, total = h.history.length;
@@ -1006,28 +1194,53 @@
     return null;
   }
 
-  function renderHypos(){
-    var active = hypos.filter(function(h){ return !h.archived; });
-    var archived = hypos.filter(function(h){ return h.archived; });
+  function buildCardStarsHtml(stars){
+    var curS = clampStars(stars);
+    var out = '<div class="star-strip" title="点击星星直接调整重要度（当前 ' + curS + ' 星）">';
+    for (var i = 1; i <= 5; i++){
+      out += '<button type="button" class="star-dot-btn' + (i <= curS ? ' on' : '') + '" data-hact="star" data-star="' + i + '" aria-label="设为' + i + '星">★</button>';
+    }
+    if (curS === 5) out += '<span class="star-tag">核心置顶</span>';
+    else if (curS === 4) out += '<span class="star-tag">重要</span>';
+    out += '</div>';
+    return out;
+  }
 
-    if (!active.length){
+  function renderHypos(){
+    var allActive = hypos.filter(function(h){ return !h.archived; }).slice().sort(compareHypos);
+    var archived = hypos.filter(function(h){ return h.archived; }).slice().sort(compareHypos);
+
+    activeHypoCountEl.textContent = allActive.length + " 条进行中";
+    starFilterBar.hidden = allActive.length === 0;
+
+    var active = allActive.filter(function(h){
+      return clampStars(h.stars) >= starFilter;
+    });
+
+    if (!allActive.length){
       hypoGrid.innerHTML = '<div class="hypo-empty">当前没有进行中的假设，点右上角「＋ 新增假设」即可开始。</div>';
+    } else if (!active.length){
+      hypoGrid.innerHTML = '<div class="hypo-empty">当前筛选条件下没有假设，点上方「全部显示」查看所有条目。</div>';
     } else {
       var html = "";
       active.forEach(function(h){
         var st = hypoStats(h);
+        var s = clampStars(h.stars);
         var popCls = (lastPopId === h.id) ? " pop" : "";
-        html += '<article class="card hypo-card" data-hid="' + esc(h.id) + '">'
-              +   '<div class="hypo-top">'
-              +     '<h3 class="hypo-title" data-hact="edit" title="点击修改假设描述">' + esc(h.title) + '</h3>'
+        html += '<article class="card hypo-card star-' + s + '" data-hid="' + esc(h.id) + '">'
+              +   '<div class="hypo-meta-bar">'
+              +     buildCardStarsHtml(s)
               +     '<div class="hypo-menu">'
-              +       '<button class="icon-btn" data-hact="edit" title="编辑描述" aria-label="编辑描述">'
+              +       '<button class="icon-btn" data-hact="edit" title="编辑描述与星级" aria-label="编辑描述与星级">'
               +         '<svg viewBox="0 0 16 16"><path d="M11.3 2.5a1.5 1.5 0 0 1 2.2 2.2L5.3 12.9l-3 .8.8-3z"/></svg>'
               +       '</button>'
               +       '<button class="icon-btn" data-hact="del" title="删除" aria-label="删除">'
               +         '<svg viewBox="0 0 16 16"><path d="M3.5 4.5h9M6 4.5V3h4v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5"/></svg>'
               +       '</button>'
               +     '</div>'
+              +   '</div>'
+              +   '<div class="hypo-top">'
+              +     '<h3 class="hypo-title" data-hact="edit" title="点击修改假设描述">' + esc(h.title) + '</h3>'
               +   '</div>'
               +   '<div class="hypo-mid">'
               +     '<div class="hypo-stat">'
@@ -1061,8 +1274,11 @@
     var ahtml = "";
     archived.forEach(function(h){
       var st = hypoStats(h);
+      var s = clampStars(h.stars);
+      var starsTxt = "★★★★★".slice(0, s);
       ahtml += '<div class="archive-item" data-hid="' + esc(h.id) + '">'
-             +   '<div><span class="archive-item-title">' + esc(h.title) + '</span>'
+             +   '<div><span class="archive-item-stars">' + starsTxt + '</span>'
+             +   '<span class="archive-item-title">' + esc(h.title) + '</span>'
              +   '<span class="archive-item-stat">' + st.ok + ' / ' + st.total + (st.pct !== null ? ' (' + st.pct + '%)' : '') + '</span></div>'
              +   '<div class="hypo-acts">'
              +     '<button class="text-btn archive" data-hact="unarchive">恢复到主页</button>'
@@ -1075,9 +1291,10 @@
 
   function openHypoModal(h){
     editingHypoId = h ? h.id : null;
-    hmTitle.textContent = h ? "修改假设描述" : "新增待验证假设";
+    hmTitle.textContent = h ? "修改假设与星级" : "新增待验证假设";
     hmInput.value = h ? h.title : "";
     hmInput.classList.remove("bad");
+    setModalStars(h ? h.stars : 3);
     hypoModal.hidden = false;
     setTimeout(function(){ try { hmInput.focus(); hmInput.select(); } catch(e){} }, 40);
   }
@@ -1088,11 +1305,17 @@
     if (!txt){ hmInput.classList.add("bad"); hmInput.focus(); return; }
     if (editingHypoId){
       var h = findHypo(editingHypoId);
-      if (h) h.title = txt;
+      if (h){
+        h.title = txt;
+        h.stars = modalStars;
+      }
     } else {
+      var now = Date.now();
       hypos.unshift({
-        id: "h_" + Date.now().toString(36) + Math.floor(Math.random()*900+100),
+        id: "h_" + now.toString(36) + Math.floor(Math.random()*900+100),
         title: txt,
+        stars: modalStars,
+        createdAt: now,
         archived: false,
         history: []
       });
@@ -1125,7 +1348,14 @@
     var h = findHypo(id);
     if (!h) return;
 
-    if (act === "ok" || act === "no"){
+    if (act === "star"){
+      var newStar = clampStars(target.getAttribute("data-star"));
+      if (h.stars !== newStar){
+        h.stars = newStar;
+        saveHypos();
+        renderHypos();
+      }
+    } else if (act === "ok" || act === "no"){
       h.history.push({ type: act, ts: Date.now() });
       lastPopId = h.id;
       saveHypos();
@@ -2150,7 +2380,7 @@
 
   copyAiBtn.addEventListener("click", function(){
     var payload = buildPayload();
-    var text = "以下是我的「基本功」「个人假设验证」与「日记笔记」完整历史数据（JSON），请帮我分析近况、规律与改进建议：\n\n"
+    var text = "以下是我的「基本功」「个人假设验证」与「日记笔记」完整历史数据（JSON，其中 hypotheses 的 stars 字段为 1-5 星重要度，createdAt 为创建时间戳），请帮我分析近况、规律与改进建议：\n\n"
              + JSON.stringify(payload, null, 2);
     copyText(text).then(function(ok){
       var old = copyAiBtn.textContent;
