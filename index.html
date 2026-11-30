@@ -172,7 +172,286 @@
   .btn-soft.active{background:var(--sage-soft);border-color:#BFE0CE;color:var(--sage-hi)}
 
   .hypo-grid{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;
+  }
+  .hypo-card{
+    position:relative;overflow:hidden;
+    padding:18px 20px 15px;display:flex;flex-direction:column;gap:13px;
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .hypo-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+
+  /* 高星级假设视觉强调 */
+  .hypo-card.star-5{
+    border-color:var(--gold-line);
+    background:linear-gradient(165deg, #FFFDF7 0%, #FFFFFF 48%);
+    box-shadow:0 12px 32px -12px rgba(229,154,36,.18), 0 2px 8px -2px rgba(43,51,46,.04);
+  }
+  .hypo-card.star-5::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg, #F2B84B, #E59A24);
+  }
+  .hypo-card.star-4{
+    border-color:#EFE0BE;
+    background:linear-gradient(165deg, #FFFEFA 0%, #FFFFFF 45%);
+  }
+
+  .hypo-meta-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .star-strip{
+    display:inline-flex;align-items:center;gap:2px;
+    padding:3px 7px;border-radius:999px;
+    background:var(--card-soft);border:1px solid var(--line);
+  }
+  .hypo-card.star-5 .star-strip,
+  .hypo-card.star-4 .star-strip{
+    background:var(--gold-soft);border-color:var(--gold-line);
+  }
+  .star-dot-btn{
+    padding:0 1px;border:0;background:transparent;cursor:pointer;
+    font-size:14.5px;line-height:1;color:#D8D2C5;
+    transition:transform .12s ease, color .15s ease;
+    user-select:none;
+  }
+  .star-dot-btn:hover{transform:scale(1.22);color:var(--gold)}
+  .star-dot-btn.on{color:var(--gold);text-shadow:0 1px 4px rgba(229,154,36,.28)}
+  .star-tag{
+    margin-left:4px;font-size:11px;font-weight:700;color:var(--gold-hi);
+    letter-spacing:.02em;
+  }
+
+  /* 左 → 中 → 右 结构化因果容器 */
+  .causal-box{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    gap:10px;
+    align-items:stretch;
+    cursor:pointer;
+    border-radius:14px;
+  }
+  .causal-box.single-col{
+    grid-template-columns:1fr;
+  }
+  .causal-pane{
+    padding:10px 12px;
+    border-radius:13px;
+    background:var(--card-soft);
+    border:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:5px;
+    min-width:0;
+    transition:border-color .18s, background .18s;
+  }
+  .causal-box:hover .causal-pane{
+    border-color:#DCD4C4;
+  }
+  .causal-pane.effect{
+    background:rgba(231,244,237,.42);
+    border-color:#D3E8DC;
+  }
+  .causal-pane.effect.neg{
+    background:rgba(253,242,231,.55);
+    border-color:#F0DBC4;
+  }
+  .causal-kicker{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.04em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  .causal-pane.effect .causal-kicker{color:var(--sage-hi)}
+  .causal-pane.effect.neg .causal-kicker{color:var(--amber)}
+
+  .causal-list{
+    margin:0;padding:0;list-style:none;
+    display:flex;flex-direction:column;gap:5px;
+    font-size:13.5px;line-height:1.55;color:var(--ink);
+  }
+  .causal-list li{
+    position:relative;
+    word-break:break-word;
+  }
+  .causal-list.has-bullets li{
+    padding-left:13px;
+  }
+  .causal-list.has-bullets li::before{
+    content:"•";
+    position:absolute;left:0;top:0;
+    color:var(--sage);font-weight:800;
+  }
+  .causal-pane.effect.neg .causal-list.has-bullets li::before{
+    color:var(--amber);
+  }
+  .kw-lead{
+    font-weight:750;
+    color:var(--ink);
+    background:rgba(61,139,104,.11);
+    padding:1px 5px;
+    border-radius:5px;
+    margin-right:3px;
+  }
+  .causal-pane.effect.neg .kw-lead{
+    background:rgba(217,138,78,.15);
+    color:#9A5420;
+  }
+
+  .causal-rel{
+    align-self:center;
+    display:inline-flex;align-items:center;justify-content:center;gap:3px;
+    padding:5px 9px;border-radius:999px;
+    background:var(--sage-soft);border:1px solid #C6E3D3;
+    color:var(--sage-hi);font-size:11.5px;font-weight:700;
+    white-space:nowrap;
+  }
+  .causal-rel.neg{
+    background:var(--amber-soft);border-color:#F2D5B8;color:#B56328;
+  }
+  .causal-rel .rel-arrow{font-size:12px;opacity:.85}
+
+  .hypo-menu{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+  .icon-btn{
+    width:28px;height:28px;display:grid;place-items:center;padding:0;
+    border:1px solid transparent;border-radius:9px;background:transparent;
+    color:var(--muted);cursor:pointer;transition:.18s;
+  }
+  .icon-btn:hover:not(:disabled){background:var(--card-soft);color:var(--ink);border-color:var(--line)}
+  .icon-btn:disabled{opacity:.3;cursor:default}
+  .icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  .hypo-mid{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .hypo-stat{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .hypo-stat-tag{
+    font-size:11.5px;font-weight:600;color:var(--muted);
+  }
+  .hypo-frac{
+    font-size:28px;font-weight:750;letter-spacing:-.02em;line-height:1;
+    color:var(--ink);font-variant-numeric:tabular-nums;
+  }
+  .hypo-frac.pop{animation:pop .26s ease}
+  .hypo-rate{
+    padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;
+    background:var(--sage-soft);color:var(--sage-hi);font-variant-numeric:tabular-nums;
+  }
+  .hypo-rate.neutral{background:var(--stone-soft);color:var(--stone)}
+
+  .hypo-btns{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+  .fb-btn{
+    width:52px;height:42px;display:grid;place-items:center;padding:0;
+    border-radius:13px;cursor:pointer;font-family:inherit;font-size:19px;font-weight:700;
+    transition:transform .12s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    user-select:none;
+  }
+  .fb-btn:active{transform:scale(.93)}
+  .fb-btn.ok{
+    border:1.5px solid #BEE2CE;background:var(--sage-soft);color:var(--sage-hi);
+  }
+  .fb-btn.ok:hover{
+    background:var(--sage);border-color:var(--sage);color:#FFF;
+    box-shadow:0 6px 16px -4px rgba(61,139,104,.35);
+  }
+  .fb-btn.no{
+    border:1.5px solid #E2DDD3;background:var(--stone-soft);color:var(--stone);
+  }
+  .fb-btn.no:hover{
+    background:#DED8CD;border-color:#CFC8BB;color:var(--ink);
+  }
+
+  /* 轻量对照行（前提未做时的 ✓ / ✕） */
+  .hypo-ctrl-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 11px;border-radius:11px;
+    background:var(--card-soft);border:1px dashed #DFD9CC;
+  }
+  .ctrl-info{
+    display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);
+  }
+  .ctrl-label{font-weight:600;color:var(--muted)}
+  .ctrl-stat{
+    font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;
+  }
+  .ctrl-btns{display:flex;align-items:center;gap:7px}
+  .ctrl-btn{
+    width:34px;height:27px;display:grid;place-items:center;padding:0;
+    border-radius:8px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+    user-select:none;
+  }
+  .ctrl-btn:active{transform:scale(.92)}
+  .ctrl-btn.ok{
+    border:1px solid #C8E3D4;background:#F1F9F4;color:var(--sage-hi);
+  }
+  .ctrl-btn.ok:hover{background:var(--sage);border-color:var(--sage);color:#FFF}
+  .ctrl-btn.no{
+    border:1px solid #DFD9CE;background:#FFFFFF;color:var(--stone);
+  }
+  .ctrl-btn.no:hover{background:#DED8CD;border-color:#CFC8BB;color:var(--ink)}
+
+  .hypo-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding-top:10px;border-top:1px solid var(--line);
+  }
+  .undo-btn{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 10px;border-radius:9px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card-soft);color:var(--ink-2);
+    font-family:inherit;font-size:12px;font-weight:550;transition:.18s;
+  }
+  .undo-btn:hover:not(:disabled){background:#ECE8DE;color:var(--ink)}
+  .undo-btn:disabled{opacity:.38;cursor:default}
+  .hypo-acts{display:flex;align-items:center;gap:6px}
+  .text-btn{
+    padding:4px 8px;border:0;border-radius:8px;background:transparent;
+    color:var(--muted);font-family:inherit;font-size:12px;cursor:pointer;transition:.16s;
+  }
+  .text-btn:hover{background:var(--card-soft);color:var(--ink)}
+  .text-btn.archive:hover{background:var(--sage-soft);color:var(--sage-hi)}
+
+  .hypo-empty{
+    grid-column:1/-1;
+    padding:28px 20px;text-align:center;color:var(--muted);font-size:14px;
+    border:1.5px dashed #DCD5C7;border-radius:var(--radius);background:rgba(255,255,255,.55);
+  }
+
+  /* 弹窗内五星选择器与因果输入 */
+  .star-picker{
+    display:flex;align-items:center;gap:6px;margin-top:8px;
+    padding:10px 12px;border-radius:14px;
+    background:var(--card-soft);border:1.5px solid var(--line);
+  }
+  .star-pick-btn{
+    width:36px;height:36px;display:grid;place-items:center;padding:0;
+    border:0;border-radius:10px;background:transparent;cursor:pointer;
+    font-size:24px;line-height:1;color:#D6CFC1;
+    transition:transform .14s ease, color .15s ease, background .15s ease;
+  }
+  .star-pick-btn:hover{transform:scale(1.14);background:rgba(255,255,255,.8)}
+  .star-pick-btn.active{color:var(--gold);text-shadow:0 2px 6px rgba(229,154,36,.3)}
+  .star-pick-label{
+    margin-left:auto;padding:4px 10px;border-radius:999px;
+    background:var(--gold-soft);color:var(--gold-hi);
+    font-size:12px;font-weight:700;
+  }
+  .rel-pills{
+    display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;
+  }
+  .rel-pill-btn{
+    padding:7px 13px;border-radius:11px;cursor:pointer;
+    border:1.5px solid var(--line);background:var(--card-soft);
+    color:var(--ink-2);font-family:inherit;font-size:13px;font-weight:600;
+    transition:.15s;
+  }
+  .rel-pill-btn:hover{background:#EFECE3;color:var(--ink)}
+  .rel-pill-btn.active{
+    background:var(--sage-soft);border-color:var(--sage);color:var(--sage-hi);
+  }
+  .rel-pill-btn.neg.active{
+    background:var(--amber-soft);border-color:var(--amber);color:#B56328;
   }
   .hypo-card{
     position:relative;overflow:hidden;
@@ -700,9 +979,13 @@
     .view-tabs{width:100%;display:grid;grid-template-columns:1fr 1fr;margin-bottom:20px}
     .view-tab{text-align:center;padding:9px 10px}
     .hypo-grid{grid-template-columns:1fr;gap:12px}
-    .hypo-card{padding:15px 16px 13px;gap:11px;border-radius:18px}
+    .hypo-card{padding:15px 15px 13px;gap:11px;border-radius:18px}
+    /* 手机端自动切换为 上(因) ↓ 中(连接词) ↓ 下(果) 纵向因果流 */
+    .causal-box{grid-template-columns:1fr;gap:6px}
+    .causal-rel{justify-self:start}
+    .causal-rel .rel-arrow{transform:rotate(90deg);display:inline-block}
     .star-dot-btn{font-size:16px;padding:1px 2px}
-    .fb-btn{width:56px;height:44px}
+    .fb-btn{width:54px;height:42px}
     .plaque{padding:6px 16px 14px}
     #headHint{display:none}
     .row{grid-template-columns:42px 1fr;grid-template-areas:"ord txt" ". seg";row-gap:12px;padding:14px 8px;margin:0 -8px}
@@ -941,11 +1224,27 @@
   </div>
 </div>
 
-<!-- 新增 / 编辑假设卡片（含 1-5 星重要度选择） -->
+<!-- 新增 / 编辑假设卡片（左-中-右 结构化因果 + 1-5 星重要度选择） -->
 <div class="modal" id="hypoModal" hidden>
-  <div class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet" role="dialog" aria-modal="true" style="width:min(520px,100%)">
     <div class="mhead"><span id="hmTitle">新增假设</span><button id="hmClose" aria-label="关闭">✕</button></div>
-    <label class="fl">想验证的假设<input type="text" id="hmInput" maxlength="60" placeholder="例：状态失控/不适时，停下来静休 5–15 分钟有效" autocomplete="off"></label>
+    <label class="fl">左侧 · 前提 / 做法（因）
+      <textarea id="hmCause" rows="3" style="min-height:76px;font-size:14px" placeholder="例：&#10;有思路的题：按部就班做&#10;完全没思路的题：直接钻研答案"></textarea>
+    </label>
+    <p class="mhint" style="margin-top:5px">多条分支可换行或用分号隔开；写「场景：做法」会自动加粗高亮冒号前的关键词。</p>
+
+    <label class="fl">中间 · 关系连接词</label>
+    <div class="rel-pills" id="hmRelPills">
+      <button type="button" class="rel-pill-btn active" data-rel="有助于">有助于</button>
+      <button type="button" class="rel-pill-btn" data-rel="能避免">能避免</button>
+      <button type="button" class="rel-pill-btn neg" data-rel="不利于">不利于</button>
+      <button type="button" class="rel-pill-btn neg" data-rel="易导致">易导致</button>
+    </div>
+
+    <label class="fl">右侧 · 设想中的结果（果，可选）
+      <textarea id="hmEffect" rows="3" style="min-height:76px;font-size:14px" placeholder="例：&#10;可能会的题：粗中有细试错&#10;不会做的题：钻研规律口诀"></textarea>
+    </label>
+
     <label class="fl">重要程度（星级越高越靠前，同星级最新创建的在最前）</label>
     <div class="star-picker" id="hmStarPicker" role="radiogroup" aria-label="选择星级">
       <button type="button" class="star-pick-btn" data-star="1" aria-label="1星">★</button>
@@ -1040,7 +1339,7 @@
   });
 
   // =========================================================
-  // 3. 个人假设验证计数器（支持 1～5 星重要度与自动排序）
+  // 3. 个人假设验证计数器（左中右因果 + 双行 ✓/✕ 对照 + 1～5 星排序）
   // =========================================================
   var HYPO_KEY = "jibengong.hypotheses.v1";
   var STAR_DESC = {
@@ -1050,11 +1349,15 @@
     4: "4 星 · 重要",
     5: "5 星 · 核心置顶"
   };
+  var NEG_RELS = { "不利于": true, "易导致": true };
 
   var DEFAULT_HYPOS = [
     {
       id: "h_rest_default",
-      title: "状态失控/不适时，停下来静休 5–15 分钟有效",
+      cause: "状态失控/不适时：停下来静休 5–15 分钟",
+      relation: "有助于",
+      effect: "恢复专注与情绪平稳",
+      title: "状态失控/不适时：停下来静休 5–15 分钟 有助于 恢复专注与情绪平稳",
       stars: 5,
       createdAt: Date.now(),
       archived: false,
@@ -1071,7 +1374,6 @@
 
   function parseCreatedAt(h, fallbackIdx){
     if (typeof h.createdAt === "number" && h.createdAt > 0) return h.createdAt;
-    // 兼容历史数据：尝试从 id ("h_" + base36 timestamp) 解析创建时间，保留原有先后顺序
     if (typeof h.id === "string" && h.id.indexOf("h_") === 0){
       var raw = h.id.slice(2);
       var prefix = raw.slice(0, -3);
@@ -1081,11 +1383,48 @@
     return 1700000000000 - (fallbackIdx || 0) * 1000;
   }
 
+  // 兼容旧单行 title：如果包含连接词则自动拆分成 cause / relation / effect
+  function splitLegacyTitle(rawTitle){
+    var t = String(rawTitle || "").trim();
+    var rels = ["有助于", "不利于", "更容易导致", "易导致", "能避免"];
+    for (var i = 0; i < rels.length; i++){
+      var r = rels[i];
+      var idx = t.indexOf(r);
+      if (idx > 0){
+        var left = t.slice(0, idx).replace(/[，,、\s]+$/, "").trim();
+        var right = t.slice(idx + r.length).replace(/^[，,、\s]+/, "").trim();
+        if (left && right){
+          return { cause: left, relation: (r === "更容易导致" ? "易导致" : r), effect: right };
+        }
+      }
+    }
+    return { cause: t, relation: "有助于", effect: "" };
+  }
+
+  function composeTitle(cause, relation, effect){
+    var c = String(cause || "").trim();
+    var r = String(relation || "有助于").trim();
+    var e = String(effect || "").trim();
+    return e ? (c + " " + r + " " + e) : c;
+  }
+
   function normalizeHypos(arr){
-    return arr.filter(function(h){ return h && h.id && h.title; }).map(function(h, idx){
+    return arr.filter(function(h){ return h && h.id && (h.cause || h.title); }).map(function(h, idx){
+      var cause = h.cause ? String(h.cause).trim() : "";
+      var relation = h.relation ? String(h.relation).trim() : "有助于";
+      var effect = h.effect ? String(h.effect).trim() : "";
+      if (!cause && h.title){
+        var sp = splitLegacyTitle(h.title);
+        cause = sp.cause;
+        relation = sp.relation;
+        effect = sp.effect;
+      }
       return {
         id: h.id,
-        title: String(h.title),
+        cause: cause,
+        relation: relation || "有助于",
+        effect: effect,
+        title: composeTitle(cause, relation, effect),
         stars: clampStars(h.stars),
         createdAt: parseCreatedAt(h, idx),
         archived: !!h.archived,
@@ -1129,7 +1468,7 @@
   }
 
   var hypos = loadHypos();
-  var starFilter = 0; // 0 = 全部, 4 = 4星及以上, 5 = 仅5星
+  var starFilter = 0;
   var hypoGrid = document.getElementById("hypoGrid");
   var activeHypoCountEl = document.getElementById("activeHypoCount");
   var starFilterBar = document.getElementById("starFilterBar");
@@ -1142,7 +1481,9 @@
 
   var hypoModal = document.getElementById("hypoModal");
   var hmTitle = document.getElementById("hmTitle");
-  var hmInput = document.getElementById("hmInput");
+  var hmCause = document.getElementById("hmCause");
+  var hmEffect = document.getElementById("hmEffect");
+  var hmRelPills = document.getElementById("hmRelPills");
   var hmStarPicker = document.getElementById("hmStarPicker");
   var hmStarLabel = document.getElementById("hmStarLabel");
   var hmOk = document.getElementById("hmOk");
@@ -1150,6 +1491,7 @@
   var hmClose = document.getElementById("hmClose");
   var editingHypoId = null;
   var modalStars = 3;
+  var modalRel = "有助于";
   var lastPopId = null;
 
   function setModalStars(s){
@@ -1162,10 +1504,23 @@
     hmStarLabel.textContent = STAR_DESC[modalStars] || (modalStars + " 星");
   }
 
+  function setModalRel(r){
+    modalRel = r || "有助于";
+    hmRelPills.querySelectorAll(".rel-pill-btn").forEach(function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-rel") === modalRel);
+    });
+  }
+
   hmStarPicker.addEventListener("click", function(ev){
     var btn = ev.target.closest(".star-pick-btn");
     if (!btn) return;
     setModalStars(btn.getAttribute("data-star"));
+  });
+
+  hmRelPills.addEventListener("click", function(ev){
+    var btn = ev.target.closest(".rel-pill-btn");
+    if (!btn) return;
+    setModalRel(btn.getAttribute("data-rel"));
   });
 
   starFilterBar.addEventListener("click", function(ev){
@@ -1178,13 +1533,18 @@
     renderHypos();
   });
 
+  // 统计主组（前提已做：ok / no）与对照组（前提未做：ctrl_ok / ctrl_no）
   function hypoStats(h){
-    var ok = 0, total = h.history.length;
-    for (var i = 0; i < total; i++){
-      if (h.history[i].type === "ok") ok++;
+    var ok = 0, total = 0, cOk = 0, cTotal = 0;
+    for (var i = 0; i < h.history.length; i++){
+      var item = h.history[i];
+      if (item.type === "ok"){ ok++; total++; }
+      else if (item.type === "no"){ total++; }
+      else if (item.type === "ctrl_ok"){ cOk++; cTotal++; }
+      else if (item.type === "ctrl_no"){ cTotal++; }
     }
     var pct = total > 0 ? Math.round((ok / total) * 100) : null;
-    return { ok: ok, total: total, pct: pct };
+    return { ok: ok, total: total, pct: pct, cOk: cOk, cTotal: cTotal, allSteps: h.history.length };
   }
 
   function findHypo(id){
@@ -1192,6 +1552,51 @@
       if (hypos[i].id === id) return hypos[i];
     }
     return null;
+  }
+
+  // 把长文本按换行 / 分号 / 句号拆成清晰分点，并把冒号前的场景关键词高亮
+  function formatClauseList(text){
+    var raw = String(text || "").trim();
+    if (!raw) return "";
+    var parts = raw.split(/[\r\n；;。]+/).map(function(s){
+      return s.replace(/^[•·\-\d\.、\s]+/, "").trim();
+    }).filter(Boolean);
+    if (!parts.length) parts = [raw];
+
+    var hasBullets = parts.length > 1;
+    var html = '<ul class="causal-list' + (hasBullets ? ' has-bullets' : '') + '">';
+    parts.forEach(function(p){
+      var m = p.match(/^([^：:]{1,14})([：:])(.*)$/);
+      if (m && m[3].trim()){
+        html += '<li><span class="kw-lead">' + esc(m[1].trim()) + '</span>' + esc(m[3].trim()) + '</li>';
+      } else {
+        html += '<li>' + esc(p) + '</li>';
+      }
+    });
+    html += '</ul>';
+    return html;
+  }
+
+  function buildCausalHtml(h){
+    var isNeg = !!NEG_RELS[h.relation];
+    var hasEffect = !!(h.effect && h.effect.trim());
+    var html = '<div class="causal-box' + (hasEffect ? '' : ' single-col') + '" data-hact="edit" title="点击编辑前提、连接词与设想结果">';
+    html += '<div class="causal-pane cause">'
+          +   '<span class="causal-kicker">前提 / 做法</span>'
+          +   formatClauseList(h.cause)
+          + '</div>';
+    if (hasEffect){
+      html += '<div class="causal-rel' + (isNeg ? ' neg' : '') + '">'
+            +   '<span>' + esc(h.relation || "有助于") + '</span>'
+            +   '<span class="rel-arrow">→</span>'
+            + '</div>';
+      html += '<div class="causal-pane effect' + (isNeg ? ' neg' : '') + '">'
+            +   '<span class="causal-kicker">设想结果</span>'
+            +   formatClauseList(h.effect)
+            + '</div>';
+    }
+    html += '</div>';
+    return html;
   }
 
   function buildCardStarsHtml(stars){
@@ -1231,7 +1636,7 @@
               +   '<div class="hypo-meta-bar">'
               +     buildCardStarsHtml(s)
               +     '<div class="hypo-menu">'
-              +       '<button class="icon-btn" data-hact="edit" title="编辑描述与星级" aria-label="编辑描述与星级">'
+              +       '<button class="icon-btn" data-hact="edit" title="编辑内容与星级" aria-label="编辑内容与星级">'
               +         '<svg viewBox="0 0 16 16"><path d="M11.3 2.5a1.5 1.5 0 0 1 2.2 2.2L5.3 12.9l-3 .8.8-3z"/></svg>'
               +       '</button>'
               +       '<button class="icon-btn" data-hact="del" title="删除" aria-label="删除">'
@@ -1239,25 +1644,34 @@
               +       '</button>'
               +     '</div>'
               +   '</div>'
-              +   '<div class="hypo-top">'
-              +     '<h3 class="hypo-title" data-hact="edit" title="点击修改假设描述">' + esc(h.title) + '</h3>'
-              +   '</div>'
+              +   buildCausalHtml(h)
               +   '<div class="hypo-mid">'
               +     '<div class="hypo-stat">'
+              +       '<span class="hypo-stat-tag">已做验证</span>'
               +       '<span class="hypo-frac' + popCls + '">' + st.ok + ' / ' + st.total + '</span>'
               +       '<span class="hypo-rate' + (st.pct === null ? ' neutral' : '') + '">'
               +         (st.pct === null ? '待验证' : st.pct + '%')
               +       '</span>'
               +     '</div>'
               +     '<div class="hypo-btns">'
-              +       '<button class="fb-btn ok" data-hact="ok" title="有效 / 成功" aria-label="有效">✓</button>'
-              +       '<button class="fb-btn no" data-hact="no" title="无效 / 失败" aria-label="无效">✕</button>'
+              +       '<button class="fb-btn ok" data-hact="ok" title="前提已做，结果符合预期" aria-label="已做且有效">✓</button>'
+              +       '<button class="fb-btn no" data-hact="no" title="前提已做，结果不符合预期" aria-label="已做但无效">✕</button>'
+              +     '</div>'
+              +   '</div>'
+              +   '<div class="hypo-ctrl-bar">'
+              +     '<div class="ctrl-info">'
+              +       '<span class="ctrl-label">未做对照</span>'
+              +       '<span class="ctrl-stat">' + st.cOk + ' / ' + st.cTotal + '</span>'
+              +     '</div>'
+              +     '<div class="ctrl-btns">'
+              +       '<button class="ctrl-btn ok" data-hact="ctrl_ok" title="未做前提，但状态依然好" aria-label="未做但状态好">✓</button>'
+              +       '<button class="ctrl-btn no" data-hact="ctrl_no" title="未做前提，且状态确实差" aria-label="未做且状态差">✕</button>'
               +     '</div>'
               +   '</div>'
               +   '<div class="hypo-foot">'
-              +     '<button class="undo-btn" data-hact="undo"' + (st.total === 0 ? ' disabled' : '') + '>↩ 撤销上一步</button>'
+              +     '<button class="undo-btn" data-hact="undo"' + (st.allSteps === 0 ? ' disabled' : '') + '>↩ 撤销上一步</button>'
               +     '<div class="hypo-acts">'
-              +       '<button class="text-btn" data-hact="reset"' + (st.total === 0 ? ' disabled' : '') + '>清零</button>'
+              +       '<button class="text-btn" data-hact="reset"' + (st.allSteps === 0 ? ' disabled' : '') + '>清零</button>'
               +       '<button class="text-btn archive" data-hact="archive">已验证归档</button>'
               +     '</div>'
               +   '</div>'
@@ -1276,10 +1690,12 @@
       var st = hypoStats(h);
       var s = clampStars(h.stars);
       var starsTxt = "★★★★★".slice(0, s);
+      var label = composeTitle(h.cause, h.relation, h.effect);
       ahtml += '<div class="archive-item" data-hid="' + esc(h.id) + '">'
              +   '<div><span class="archive-item-stars">' + starsTxt + '</span>'
-             +   '<span class="archive-item-title">' + esc(h.title) + '</span>'
-             +   '<span class="archive-item-stat">' + st.ok + ' / ' + st.total + (st.pct !== null ? ' (' + st.pct + '%)' : '') + '</span></div>'
+             +   '<span class="archive-item-title">' + esc(label) + '</span>'
+             +   '<span class="archive-item-stat">已做 ' + st.ok + '/' + st.total + (st.pct !== null ? ' (' + st.pct + '%)' : '')
+             +   (st.cTotal > 0 ? ' · 未做 ' + st.cOk + '/' + st.cTotal : '') + '</span></div>'
              +   '<div class="hypo-acts">'
              +     '<button class="text-btn archive" data-hact="unarchive">恢复到主页</button>'
              +     '<button class="text-btn" data-hact="del">删除</button>'
@@ -1292,28 +1708,37 @@
   function openHypoModal(h){
     editingHypoId = h ? h.id : null;
     hmTitle.textContent = h ? "修改假设与星级" : "新增待验证假设";
-    hmInput.value = h ? h.title : "";
-    hmInput.classList.remove("bad");
+    hmCause.value = h ? (h.cause || "") : "";
+    hmEffect.value = h ? (h.effect || "") : "";
+    hmCause.classList.remove("bad");
+    setModalRel(h ? h.relation : "有助于");
     setModalStars(h ? h.stars : 3);
     hypoModal.hidden = false;
-    setTimeout(function(){ try { hmInput.focus(); hmInput.select(); } catch(e){} }, 40);
+    setTimeout(function(){ try { hmCause.focus(); } catch(e){} }, 40);
   }
   function closeHypoModal(){ hypoModal.hidden = true; editingHypoId = null; }
 
   hmOk.addEventListener("click", function(){
-    var txt = hmInput.value.replace(/\s+/g, " ").trim();
-    if (!txt){ hmInput.classList.add("bad"); hmInput.focus(); return; }
+    var causeTxt = hmCause.value.trim();
+    var effectTxt = hmEffect.value.trim();
+    if (!causeTxt){ hmCause.classList.add("bad"); hmCause.focus(); return; }
     if (editingHypoId){
       var h = findHypo(editingHypoId);
       if (h){
-        h.title = txt;
+        h.cause = causeTxt;
+        h.relation = modalRel;
+        h.effect = effectTxt;
+        h.title = composeTitle(causeTxt, modalRel, effectTxt);
         h.stars = modalStars;
       }
     } else {
       var now = Date.now();
       hypos.unshift({
         id: "h_" + now.toString(36) + Math.floor(Math.random()*900+100),
-        title: txt,
+        cause: causeTxt,
+        relation: modalRel,
+        effect: effectTxt,
+        title: composeTitle(causeTxt, modalRel, effectTxt),
         stars: modalStars,
         createdAt: now,
         archived: false,
@@ -1326,7 +1751,6 @@
   });
   hmCancel.addEventListener("click", closeHypoModal);
   hmClose.addEventListener("click", closeHypoModal);
-  hmInput.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); hmOk.click(); } });
   addHypoBtn.addEventListener("click", function(){ openHypoModal(null); });
 
   toggleArchiveBtn.addEventListener("click", function(){
@@ -1355,7 +1779,7 @@
         saveHypos();
         renderHypos();
       }
-    } else if (act === "ok" || act === "no"){
+    } else if (act === "ok" || act === "no" || act === "ctrl_ok" || act === "ctrl_no"){
       h.history.push({ type: act, ts: Date.now() });
       lastPopId = h.id;
       saveHypos();
@@ -1378,13 +1802,13 @@
       saveHypos();
       renderHypos();
     } else if (act === "reset"){
-      openConfirm("重置计数", "确定把「<b>" + esc(h.title) + "</b>」的计数清零吗？<span>清零后可以重新开始统计。</span>", "清零", function(){
+      openConfirm("重置计数", "确定把「<b>" + esc(h.cause) + "</b>」的所有计数清零吗？<span>包括已做验证与未做对照都会清零。</span>", "清零", function(){
         h.history = [];
         saveHypos();
         renderHypos();
       });
     } else if (act === "del"){
-      openConfirm("删除假设", "确定删除「<b>" + esc(h.title) + "</b>」吗？<span>删除后这条假设和它的计数记录都会移除。</span>", "删除", function(){
+      openConfirm("删除假设", "确定删除「<b>" + esc(h.cause) + "</b>」吗？<span>删除后这条假设和它的计数记录都会移除。</span>", "删除", function(){
         hypos = hypos.filter(function(item){ return item.id !== id; });
         saveHypos();
         renderHypos();
