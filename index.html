@@ -1169,11 +1169,12 @@
     <label class="fl">GitHub Token（只需勾选 gist 权限）
       <input type="password" id="smToken" placeholder="粘贴你的 ghp_... 密钥" autocomplete="off">
     </label>
-    <p class="mhint">密钥只保存在当前设备浏览器里，不会上传到网页源码中。首次连接会自动创建一个只有你可见的私有 Gist；在手机上填同一个密钥，会自动识别并连上同一份数据。</p>
+    <p class="mhint">密钥只保存在当前设备浏览器里，不会上传到网页源码中。输入或修改内容会先秒存到本地，停顿片刻后再合并推送到私有 Gist，避免触发 GitHub 限流。</p>
     <div class="sync-msg" id="smMsg" hidden></div>
     <div class="mfoot">
       <button id="smDisconnect" class="danger" hidden>断开同步</button>
       <button id="smPull" hidden>从云端拉取</button>
+      <button id="smPush" hidden>立即推送</button>
       <button id="smCancel">关闭</button>
       <button id="smSave" class="primary">连接并同步</button>
     </div>
@@ -2305,7 +2306,7 @@
   function saveNotes(skipSync){
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch(e){}
     updateVaultStat();
-    if (!skipSync){ touchLocal(); schedulePush(); }
+    if (!skipSync){ touchLocal(); schedulePush(15000); }
   }
   function savePosState(){
     if (activeNoteId){
@@ -2857,8 +2858,10 @@
 
   // GitHub 私有 Gist 云同步
   var SYNC_KEY = "jibengong.sync.v1";
+  var RATELIMIT_KEY = "jibengong.ratelimit.v1";
   var GIST_FILE = "jibengong-cloud-data.json";
   var GIST_DESC = "基本功与假设验证 · 云同步数据";
+  var MIN_PUSH_GAP_MS = 10000;
 
   var syncPill = document.getElementById("syncPill");
   var syncText = document.getElementById("syncText");
@@ -2867,6 +2870,7 @@
   var smMsg = document.getElementById("smMsg");
   var smSave = document.getElementById("smSave");
   var smPull = document.getElementById("smPull");
+  var smPush = document.getElementById("smPush");
   var smDisconnect = document.getElementById("smDisconnect");
   var smCancel = document.getElementById("smCancel");
   var smClose = document.getElementById("smClose");
@@ -2884,8 +2888,29 @@
   function saveSyncCfg(cfg){
     try { localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); } catch(e){}
   }
+  function loadRateLimitUntil(){
+    try {
+      var v = parseInt(localStorage.getItem(RATELIMIT_KEY) || "0", 10) || 0;
+      return v > Date.now() ? v : 0;
+    } catch(e){ return 0; }
+  }
+  function saveRateLimitUntil(ts){
+    rateLimitUntil = ts || 0;
+    try {
+      if (rateLimitUntil > Date.now()) localStorage.setItem(RATELIMIT_KEY, String(rateLimitUntil));
+      else localStorage.removeItem(RATELIMIT_KEY);
+    } catch(e){}
+  }
+
   var syncCfg = loadSyncCfg();
   var pushTimer = null;
+  var cooldownTimer = null;
+  var pushInFlight = false;
+  var pendingPush = false;
+  var lastPushAt = 0;
+  var lastSyncedDigest = "";
+  var cooldownStrikes = 0;
+  var rateLimitUntil = loadRateLimitUntil();
 
   function setSyncUI(state, label){
     syncPill.className = "sync-pill" + (state ? " " + state : "");
@@ -2896,6 +2921,43 @@
     smMsg.className = "sync-msg " + kind;
     smMsg.hidden = false;
   }
+  function fmtClock(ts){
+    var d = new Date(ts);
+    return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function payloadDigest(p){
+    return JSON.stringify([p.items, p.dailyRecords, p.hypotheses, p.folders, p.notes]);
+  }
+  function isCoolingDown(){
+    if (rateLimitUntil && Date.now() < rateLimitUntil) return true;
+    if (rateLimitUntil){
+      saveRateLimitUntil(0);
+    }
+    return false;
+  }
+  function armCooldownTimer(until){
+    if (cooldownTimer) clearTimeout(cooldownTimer);
+    cooldownTimer = setTimeout(function(){
+      cooldownTimer = null;
+      saveRateLimitUntil(0);
+      if (syncCfg.token){
+        if (pendingPush || localUpdatedAt > lastPushAt) pushToGist(true);
+        else pullFromGist(true);
+      }
+    }, Math.min(Math.max(until - Date.now() + 1500, 1500), 65 * 60 * 1000));
+  }
+  function enterCooldown(retryAt, note){
+    cooldownStrikes++;
+    var fallbackMs = Math.min(5 * 60 * 1000 * Math.pow(2, cooldownStrikes - 1), 60 * 60 * 1000);
+    var until = (retryAt && retryAt > Date.now()) ? retryAt : (Date.now() + fallbackMs);
+    saveRateLimitUntil(until);
+    var mins = Math.max(1, Math.ceil((until - Date.now()) / 60000));
+    setSyncUI("err", "本地已存 · 限流冷却至 " + fmtClock(until));
+    if (smMsg && !syncModal.hidden){
+      showSmMsg("err", (note || "请求触发 GitHub 频率限制") + "。本地记录完全安全未丢失，已暂停自动推送约 " + mins + " 分钟（至 " + fmtClock(until) + "），到点会自动恢复。");
+    }
+    armCooldownTimer(until);
+  }
 
   function ghFetch(url, opt){
     var tk = (syncCfg.token || "").replace(/[^\x21-\x7E]/g, "");
@@ -2905,11 +2967,25 @@
     }, (opt && opt.headers) || {});
     return fetch(url, Object.assign({}, opt || {}, { headers: headers })).then(function(res){
       if (!res.ok){
+        var rem = res.headers.get("x-ratelimit-remaining");
+        var resetHdr = res.headers.get("x-ratelimit-reset");
+        var retryAfterHdr = res.headers.get("retry-after");
         return res.text().then(function(body){
           var msg = "HTTP " + res.status;
           try { var j = JSON.parse(body); if (j && j.message) msg += ": " + j.message; } catch(e){}
           var err = new Error(msg);
           err.status = res.status;
+          var isRate = (res.status === 429) || (res.status === 403 && (/rate limit|secondary|abuse|too many/i.test(msg) || rem === "0"));
+          err.isRateLimit = isRate;
+          if (isRate){
+            if (retryAfterHdr && /^\d+$/.test(retryAfterHdr.trim())){
+              err.retryAt = Date.now() + parseInt(retryAfterHdr.trim(), 10) * 1000 + 2000;
+            } else if (rem === "0" && resetHdr && /^\d+$/.test(resetHdr.trim())){
+              err.retryAt = parseInt(resetHdr.trim(), 10) * 1000 + 3000;
+            } else {
+              err.retryAt = Date.now() + 5 * 60 * 1000;
+            }
+          }
           throw err;
         });
       }
@@ -2928,7 +3004,8 @@
         }
       }
       var files = {};
-      files[GIST_FILE] = { content: JSON.stringify(buildPayload(), null, 2) };
+      var initPayload = buildPayload();
+      files[GIST_FILE] = { content: JSON.stringify(initPayload) };
       return ghFetch("https://api.github.com/gists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2936,6 +3013,8 @@
       }).then(function(created){
         syncCfg.gistId = created.id;
         saveSyncCfg(syncCfg);
+        lastSyncedDigest = payloadDigest(initPayload);
+        lastPushAt = Date.now();
         return syncCfg.gistId;
       });
     });
@@ -2943,6 +3022,12 @@
 
   function pullFromGist(quiet, forceCloud){
     if (!syncCfg.token) return Promise.resolve(false);
+    if (isCoolingDown()){
+      armCooldownTimer(rateLimitUntil);
+      setSyncUI("err", "本地已存 · 限流冷却至 " + fmtClock(rateLimitUntil));
+      if (!quiet) showSmMsg("err", "GitHub 正在限流冷却中（预计 " + fmtClock(rateLimitUntil) + " 后恢复）。你当前浏览器里的全部日记都在，不会丢失。");
+      return Promise.resolve(false);
+    }
     setSyncUI("busy", "云同步：拉取中…");
     return findOrCreateGist().then(function(gid){
       return ghFetch("https://api.github.com/gists/" + gid);
@@ -2958,19 +3043,23 @@
               localUpdatedAt = cloudTs;
               try { localStorage.setItem(UPDATED_KEY, String(localUpdatedAt)); } catch(e){}
             }
+            lastSyncedDigest = payloadDigest(buildPayload());
             renderHypos();
             refresh();
             if (document.activeElement !== noteEditor && document.activeElement !== noteTitleInput){
               renderActiveNote();
             }
           } else if (localUpdatedAt > cloudTs){
-            return pushToGist().then(function(pushed){
+            return pushToGist(true).then(function(pushed){
               if (pushed && !quiet) showSmMsg("ok", "本地记录更新，已自动推送到云端。");
               return pushed;
             });
+          } else {
+            lastSyncedDigest = payloadDigest(buildPayload());
           }
         }
       }
+      cooldownStrikes = 0;
       setSyncUI("ok", "云同步：已连接 ✓");
       if (!quiet) showSmMsg("ok", "已从私有 Gist 同步最新数据。");
       return true;
@@ -2979,6 +3068,10 @@
         syncCfg.gistId = "";
         saveSyncCfg(syncCfg);
         return pullFromGist(quiet, forceCloud);
+      }
+      if (err && err.isRateLimit){
+        enterCooldown(err.retryAt, "拉取触发 GitHub 频率限制");
+        return false;
       }
       var isAuth = err && (err.status === 401 || err.status === 403);
       var label = isAuth ? "云同步：密钥或权限错误(" + err.status + ")" : (err && err.status ? "云同步：错误(" + err.status + ")" : "云同步：网络连不上GitHub");
@@ -2993,25 +3086,65 @@
     });
   }
 
-  function pushToGist(){
+  function pushToGist(manual){
     if (!syncCfg.token) return Promise.resolve(false);
+    if (pushTimer){ clearTimeout(pushTimer); pushTimer = null; }
+    if (isCoolingDown()){
+      pendingPush = true;
+      setSyncUI("err", "本地已存 · 限流冷却至 " + fmtClock(rateLimitUntil));
+      if (manual && smMsg && !syncModal.hidden){
+        showSmMsg("err", "GitHub 仍在限流冷却中，预计 " + fmtClock(rateLimitUntil) + " 后自动恢复并补推。当前数据已安全保存在本地。");
+      }
+      return Promise.resolve(false);
+    }
+    if (pushInFlight){
+      pendingPush = true;
+      return Promise.resolve(false);
+    }
+    var payload = buildPayload();
+    if (localUpdatedAt) payload.updatedAt = localUpdatedAt;
+    var digest = payloadDigest(payload);
+    if (!manual && digest === lastSyncedDigest){
+      pendingPush = false;
+      setSyncUI("ok", "云同步：已同步 ✓");
+      return Promise.resolve(true);
+    }
+    pushInFlight = true;
+    pendingPush = false;
     setSyncUI("busy", "云同步：保存中…");
     return findOrCreateGist().then(function(gid){
       var files = {};
-      files[GIST_FILE] = { content: JSON.stringify(buildPayload(), null, 2) };
+      files[GIST_FILE] = { content: JSON.stringify(payload) };
       return ghFetch("https://api.github.com/gists/" + gid, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ files: files })
       });
     }).then(function(){
+      pushInFlight = false;
+      cooldownStrikes = 0;
+      lastPushAt = Date.now();
+      lastSyncedDigest = digest;
       setSyncUI("ok", "云同步：已同步 ✓");
+      if (manual && smMsg && !syncModal.hidden){
+        showSmMsg("ok", "已将最新本地数据推送到私有 Gist。");
+      }
+      if (pendingPush){
+        pendingPush = false;
+        schedulePush(MIN_PUSH_GAP_MS);
+      }
       return true;
     }).catch(function(err){
+      pushInFlight = false;
       if (err && err.status === 404 && syncCfg.gistId){
         syncCfg.gistId = "";
         saveSyncCfg(syncCfg);
-        return pushToGist();
+        return pushToGist(manual);
+      }
+      if (err && err.isRateLimit){
+        pendingPush = true;
+        enterCooldown(err.retryAt, "推送过于频繁触发 GitHub 频率限制");
+        return false;
       }
       var hint = "云同步：失败";
       if (err && err.status === 401) hint = "云同步：密钥无效(401)";
@@ -3019,22 +3152,46 @@
       else if (err && err.status) hint = "云同步：错误(" + err.status + ")";
       else hint = "云同步：网络连不上GitHub";
       setSyncUI("err", hint);
-      if (smMsg) showSmMsg("err", "推送失败：" + (err && err.message ? err.message : "无法连接 api.github.com"));
+      if (smMsg && (!syncModal.hidden || manual)) showSmMsg("err", "推送失败：" + (err && err.message ? err.message : "无法连接 api.github.com"));
       return false;
     });
   }
 
-  function schedulePush(){
+  function schedulePush(delayMs){
     if (!syncCfg.token) return;
+    pendingPush = true;
+    if (isCoolingDown()){
+      setSyncUI("err", "本地已存 · 限流冷却至 " + fmtClock(rateLimitUntil));
+      return;
+    }
+    var baseDelay = (typeof delayMs === "number" && delayMs > 0) ? delayMs : 3000;
+    var sinceLast = Date.now() - lastPushAt;
+    var wait = Math.max(baseDelay, sinceLast < MIN_PUSH_GAP_MS ? (MIN_PUSH_GAP_MS - sinceLast) : 0);
     if (pushTimer) clearTimeout(pushTimer);
-    pushTimer = setTimeout(function(){ pushToGist(); }, 550);
+    setSyncUI("busy", "本地已存 · 待同步");
+    pushTimer = setTimeout(function(){
+      pushTimer = null;
+      pushToGist(false);
+    }, wait);
   }
+
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden" && syncCfg.token && (pushTimer || pendingPush) && !isCoolingDown() && !pushInFlight){
+      if (Date.now() - lastPushAt >= MIN_PUSH_GAP_MS){
+        pushToGist(false);
+      }
+    }
+  });
 
   function openSyncModal(){
     smToken.value = syncCfg.token || "";
     smMsg.hidden = true;
     smPull.hidden = !syncCfg.token;
+    if (smPush) smPush.hidden = !syncCfg.token;
     smDisconnect.hidden = !syncCfg.token;
+    if (isCoolingDown()){
+      showSmMsg("err", "GitHub 正在限流冷却中（预计 " + fmtClock(rateLimitUntil) + " 后恢复）。期间你的每次修改都会先安全存在浏览器本地，恢复后会自动补推。");
+    }
     syncModal.hidden = false;
   }
   function closeSyncModal(){ syncModal.hidden = true; }
@@ -3053,21 +3210,29 @@
     }
     smToken.value = tk;
     smToken.classList.remove("bad");
-    if (syncCfg.token !== tk) syncCfg.gistId = "";
+    if (syncCfg.token !== tk){
+      syncCfg.gistId = "";
+      saveRateLimitUntil(0);
+    }
     syncCfg.token = tk;
     saveSyncCfg(syncCfg);
     pullFromGist(false, false).then(function(ok){
       if (ok){
         smPull.hidden = false;
+        if (smPush) smPush.hidden = false;
         smDisconnect.hidden = false;
       }
     });
   });
 
   smPull.addEventListener("click", function(){ pullFromGist(false, true); });
+  if (smPush) smPush.addEventListener("click", function(){ pushToGist(true); });
   smDisconnect.addEventListener("click", function(){
     syncCfg = { token: "", gistId: "" };
     saveSyncCfg(syncCfg);
+    saveRateLimitUntil(0);
+    if (pushTimer){ clearTimeout(pushTimer); pushTimer = null; }
+    if (cooldownTimer){ clearTimeout(cooldownTimer); cooldownTimer = null; }
     setSyncUI("", "云同步：未配置");
     closeSyncModal();
   });
