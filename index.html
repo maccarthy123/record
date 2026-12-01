@@ -619,6 +619,92 @@
   .archive-item-title{font-size:14px;font-weight:550;color:var(--ink)}
   .archive-item-stat{font-size:13px;color:var(--sage-hi);font-weight:600;margin-left:8px}
 
+  /* ---------- 悬浮假设动作搜索按钮与快捷搜索浮层 ---------- */
+  .fab-search{
+    position:fixed;right:22px;bottom:26px;z-index:40;
+    display:inline-flex;align-items:center;gap:7px;
+    padding:12px 16px;border-radius:999px;cursor:pointer;
+    border:1px solid #BFE0CE;background:var(--sage);color:#FFF;
+    font-family:inherit;font-size:13.5px;font-weight:650;
+    box-shadow:0 12px 28px -6px rgba(47,116,85,.42),0 4px 10px -2px rgba(43,51,46,.12);
+    transition:transform .16s ease, background .18s ease, box-shadow .18s ease;
+    user-select:none;
+  }
+  .fab-search:hover{
+    background:var(--sage-hi);transform:translateY(-2px);
+    box-shadow:0 16px 32px -6px rgba(47,116,85,.48),0 6px 14px -2px rgba(43,51,46,.14);
+  }
+  .fab-search:active{transform:scale(.95)}
+  .fab-search[hidden]{display:none}
+  .fab-search svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  .search-modal{
+    align-items:flex-start;padding-top:min(12vh,84px);
+  }
+  .search-sheet{
+    width:min(520px,100%);padding:16px 18px 18px;
+  }
+  .search-input-wrap{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;border-radius:14px;
+    background:var(--card-soft);border:1.5px solid var(--sage);
+  }
+  .search-input-wrap svg{
+    width:17px;height:17px;flex:0 0 auto;stroke:var(--sage-hi);fill:none;
+    stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .search-input-wrap input{
+    flex:1;min-width:0;border:0;background:transparent;outline:none;
+    font-family:inherit;font-size:15px;color:var(--ink);
+  }
+  .search-close-btn{
+    width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;
+    border-radius:8px;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;
+  }
+  .search-close-btn:hover{background:#EAE5DA;color:var(--ink)}
+  .search-tip{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:9px 2px 8px;font-size:12px;color:var(--muted);
+  }
+  .search-results{
+    display:flex;flex-direction:column;gap:8px;
+    max-height:min(54vh,380px);overflow-y:auto;padding-right:2px;
+  }
+  .search-item{
+    display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;
+    padding:11px 14px;border-radius:14px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);
+    font-family:inherit;transition:background .15s ease, border-color .15s ease, transform .12s ease;
+  }
+  .search-item:hover,.search-item:focus{
+    background:var(--sage-soft);border-color:#BFE0CE;outline:none;
+  }
+  .search-item-top{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .search-item-stars{font-size:12px;color:var(--gold);letter-spacing:1px}
+  .search-item-stat{font-size:11.5px;font-weight:650;color:var(--sage-hi)}
+  .search-item-cause{font-size:14px;font-weight:650;line-height:1.5;color:var(--ink);word-break:break-word}
+  .search-item-cause mark{
+    background:#FDE68A;color:var(--ink);padding:0 3px;border-radius:4px;
+  }
+  .search-item-sub{
+    font-size:12px;color:var(--ink-2);line-height:1.45;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .search-empty{
+    padding:24px 12px;text-align:center;font-size:13.5px;color:var(--muted);
+  }
+
+  @keyframes targetPulse{
+    0%{box-shadow:0 0 0 0 rgba(61,139,104,.55);border-color:var(--sage)}
+    45%{box-shadow:0 0 0 8px rgba(61,139,104,.18);border-color:var(--sage)}
+    100%{box-shadow:var(--shadow);border-color:var(--line)}
+  }
+  .hypo-card.jump-highlight{
+    animation:targetPulse 1.65s ease-out;
+  }
+
   /* ---------- 日期导航 ---------- */
   .datenav{
     display:flex;align-items:center;gap:14px;
@@ -993,6 +1079,7 @@
     .txt{grid-area:txt}
     .seg,.tools{grid-area:seg;justify-self:end}
     .vault,.notes-main{padding:18px 16px}
+    .fab-search{right:14px;bottom:18px;padding:11px 14px;font-size:13px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
@@ -1169,12 +1256,11 @@
     <label class="fl">GitHub Token（只需勾选 gist 权限）
       <input type="password" id="smToken" placeholder="粘贴你的 ghp_... 密钥" autocomplete="off">
     </label>
-    <p class="mhint">密钥只保存在当前设备浏览器里，不会上传到网页源码中。输入或修改内容会先秒存到本地，停顿片刻后再合并推送到私有 Gist，避免触发 GitHub 限流。</p>
+    <p class="mhint">密钥只保存在当前设备浏览器里，不会上传到网页源码中。首次连接会自动创建一个只有你可见的私有 Gist；在手机上填同一个密钥，会自动识别并连上同一份数据。</p>
     <div class="sync-msg" id="smMsg" hidden></div>
     <div class="mfoot">
       <button id="smDisconnect" class="danger" hidden>断开同步</button>
       <button id="smPull" hidden>从云端拉取</button>
-      <button id="smPush" hidden>立即推送</button>
       <button id="smCancel">关闭</button>
       <button id="smSave" class="primary">连接并同步</button>
     </div>
@@ -1274,6 +1360,28 @@
   </div>
 </div>
 
+<!-- 随屏悬浮假设动作搜索按钮（仅在“今日状态与假设”视图显示） -->
+<button type="button" class="fab-search" id="fabSearchBtn" title="搜索待验证假设的动作" aria-label="搜索假设动作">
+  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"/><path d="M13.2 13.2 17.5 17.5"/></svg>
+  <span>搜动作</span>
+</button>
+
+<!-- 假设动作快速搜索浮层 -->
+<div class="modal search-modal" id="searchModal" hidden>
+  <div class="sheet search-sheet" role="dialog" aria-modal="true" aria-label="搜索假设动作">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"/><path d="M13.2 13.2 17.5 17.5"/></svg>
+      <input type="text" id="hsInput" placeholder="输入“前提 / 动作”关键词，如：计时" autocomplete="off">
+      <button type="button" class="search-close-btn" id="hsClose" aria-label="关闭搜索">✕</button>
+    </div>
+    <div class="search-tip">
+      <span>仅匹配「前提 / 做法（动作）」内容</span>
+      <span id="hsCount"></span>
+    </div>
+    <div class="search-results" id="hsResults"></div>
+  </div>
+</div>
+
 <!-- 内嵌全量历史数据 -->
 <script id="embedded-data" type="application/json">{}</script>
 
@@ -1323,6 +1431,7 @@
   var viewTabs = document.querySelectorAll(".view-tab");
   var panelDaily = document.getElementById("panelDaily");
   var panelNotes = document.getElementById("panelNotes");
+  var fabSearchBtn = document.getElementById("fabSearchBtn");
 
   function switchTab(tab){
     try { localStorage.setItem(TAB_KEY, tab); } catch(e){}
@@ -1331,6 +1440,7 @@
     });
     panelDaily.hidden = (tab !== "daily");
     panelNotes.hidden = (tab !== "notes");
+    if (fabSearchBtn) fabSearchBtn.hidden = (tab !== "daily");
     if (tab === "notes") restoreNotePosition();
   }
   viewTabs.forEach(function(btn){
@@ -1820,6 +1930,118 @@
   archiveList.addEventListener("click", handleHypoAction);
 
   // =========================================================
+  // 3.5 假设“前提/动作”随屏悬浮搜索（仅搜动作 + 自动清空 + 跳转高亮）
+  // =========================================================
+  var searchModal = document.getElementById("searchModal");
+  var hsInput = document.getElementById("hsInput");
+  var hsClose = document.getElementById("hsClose");
+  var hsCount = document.getElementById("hsCount");
+  var hsResults = document.getElementById("hsResults");
+
+  function highlightMatch(text, kw){
+    var raw = String(text || "");
+    if (!kw) return esc(raw);
+    var lowerRaw = raw.toLowerCase();
+    var lowerKw = kw.toLowerCase();
+    var out = "";
+    var pos = 0;
+    var idx = lowerRaw.indexOf(lowerKw, pos);
+    while (idx !== -1){
+      out += esc(raw.slice(pos, idx)) + "<mark>" + esc(raw.slice(idx, idx + kw.length)) + "</mark>";
+      pos = idx + kw.length;
+      idx = lowerRaw.indexOf(lowerKw, pos);
+    }
+    out += esc(raw.slice(pos));
+    return out;
+  }
+
+  function renderSearchResults(){
+    var kw = hsInput.value.trim();
+    var activeList = hypos.filter(function(h){ return !h.archived; }).slice().sort(compareHypos);
+    if (!activeList.length){
+      hsCount.textContent = "";
+      hsResults.innerHTML = '<div class="search-empty">当前没有进行中的待验证假设。</div>';
+      return;
+    }
+    var matched = activeList.filter(function(h){
+      if (!kw) return true;
+      return String(h.cause || "").toLowerCase().indexOf(kw.toLowerCase()) !== -1;
+    });
+    hsCount.textContent = kw ? ("匹配 " + matched.length + " 条") : ("共 " + activeList.length + " 条进行中");
+
+    if (!matched.length){
+      hsResults.innerHTML = '<div class="search-empty">没有在「前提 / 做法（动作）」里找到包含“<b>' + esc(kw) + '</b>”的假设。</div>';
+      return;
+    }
+
+    var html = "";
+    matched.forEach(function(h){
+      var st = hypoStats(h);
+      var s = clampStars(h.stars);
+      var starsTxt = "★★★★★".slice(0, s);
+      var sub = h.effect ? ((h.relation || "有助于") + " → " + h.effect) : "";
+      html += '<button type="button" class="search-item" data-jump-hid="' + esc(h.id) + '">'
+            +   '<div class="search-item-top">'
+            +     '<span class="search-item-stars">' + starsTxt + '</span>'
+            +     '<span class="search-item-stat">已做 ' + st.ok + ' / ' + st.total + (st.pct !== null ? ' · ' + st.pct + '%' : '') + '</span>'
+            +   '</div>'
+            +   '<div class="search-item-cause">' + highlightMatch(h.cause, kw) + '</div>'
+            +   (sub ? '<div class="search-item-sub">' + esc(sub) + '</div>' : '')
+            + '</button>';
+    });
+    hsResults.innerHTML = html;
+  }
+
+  function openSearchModal(){
+    hsInput.value = "";
+    renderSearchResults();
+    searchModal.hidden = false;
+    setTimeout(function(){ try { hsInput.focus(); } catch(e){} }, 30);
+  }
+  function closeSearchModal(){
+    searchModal.hidden = true;
+    hsInput.value = "";
+  }
+
+  function jumpToHypoCard(id){
+    closeSearchModal();
+    if (starFilter !== 0){
+      starFilter = 0;
+      starFilterBar.querySelectorAll(".sf-chip").forEach(function(el){
+        el.classList.toggle("active", el.getAttribute("data-sf") === "0");
+      });
+      renderHypos();
+    }
+    var card = hypoGrid.querySelector('[data-hid="' + id.replace(/"/g, '\\"') + '"]');
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.remove("jump-highlight");
+    void card.offsetWidth;
+    card.classList.add("jump-highlight");
+  }
+
+  fabSearchBtn.addEventListener("click", openSearchModal);
+  hsClose.addEventListener("click", closeSearchModal);
+  searchModal.addEventListener("click", function(ev){
+    if (ev.target === searchModal) closeSearchModal();
+  });
+  hsInput.addEventListener("input", renderSearchResults);
+  hsInput.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){
+      var first = hsResults.querySelector("[data-jump-hid]");
+      if (first){
+        ev.preventDefault();
+        jumpToHypoCard(first.getAttribute("data-jump-hid"));
+      }
+    }
+  });
+  hsResults.addEventListener("click", function(ev){
+    var item = ev.target.closest("[data-jump-hid]");
+    if (!item) return;
+    jumpToHypoCard(item.getAttribute("data-jump-hid"));
+  });
+
+  // =========================================================
   // 4. 基本功每日记录模块
   // =========================================================
   var DEFAULTS = [
@@ -2306,7 +2528,7 @@
   function saveNotes(skipSync){
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch(e){}
     updateVaultStat();
-    if (!skipSync){ touchLocal(); schedulePush(15000); }
+    if (!skipSync){ touchLocal(); schedulePush(); }
   }
   function savePosState(){
     if (activeNoteId){
@@ -2858,10 +3080,8 @@
 
   // GitHub 私有 Gist 云同步
   var SYNC_KEY = "jibengong.sync.v1";
-  var RATELIMIT_KEY = "jibengong.ratelimit.v1";
   var GIST_FILE = "jibengong-cloud-data.json";
   var GIST_DESC = "基本功与假设验证 · 云同步数据";
-  var MIN_PUSH_GAP_MS = 10000;
 
   var syncPill = document.getElementById("syncPill");
   var syncText = document.getElementById("syncText");
@@ -2870,7 +3090,6 @@
   var smMsg = document.getElementById("smMsg");
   var smSave = document.getElementById("smSave");
   var smPull = document.getElementById("smPull");
-  var smPush = document.getElementById("smPush");
   var smDisconnect = document.getElementById("smDisconnect");
   var smCancel = document.getElementById("smCancel");
   var smClose = document.getElementById("smClose");
@@ -2888,29 +3107,8 @@
   function saveSyncCfg(cfg){
     try { localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); } catch(e){}
   }
-  function loadRateLimitUntil(){
-    try {
-      var v = parseInt(localStorage.getItem(RATELIMIT_KEY) || "0", 10) || 0;
-      return v > Date.now() ? v : 0;
-    } catch(e){ return 0; }
-  }
-  function saveRateLimitUntil(ts){
-    rateLimitUntil = ts || 0;
-    try {
-      if (rateLimitUntil > Date.now()) localStorage.setItem(RATELIMIT_KEY, String(rateLimitUntil));
-      else localStorage.removeItem(RATELIMIT_KEY);
-    } catch(e){}
-  }
-
   var syncCfg = loadSyncCfg();
   var pushTimer = null;
-  var cooldownTimer = null;
-  var pushInFlight = false;
-  var pendingPush = false;
-  var lastPushAt = 0;
-  var lastSyncedDigest = "";
-  var cooldownStrikes = 0;
-  var rateLimitUntil = loadRateLimitUntil();
 
   function setSyncUI(state, label){
     syncPill.className = "sync-pill" + (state ? " " + state : "");
@@ -2921,43 +3119,6 @@
     smMsg.className = "sync-msg " + kind;
     smMsg.hidden = false;
   }
-  function fmtClock(ts){
-    var d = new Date(ts);
-    return pad(d.getHours()) + ":" + pad(d.getMinutes());
-  }
-  function payloadDigest(p){
-    return JSON.stringify([p.items, p.dailyRecords, p.hypotheses, p.folders, p.notes]);
-  }
-  function isCoolingDown(){
-    if (rateLimitUntil && Date.now() < rateLimitUntil) return true;
-    if (rateLimitUntil){
-      saveRateLimitUntil(0);
-    }
-    return false;
-  }
-  function armCooldownTimer(until){
-    if (cooldownTimer) clearTimeout(cooldownTimer);
-    cooldownTimer = setTimeout(function(){
-      cooldownTimer = null;
-      saveRateLimitUntil(0);
-      if (syncCfg.token){
-        if (pendingPush || localUpdatedAt > lastPushAt) pushToGist(true);
-        else pullFromGist(true);
-      }
-    }, Math.min(Math.max(until - Date.now() + 1500, 1500), 65 * 60 * 1000));
-  }
-  function enterCooldown(retryAt, note){
-    cooldownStrikes++;
-    var fallbackMs = Math.min(5 * 60 * 1000 * Math.pow(2, cooldownStrikes - 1), 60 * 60 * 1000);
-    var until = (retryAt && retryAt > Date.now()) ? retryAt : (Date.now() + fallbackMs);
-    saveRateLimitUntil(until);
-    var mins = Math.max(1, Math.ceil((until - Date.now()) / 60000));
-    setSyncUI("err", "本地已存 · 限流冷却至 " + fmtClock(until));
-    if (smMsg && !syncModal.hidden){
-      showSmMsg("err", (note || "请求触发 GitHub 频率限制") + "。本地记录完全安全未丢失，已暂停自动推送约 " + mins + " 分钟（至 " + fmtClock(until) + "），到点会自动恢复。");
-    }
-    armCooldownTimer(until);
-  }
 
   function ghFetch(url, opt){
     var tk = (syncCfg.token || "").replace(/[^\x21-\x7E]/g, "");
@@ -2967,25 +3128,11 @@
     }, (opt && opt.headers) || {});
     return fetch(url, Object.assign({}, opt || {}, { headers: headers })).then(function(res){
       if (!res.ok){
-        var rem = res.headers.get("x-ratelimit-remaining");
-        var resetHdr = res.headers.get("x-ratelimit-reset");
-        var retryAfterHdr = res.headers.get("retry-after");
         return res.text().then(function(body){
           var msg = "HTTP " + res.status;
           try { var j = JSON.parse(body); if (j && j.message) msg += ": " + j.message; } catch(e){}
           var err = new Error(msg);
           err.status = res.status;
-          var isRate = (res.status === 429) || (res.status === 403 && (/rate limit|secondary|abuse|too many/i.test(msg) || rem === "0"));
-          err.isRateLimit = isRate;
-          if (isRate){
-            if (retryAfterHdr && /^\d+$/.test(retryAfterHdr.trim())){
-              err.retryAt = Date.now() + parseInt(retryAfterHdr.trim(), 10) * 1000 + 2000;
-            } else if (rem === "0" && resetHdr && /^\d+$/.test(resetHdr.trim())){
-              err.retryAt = parseInt(resetHdr.trim(), 10) * 1000 + 3000;
-            } else {
-              err.retryAt = Date.now() + 5 * 60 * 1000;
-            }
-          }
           throw err;
         });
       }
@@ -3004,8 +3151,7 @@
         }
       }
       var files = {};
-      var initPayload = buildPayload();
-      files[GIST_FILE] = { content: JSON.stringify(initPayload) };
+      files[GIST_FILE] = { content: JSON.stringify(buildPayload(), null, 2) };
       return ghFetch("https://api.github.com/gists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3013,8 +3159,6 @@
       }).then(function(created){
         syncCfg.gistId = created.id;
         saveSyncCfg(syncCfg);
-        lastSyncedDigest = payloadDigest(initPayload);
-        lastPushAt = Date.now();
         return syncCfg.gistId;
       });
     });
@@ -3022,12 +3166,6 @@
 
   function pullFromGist(quiet, forceCloud){
     if (!syncCfg.token) return Promise.resolve(false);
-    if (isCoolingDown()){
-      armCooldownTimer(rateLimitUntil);
-      setSyncUI("err", "本地已存 · 限流冷却至 " + fmtClock(rateLimitUntil));
-      if (!quiet) showSmMsg("err", "GitHub 正在限流冷却中（预计 " + fmtClock(rateLimitUntil) + " 后恢复）。你当前浏览器里的全部日记都在，不会丢失。");
-      return Promise.resolve(false);
-    }
     setSyncUI("busy", "云同步：拉取中…");
     return findOrCreateGist().then(function(gid){
       return ghFetch("https://api.github.com/gists/" + gid);
@@ -3043,23 +3181,19 @@
               localUpdatedAt = cloudTs;
               try { localStorage.setItem(UPDATED_KEY, String(localUpdatedAt)); } catch(e){}
             }
-            lastSyncedDigest = payloadDigest(buildPayload());
             renderHypos();
             refresh();
             if (document.activeElement !== noteEditor && document.activeElement !== noteTitleInput){
               renderActiveNote();
             }
           } else if (localUpdatedAt > cloudTs){
-            return pushToGist(true).then(function(pushed){
+            return pushToGist().then(function(pushed){
               if (pushed && !quiet) showSmMsg("ok", "本地记录更新，已自动推送到云端。");
               return pushed;
             });
-          } else {
-            lastSyncedDigest = payloadDigest(buildPayload());
           }
         }
       }
-      cooldownStrikes = 0;
       setSyncUI("ok", "云同步：已连接 ✓");
       if (!quiet) showSmMsg("ok", "已从私有 Gist 同步最新数据。");
       return true;
@@ -3068,10 +3202,6 @@
         syncCfg.gistId = "";
         saveSyncCfg(syncCfg);
         return pullFromGist(quiet, forceCloud);
-      }
-      if (err && err.isRateLimit){
-        enterCooldown(err.retryAt, "拉取触发 GitHub 频率限制");
-        return false;
       }
       var isAuth = err && (err.status === 401 || err.status === 403);
       var label = isAuth ? "云同步：密钥或权限错误(" + err.status + ")" : (err && err.status ? "云同步：错误(" + err.status + ")" : "云同步：网络连不上GitHub");
@@ -3086,65 +3216,25 @@
     });
   }
 
-  function pushToGist(manual){
+  function pushToGist(){
     if (!syncCfg.token) return Promise.resolve(false);
-    if (pushTimer){ clearTimeout(pushTimer); pushTimer = null; }
-    if (isCoolingDown()){
-      pendingPush = true;
-      setSyncUI("err", "本地已存 · 限流冷却至 " + fmtClock(rateLimitUntil));
-      if (manual && smMsg && !syncModal.hidden){
-        showSmMsg("err", "GitHub 仍在限流冷却中，预计 " + fmtClock(rateLimitUntil) + " 后自动恢复并补推。当前数据已安全保存在本地。");
-      }
-      return Promise.resolve(false);
-    }
-    if (pushInFlight){
-      pendingPush = true;
-      return Promise.resolve(false);
-    }
-    var payload = buildPayload();
-    if (localUpdatedAt) payload.updatedAt = localUpdatedAt;
-    var digest = payloadDigest(payload);
-    if (!manual && digest === lastSyncedDigest){
-      pendingPush = false;
-      setSyncUI("ok", "云同步：已同步 ✓");
-      return Promise.resolve(true);
-    }
-    pushInFlight = true;
-    pendingPush = false;
     setSyncUI("busy", "云同步：保存中…");
     return findOrCreateGist().then(function(gid){
       var files = {};
-      files[GIST_FILE] = { content: JSON.stringify(payload) };
+      files[GIST_FILE] = { content: JSON.stringify(buildPayload(), null, 2) };
       return ghFetch("https://api.github.com/gists/" + gid, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ files: files })
       });
     }).then(function(){
-      pushInFlight = false;
-      cooldownStrikes = 0;
-      lastPushAt = Date.now();
-      lastSyncedDigest = digest;
       setSyncUI("ok", "云同步：已同步 ✓");
-      if (manual && smMsg && !syncModal.hidden){
-        showSmMsg("ok", "已将最新本地数据推送到私有 Gist。");
-      }
-      if (pendingPush){
-        pendingPush = false;
-        schedulePush(MIN_PUSH_GAP_MS);
-      }
       return true;
     }).catch(function(err){
-      pushInFlight = false;
       if (err && err.status === 404 && syncCfg.gistId){
         syncCfg.gistId = "";
         saveSyncCfg(syncCfg);
-        return pushToGist(manual);
-      }
-      if (err && err.isRateLimit){
-        pendingPush = true;
-        enterCooldown(err.retryAt, "推送过于频繁触发 GitHub 频率限制");
-        return false;
+        return pushToGist();
       }
       var hint = "云同步：失败";
       if (err && err.status === 401) hint = "云同步：密钥无效(401)";
@@ -3152,46 +3242,22 @@
       else if (err && err.status) hint = "云同步：错误(" + err.status + ")";
       else hint = "云同步：网络连不上GitHub";
       setSyncUI("err", hint);
-      if (smMsg && (!syncModal.hidden || manual)) showSmMsg("err", "推送失败：" + (err && err.message ? err.message : "无法连接 api.github.com"));
+      if (smMsg) showSmMsg("err", "推送失败：" + (err && err.message ? err.message : "无法连接 api.github.com"));
       return false;
     });
   }
 
-  function schedulePush(delayMs){
+  function schedulePush(){
     if (!syncCfg.token) return;
-    pendingPush = true;
-    if (isCoolingDown()){
-      setSyncUI("err", "本地已存 · 限流冷却至 " + fmtClock(rateLimitUntil));
-      return;
-    }
-    var baseDelay = (typeof delayMs === "number" && delayMs > 0) ? delayMs : 3000;
-    var sinceLast = Date.now() - lastPushAt;
-    var wait = Math.max(baseDelay, sinceLast < MIN_PUSH_GAP_MS ? (MIN_PUSH_GAP_MS - sinceLast) : 0);
     if (pushTimer) clearTimeout(pushTimer);
-    setSyncUI("busy", "本地已存 · 待同步");
-    pushTimer = setTimeout(function(){
-      pushTimer = null;
-      pushToGist(false);
-    }, wait);
+    pushTimer = setTimeout(function(){ pushToGist(); }, 550);
   }
-
-  document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "hidden" && syncCfg.token && (pushTimer || pendingPush) && !isCoolingDown() && !pushInFlight){
-      if (Date.now() - lastPushAt >= MIN_PUSH_GAP_MS){
-        pushToGist(false);
-      }
-    }
-  });
 
   function openSyncModal(){
     smToken.value = syncCfg.token || "";
     smMsg.hidden = true;
     smPull.hidden = !syncCfg.token;
-    if (smPush) smPush.hidden = !syncCfg.token;
     smDisconnect.hidden = !syncCfg.token;
-    if (isCoolingDown()){
-      showSmMsg("err", "GitHub 正在限流冷却中（预计 " + fmtClock(rateLimitUntil) + " 后恢复）。期间你的每次修改都会先安全存在浏览器本地，恢复后会自动补推。");
-    }
     syncModal.hidden = false;
   }
   function closeSyncModal(){ syncModal.hidden = true; }
@@ -3210,29 +3276,21 @@
     }
     smToken.value = tk;
     smToken.classList.remove("bad");
-    if (syncCfg.token !== tk){
-      syncCfg.gistId = "";
-      saveRateLimitUntil(0);
-    }
+    if (syncCfg.token !== tk) syncCfg.gistId = "";
     syncCfg.token = tk;
     saveSyncCfg(syncCfg);
     pullFromGist(false, false).then(function(ok){
       if (ok){
         smPull.hidden = false;
-        if (smPush) smPush.hidden = false;
         smDisconnect.hidden = false;
       }
     });
   });
 
   smPull.addEventListener("click", function(){ pullFromGist(false, true); });
-  if (smPush) smPush.addEventListener("click", function(){ pushToGist(true); });
   smDisconnect.addEventListener("click", function(){
     syncCfg = { token: "", gistId: "" };
     saveSyncCfg(syncCfg);
-    saveRateLimitUntil(0);
-    if (pushTimer){ clearTimeout(pushTimer); pushTimer = null; }
-    if (cooldownTimer){ clearTimeout(cooldownTimer); cooldownTimer = null; }
     setSyncUI("", "云同步：未配置");
     closeSyncModal();
   });
@@ -3245,6 +3303,7 @@
     if (!syncModal.hidden) closeSyncModal();
     if (!importModal.hidden) closeImport();
     if (!folderModal.hidden) closeFolderModal();
+    if (!searchModal.hidden) closeSearchModal();
   });
 
   function refresh(){
