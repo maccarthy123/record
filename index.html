@@ -2061,7 +2061,9 @@
     if (a.archived !== b.archived) return a.archived ? 1 : -1;
     var sa = clampStars(a.stars), sb = clampStars(b.stars);
     if (sb !== sa) return sb - sa;
-    return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+    var ca = a.createdAt || 0, cb = b.createdAt || 0;
+    if (cb !== ca) return cb - ca;
+    return String(b.id || "").localeCompare(String(a.id || ""));
   }
 
   function getExistingTagsRanked(){
