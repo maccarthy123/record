@@ -4801,7 +4801,7 @@
   }
 
   // =========================================================
-  // 7. 分体式增量云同步引擎
+  // 7. 分体式增量云同步引擎（纯净内容哈希比对 + 本地持久化指纹）
   // =========================================================
   var vaultStatEl = document.getElementById("vaultStat");
   function updateVaultStat(){
@@ -5074,9 +5074,10 @@
   }
 
   // =========================================================
-  // 7.1 GitHub Gist 分体增量云同步
+  // 7.1 GitHub Gist 分体增量云同步（修复 Date.now() 污染哈希 + 指纹持久化）
   // =========================================================
   var SYNC_KEY = "jibengong.sync.v1";
+  var SYNC_HASH_KEY = "jibengong.syncHashes.v2";
   var LEGACY_GIST_FILE = "jibengong-cloud-data.json";
   var FILE_HYPOS = "hypotheses.json";
   var FILE_NOTES = "notes_text.json";
@@ -5107,12 +5108,34 @@
   function saveSyncCfg(cfg){
     try { localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); } catch(e){}
   }
+
+  function loadSyncHashes(){
+    try {
+      var raw = localStorage.getItem(SYNC_HASH_KEY);
+      if (raw){
+        var h = JSON.parse(raw);
+        if (h && typeof h === "object"){
+          return {
+            hypos: String(h.hypos || ""),
+            notes: String(h.notes || ""),
+            images: String(h.images || "")
+          };
+        }
+      }
+    } catch(e){}
+    return { hypos: "", notes: "", images: "" };
+  }
+  function saveSyncHashes(h){
+    lastSyncedHashes = h;
+    try { localStorage.setItem(SYNC_HASH_KEY, JSON.stringify(h)); } catch(e){}
+  }
+
   var syncCfg = loadSyncCfg();
   var pushTimer = null;
   var hasPendingChanges = false;
   var isSyncingNow = false;
   var lastPushTimestamp = 0;
-  var lastSyncedHashes = { hypos: "", notes: "", images: "" };
+  var lastSyncedHashes = loadSyncHashes();
   var lastFileBytes = { hypos: 0, notes: 0, images: 0 };
   var lastSyncReportText = "尚未执行同步";
 
@@ -5264,7 +5287,17 @@
     });
   }
 
+  // 核心修复：基于纯业务内容（剥离动态 Date.now()）计算稳定指纹，彻底杜绝未改动的笔记被重复上传
   function buildIncrementalFilesPayload(forceAll, removeLegacy){
+    var hyposCoreStr = JSON.stringify({ hypotheses: hypos, dailyRecords: legacyStore });
+    var split = splitNotesAndImages();
+    var notesCoreStr = JSON.stringify({ folders: folders, notes: split.textNotes, promptMacros: promptMacros });
+    var imagesJson = JSON.stringify(split.imageMap);
+
+    var hHash = hashStr(hyposCoreStr);
+    var nHash = hashStr(notesCoreStr);
+    var iHash = hashStr(imagesJson);
+
     var hyposJson = JSON.stringify({
       version: 4,
       updatedAt: Date.now(),
@@ -5272,7 +5305,6 @@
       dailyRecords: legacyStore
     }, null, 2);
 
-    var split = splitNotesAndImages();
     var notesJson = JSON.stringify({
       version: 4,
       updatedAt: Date.now(),
@@ -5280,11 +5312,6 @@
       notes: split.textNotes,
       promptMacros: promptMacros
     }, null, 2);
-    var imagesJson = JSON.stringify(split.imageMap);
-
-    var hHash = hashStr(hyposJson);
-    var nHash = hashStr(notesJson);
-    var iHash = hashStr(imagesJson);
 
     lastFileBytes.hypos = hyposJson.length;
     lastFileBytes.notes = notesJson.length;
@@ -5293,21 +5320,32 @@
     var files = {};
     var changedCount = 0;
     var uploadedNames = [];
+    var skippedNames = [];
+
     if (forceAll || hHash !== lastSyncedHashes.hypos){
       files[FILE_HYPOS] = { content: hyposJson };
       changedCount++;
       uploadedNames.push("假设库(" + fmtKB(hyposJson.length) + ")");
+    } else {
+      skippedNames.push("假设库");
     }
+
     if (forceAll || nHash !== lastSyncedHashes.notes){
       files[FILE_NOTES] = { content: notesJson };
       changedCount++;
       uploadedNames.push("笔记文字(" + fmtKB(notesJson.length) + ")");
+    } else {
+      skippedNames.push("笔记文字");
     }
+
     if (forceAll || iHash !== lastSyncedHashes.images){
       files[FILE_IMAGES] = { content: imagesJson };
       changedCount++;
       uploadedNames.push("图片库(" + fmtKB(imagesJson.length) + ")");
+    } else {
+      skippedNames.push("图片库");
     }
+
     if (removeLegacy){
       files[LEGACY_GIST_FILE] = null;
     }
@@ -5316,6 +5354,7 @@
       files: files,
       changedCount: changedCount,
       uploadedNames: uploadedNames,
+      skippedNames: skippedNames,
       hashes: { hypos: hHash, notes: nHash, images: iHash }
     };
   }
@@ -5335,7 +5374,7 @@
         }).then(function(created){
           syncCfg.gistId = created.id;
           saveSyncCfg(syncCfg);
-          lastSyncedHashes = initPack.hashes;
+          saveSyncHashes(initPack.hashes);
           lastSyncReportText = "首次分体建仓成功 · 上传 " + initPack.uploadedNames.join(" + ");
           renderSplitMonitor();
           return true;
@@ -5349,7 +5388,7 @@
         }
         var incPack = buildIncrementalFilesPayload(!!forceAll, parsed.hasLegacyFile);
         if (incPack.changedCount === 0 && !parsed.hasLegacyFile){
-          lastSyncedHashes = incPack.hashes;
+          saveSyncHashes(incPack.hashes);
           lastSyncReportText = "哈希一致 · 零字节冗余传输（已跳过全部上传）";
           renderSplitMonitor();
           return true;
@@ -5358,8 +5397,9 @@
           description: GIST_DESC,
           files: incPack.files
         }).then(function(){
-          lastSyncedHashes = incPack.hashes;
-          lastSyncReportText = "仅传改动部分 → " + (incPack.uploadedNames.length ? incPack.uploadedNames.join(" + ") : "结构迁移");
+          saveSyncHashes(incPack.hashes);
+          var skipStr = incPack.skippedNames.length ? ("（已跳过未改动的：" + incPack.skippedNames.join("、") + "）") : "";
+          lastSyncReportText = "仅传改动 → " + (incPack.uploadedNames.length ? incPack.uploadedNames.join(" + ") : "结构迁移") + skipStr;
           renderSplitMonitor();
           return true;
         });
@@ -5434,7 +5474,7 @@
   if (smDisconnect){
     smDisconnect.addEventListener("click", function(){
       syncCfg = { token: "", gistId: "" };
-      lastSyncedHashes = { hypos: "", notes: "", images: "" };
+      saveSyncHashes({ hypos: "", notes: "", images: "" });
       saveSyncCfg(syncCfg);
       hasPendingChanges = false;
       renderSplitMonitor();
