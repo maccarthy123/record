@@ -1648,9 +1648,11 @@
     <label class="fl">标签名称（简短好认，例：解题 / 通用迭代 / 批量制卡）
       <input type="text" id="pmName" maxlength="24" placeholder="例：解题" autocomplete="off">
     </label>
-    <label class="fl">完整 Prompt 正文（无论多长，以后点一下胶囊即自动全量复制）
-      <textarea id="pmBody" rows="10" placeholder="把你上千字的 Prompt 粘贴在这里..."></textarea>
+    <label class="fl" style="display:flex;justify-content:space-between;align-items:center">
+      <span>完整 Prompt 正文（点击胶囊即自动全量复制）</span>
+      <span id="pmCharCount" style="font-size:12px;font-weight:700;color:var(--sage-hi)">0 有效字</span>
     </label>
+    <textarea id="pmBody" rows="10" placeholder="把你的 Prompt 粘贴在这里..."></textarea>
     <div class="mfoot">
       <button id="pmDel" class="danger" hidden>删除此胶囊</button>
       <button id="pmCancel">取消</button>
@@ -1718,6 +1720,9 @@
     var str = String(s || "");
     for (var i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
     return (h >>> 0).toString(36);
+  }
+  function countEffectiveChars(s){
+    return String(s || "").replace(/\s+/g, "").length;
   }
   function highlightMatch(text, kw){
     var s = String(text || "");
@@ -2035,6 +2040,38 @@
   function findHypo(id){
     for (var i = 0; i < hypos.length; i++) if (hypos[i].id === id) return hypos[i];
     return null;
+  }
+
+  // 收集整条迭代母链家族的所有成员 ID（自身 + 向上追溯所有直系祖先 + 同祖宗分支）
+  function collectLineageIds(seedId){
+    var ids = [];
+    if (!seedId) return ids;
+    var visited = {};
+    var cur = findHypo(seedId);
+    var rootId = seedId;
+    var guard = 0;
+    while (cur && guard < 30){
+      visited[cur.id] = true;
+      ids.push(cur.id);
+      rootId = cur.id;
+      cur = cur.parentId ? findHypo(cur.parentId) : null;
+      guard++;
+    }
+    // 顺带纳入同一 rootId 衍生出的所有历史子代/分支（如 v1 -> v2 -> v3 整条家族链）
+    var added = true;
+    var loopGuard = 0;
+    while (added && loopGuard < 20){
+      added = false;
+      loopGuard++;
+      hypos.forEach(function(item){
+        if (!visited[item.id] && item.parentId && visited[item.parentId]){
+          visited[item.id] = true;
+          ids.push(item.id);
+          added = true;
+        }
+      });
+    }
+    return ids;
   }
 
   function hypoStats(h){
@@ -2471,18 +2508,41 @@
   var hsResults = document.getElementById("hsResults");
   var searchFilterTag = "";
   var expandTagDir = false;
+  var searchDebounceTimer = null;
 
   var searchHistory = [];
   try {
     var rawSh = JSON.parse(localStorage.getItem(SEARCH_HIST_KEY) || "[]");
     if (Array.isArray(rawSh)) searchHistory = rawSh;
   } catch(e){}
+  if (!searchHistory.length && EMBEDDED && Array.isArray(EMBEDDED.searchHistory)){
+    searchHistory = EMBEDDED.searchHistory.slice(0, 10);
+    try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(searchHistory)); } catch(e){}
+  }
 
-  function recordSearchHit(kw){
+  function mergeStringLists(localList, cloudList, maxLen){
+    var out = [];
+    var seen = {};
+    (localList || []).concat(cloudList || []).forEach(function(item){
+      var s = String(item || "").trim();
+      if (s && !seen[s]){
+        seen[s] = true;
+        out.push(s);
+      }
+    });
+    return out.slice(0, maxLen || 10);
+  }
+
+  function recordSearchHit(kw, skipSync){
     var k = String(kw || "").trim();
     if (!k || k.length > 30) return;
-    searchHistory = [k].concat(searchHistory.filter(function(x){ return x !== k; })).slice(0, 6);
+    var existed = searchHistory[0] === k;
+    searchHistory = [k].concat(searchHistory.filter(function(x){ return x !== k; })).slice(0, 10);
     try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(searchHistory)); } catch(e){}
+    if (!existed && !skipSync){
+      touchLocal();
+      schedulePush();
+    }
   }
 
   function renderSearchNavPills(){
@@ -2642,10 +2702,21 @@
     });
   }
   if (hsInput){
-    hsInput.addEventListener("input", renderSearchResults);
+    hsInput.addEventListener("input", function(){
+      renderSearchResults();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      var kw = hsInput.value.trim();
+      if (kw.length >= 2){
+        searchDebounceTimer = setTimeout(function(){
+          recordSearchHit(kw);
+          renderSearchNavPills();
+        }, 1200);
+      }
+    });
     hsInput.addEventListener("keydown", function(ev){
       if (ev.key === "Enter" || ev.keyCode === 13){
         ev.preventDefault();
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
         var kw = hsInput.value.trim();
         if (kw){
           recordSearchHit(kw);
@@ -2660,6 +2731,7 @@
   if (hsSearchForm){
     hsSearchForm.addEventListener("submit", function(ev){
       ev.preventDefault();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
       if (hsInput){
         var kw = hsInput.value.trim();
         if (kw){
@@ -2769,15 +2841,12 @@
   function renderHmDupRadar(){
     if (!hmDupRadar || !hmDupList || !hmScene) return;
     var ignoreList = [];
-    if (editingHypoId) ignoreList.push(editingHypoId);
+    // 无论是编辑已有卡片（如 v3），还是从旧卡克隆微调（如 fork v3 -> v4），整条迭代母链家族成员一律不计算重复相似度
+    if (editingHypoId){
+      ignoreList = ignoreList.concat(collectLineageIds(editingHypoId));
+    }
     if (forkMeta && forkMeta.parentId){
-      var curAnc = findHypo(forkMeta.parentId);
-      var guard = 0;
-      while (curAnc && guard < 20){
-        ignoreList.push(curAnc.id);
-        curAnc = curAnc.parentId ? findHypo(curAnc.parentId) : null;
-        guard++;
-      }
+      ignoreList = ignoreList.concat(collectLineageIds(forkMeta.parentId));
     }
     var hits = findSimilarHypos(hmScene.value, ignoreList);
     if (!hits.length){
@@ -3780,341 +3849,25 @@
   }
 
   var noteSearchHistory = [];
+  var noteSearchDebounceTimer = null;
   try {
     var rawNh = JSON.parse(localStorage.getItem(NOTE_HIST_KEY) || "[]");
     if (Array.isArray(rawNh)) noteSearchHistory = rawNh;
   } catch(e){}
-  function recordNoteSearchTerm(kw){
+  if (!noteSearchHistory.length && EMBEDDED && Array.isArray(EMBEDDED.noteSearchHistory)){
+    noteSearchHistory = EMBEDDED.noteSearchHistory.slice(0, 10);
+    try { localStorage.setItem(NOTE_HIST_KEY, JSON.stringify(noteSearchHistory)); } catch(e){}
+  }
+  function recordNoteSearchTerm(kw, skipSync){
     var k = String(kw || "").trim();
     if (!k || k.length > 28) return;
-    noteSearchHistory = [k].concat(noteSearchHistory.filter(function(x){ return x !== k; })).slice(0, 8);
+    var existed = noteSearchHistory[0] === k;
+    noteSearchHistory = [k].concat(noteSearchHistory.filter(function(x){ return x !== k; })).slice(0, 10);
     try { localStorage.setItem(NOTE_HIST_KEY, JSON.stringify(noteSearchHistory)); } catch(e){}
     renderNoteSearchHistory();
-  }
-
-  function loadFolders(){
-    try {
-      var raw = localStorage.getItem(FOLDERS_KEY);
-      if (raw){
-        var a = JSON.parse(raw);
-        if (Array.isArray(a) && a.length) return a;
-      }
-    } catch(e){}
-    if (EMBEDDED && Array.isArray(EMBEDDED.folders) && EMBEDDED.folders.length){
-      try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(EMBEDDED.folders)); } catch(e){}
-      return EMBEDDED.folders;
-    }
-    return JSON.parse(JSON.stringify(DEFAULT_FOLDERS));
-  }
-
-  function loadNotes(){
-    try {
-      var raw = localStorage.getItem(NOTES_KEY);
-      if (raw){
-        var a = JSON.parse(raw);
-        if (Array.isArray(a)) return a;
-      }
-    } catch(e){}
-    if (EMBEDDED && Array.isArray(EMBEDDED.notes)){
-      try { localStorage.setItem(NOTES_KEY, JSON.stringify(EMBEDDED.notes)); } catch(e){}
-      return EMBEDDED.notes;
-    }
-    return [];
-  }
-
-  var folders = loadFolders();
-  var notes = loadNotes();
-  var openFolders = {};
-  folders.forEach(function(f){ openFolders[f.id] = true; });
-
-  function loadNotePos(){
-    try {
-      var raw = localStorage.getItem(POS_KEY);
-      if (raw) return JSON.parse(raw) || {};
-    } catch(e){}
-    return {};
-  }
-  var notePosMap = loadNotePos();
-  var activeNoteId = notePosMap._lastNoteId || (notes[0] ? notes[0].id : null);
-
-  function saveFolders(skipSync){
-    try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders)); } catch(e){}
-    if (!skipSync){ touchLocal(); schedulePush(); }
-  }
-  function saveNotes(skipSync){
-    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch(e){}
-    updateVaultStat();
-    if (!skipSync){ touchLocal(); schedulePush(); }
-  }
-
-  var folderListEl = document.getElementById("folderList");
-  var notesSidebar = document.getElementById("notesSidebar");
-  var mobileSbToggle = document.getElementById("mobileSbToggle");
-  var todayDiaryBtn = document.getElementById("todayDiaryBtn");
-  var newNoteBtn = document.getElementById("newNoteBtn");
-  var newFolderBtn = document.getElementById("newFolderBtn");
-  var noteTitleInput = document.getElementById("noteTitleInput");
-  var noteFolderSel = document.getElementById("noteFolderSel");
-  var typoraEditor = document.getElementById("typoraEditor");
-  var insertImgBtn = document.getElementById("insertImgBtn");
-  var imgFileInput = document.getElementById("imgFileInput");
-  var fontCycleBtn = document.getElementById("fontCycleBtn");
-  var noteDelBtn = document.getElementById("noteDelBtn");
-  var posHint = document.getElementById("posHint");
-  var noteSearchInput = document.getElementById("noteSearchInput");
-  var noteSearchForm = document.getElementById("noteSearchForm");
-  var noteSearchClear = document.getElementById("noteSearchClear");
-  var noteHistBar = document.getElementById("noteHistBar");
-  var noteSearchHits = document.getElementById("noteSearchHits");
-  var promptPillsRow = document.getElementById("promptPillsRow");
-  var promptModal = document.getElementById("promptModal");
-  var pmTitle = document.getElementById("pmTitle");
-  var pmName = document.getElementById("pmName");
-  var pmBody = document.getElementById("pmBody");
-  var pmOk = document.getElementById("pmOk");
-  var pmDel = document.getElementById("pmDel");
-  var pmCancel = document.getElementById("pmCancel");
-  var pmClose = document.getElementById("pmClose");
-  var editingPromptId = null;
-
-  var folderModal = document.getElementById("folderModal");
-  var fmTitle = document.getElementById("fmTitle");
-  var fmInput = document.getElementById("fmInput");
-  var fmOk = document.getElementById("fmOk");
-  var fmCancel = document.getElementById("fmCancel");
-  var fmClose = document.getElementById("fmClose");
-  var editingFolderId = null;
-
-  var FONT_LEVELS = [
-    { cls: "", label: "字号: 标准" },
-    { cls: "font-lg", label: "字号: 偏大" },
-    { cls: "font-xl", label: "字号: 超大" }
-  ];
-  var fontLevelIdx = 0;
-  try { fontLevelIdx = Math.max(0, Math.min(2, parseInt(localStorage.getItem(FONT_KEY), 10) || 0)); } catch(e){}
-  function applyEditorFont(){
-    if (!typoraEditor) return;
-    typoraEditor.classList.remove("font-lg", "font-xl");
-    if (FONT_LEVELS[fontLevelIdx].cls) typoraEditor.classList.add(FONT_LEVELS[fontLevelIdx].cls);
-    if (fontCycleBtn) fontCycleBtn.textContent = FONT_LEVELS[fontLevelIdx].label;
-  }
-  applyEditorFont();
-  if (fontCycleBtn){
-    fontCycleBtn.addEventListener("click", function(){
-      fontLevelIdx = (fontLevelIdx + 1) % FONT_LEVELS.length;
-      try { localStorage.setItem(FONT_KEY, String(fontLevelIdx)); } catch(e){}
-      applyEditorFont();
-    });
-  }
-
-  function renderPromptShelf(){
-    if (!promptPillsRow) return;
-    var html = "";
-    promptMacros.forEach(function(pm){
-      html += '<button type="button" class="prompt-copy-pill" data-pm-copy="' + esc(pm.id) + '" title="点击一键复制整段「' + esc(pm.name) + '」Prompt">'
-            +   '<span>📋 ' + esc(pm.name) + '</span>'
-            +   '<span class="prompt-edit-mini" data-pm-edit="' + esc(pm.id) + '" title="编辑此 Prompt">✎</span>'
-            + '</button>';
-    });
-    html += '<button type="button" class="prompt-copy-pill add-prompt" id="addPromptMacroBtn">＋ 添加快捷 Prompt</button>';
-    promptPillsRow.innerHTML = html;
-  }
-
-  function openPromptModal(pm){
-    editingPromptId = pm ? pm.id : null;
-    if (pmTitle) pmTitle.textContent = pm ? ("编辑快捷 Prompt：" + pm.name) : "新建快捷 Prompt 胶囊";
-    if (pmName){ pmName.value = pm ? pm.name : ""; pmName.classList.remove("bad"); }
-    if (pmBody){ pmBody.value = pm ? pm.body : ""; pmBody.classList.remove("bad"); }
-    if (pmDel) pmDel.hidden = !pm;
-    if (promptModal) promptModal.hidden = false;
-    setTimeout(function(){ try { if (pmName) pmName.focus(); } catch(e){} }, 40);
-  }
-  function closePromptModal(){ if (promptModal) promptModal.hidden = true; editingPromptId = null; }
-  if (pmClose) pmClose.addEventListener("click", closePromptModal);
-  if (pmCancel) pmCancel.addEventListener("click", closePromptModal);
-  if (pmOk){
-    pmOk.addEventListener("click", function(){
-      var name = pmName ? pmName.value.trim() : "";
-      var body = pmBody ? pmBody.value.trim() : "";
-      if (!name){ if (pmName){ pmName.classList.add("bad"); pmName.focus(); } return; }
-      if (!body){ if (pmBody){ pmBody.classList.add("bad"); pmBody.focus(); } return; }
-      if (editingPromptId){
-        for (var i = 0; i < promptMacros.length; i++){
-          if (promptMacros[i].id === editingPromptId){
-            promptMacros[i].name = name;
-            promptMacros[i].body = body;
-            break;
-          }
-        }
-      } else {
-        promptMacros.push({
-          id: "pm_" + Date.now().toString(36),
-          name: name,
-          body: body
-        });
-      }
-      savePromptMacros();
-      renderPromptShelf();
-      closePromptModal();
-    });
-  }
-  if (pmDel){
-    pmDel.addEventListener("click", function(){
-      if (!editingPromptId) return;
-      promptMacros = promptMacros.filter(function(x){ return x.id !== editingPromptId; });
-      savePromptMacros();
-      renderPromptShelf();
-      closePromptModal();
-    });
-  }
-  if (promptPillsRow){
-    promptPillsRow.addEventListener("click", function(ev){
-      var addBtn = ev.target.closest("#addPromptMacroBtn");
-      if (addBtn){ openPromptModal(null); return; }
-      var editBtn = ev.target.closest("[data-pm-edit]");
-      if (editBtn){
-        ev.stopPropagation();
-        var eid = editBtn.getAttribute("data-pm-edit");
-        var targetPm = promptMacros.filter(function(x){ return x.id === eid; })[0];
-        if (targetPm) openPromptModal(targetPm);
-        return;
-      }
-      var copyBtn = ev.target.closest("[data-pm-copy]");
-      if (copyBtn){
-        var cid = copyBtn.getAttribute("data-pm-copy");
-        var pm = promptMacros.filter(function(x){ return x.id === cid; })[0];
-        if (!pm) return;
-        copyText(pm.body).then(function(ok){
-          if (ok){
-            triggerVibrate(25);
-            copyBtn.classList.add("copied");
-            var labelSpan = copyBtn.querySelector("span");
-            var oldTxt = labelSpan ? labelSpan.textContent : "";
-            if (labelSpan) labelSpan.textContent = "✅ 已复制「" + pm.name + "」(" + pm.body.length + "字)";
-            setTimeout(function(){
-              copyBtn.classList.remove("copied");
-              if (labelSpan) labelSpan.textContent = oldTxt;
-            }, 1800);
-          }
-        });
-      }
-    });
-  }
-  renderPromptShelf();
-
-  function renderNoteSearchHistory(){
-    if (!noteHistBar) return;
-    if (!noteSearchHistory.length){
-      noteHistBar.hidden = true;
-      noteHistBar.innerHTML = "";
-      return;
-    }
-    noteHistBar.hidden = false;
-    var html = '<span style="font-size:11px;color:var(--muted)">最近搜过：</span>';
-    noteSearchHistory.forEach(function(term){
-      html += '<button type="button" class="note-hist-chip" data-nh-term="' + esc(term) + '">' + esc(term) + '</button>';
-    });
-    html += '<button type="button" class="note-hist-clear" id="clearNoteHistBtn" title="清空历史">清空</button>';
-    noteHistBar.innerHTML = html;
-  }
-  renderNoteSearchHistory();
-
-  if (noteHistBar){
-    noteHistBar.addEventListener("click", function(ev){
-      if (ev.target.closest("#clearNoteHistBtn")){
-        noteSearchHistory = [];
-        try { localStorage.removeItem(NOTE_HIST_KEY); } catch(e){}
-        renderNoteSearchHistory();
-        return;
-      }
-      var chip = ev.target.closest("[data-nh-term]");
-      if (!chip || !noteSearchInput) return;
-      noteSearchInput.value = chip.getAttribute("data-nh-term") || "";
-      runNoteSearch(true);
-      noteSearchInput.blur();
-    });
-  }
-
-  function markdownToHtml(md){
-    var lines = String(md || "").split(/\r?\n/);
-    if (!lines.length || (lines.length === 1 && !lines[0])) return "<p><br></p>";
-    return lines.map(function(line){
-      if (/^###\s+(.*)/.test(line)) return "<h3>" + esc(line.replace(/^###\s+/, "")) + "</h3>";
-      if (/^##\s+(.*)/.test(line)) return "<h2>" + esc(line.replace(/^##\s+/, "")) + "</h2>";
-      if (/^#\s+(.*)/.test(line)) return "<h1>" + esc(line.replace(/^#\s+/, "")) + "</h1>";
-      if (/^>\s+(.*)/.test(line)) return "<blockquote>" + esc(line.replace(/^>\s+/, "")) + "</blockquote>";
-      if (!line.trim()) return "<p><br></p>";
-      return "<p>" + esc(line) + "</p>";
-    }).join("");
-  }
-
-  function extractPlainTextFromHtml(html){
-    var tmp = document.createElement("div");
-    tmp.innerHTML = String(html || "");
-    tmp.querySelectorAll(".sn-handle, .sn-size-badge").forEach(function(el){ el.remove(); });
-    tmp.querySelectorAll("img").forEach(function(img){
-      var marker = document.createTextNode(" [图片] ");
-      img.parentNode.replaceChild(marker, img);
-    });
-    return (tmp.innerText || tmp.textContent || "").trim();
-  }
-
-  function getCleanEditorHtml(){
-    if (!typoraEditor) return "";
-    var clone = typoraEditor.cloneNode(true);
-    clone.querySelectorAll(".sn-img-wrap.selected").forEach(function(el){ el.classList.remove("selected"); });
-    clone.querySelectorAll("mark.search-flash").forEach(function(mk){
-      mk.replaceWith(document.createTextNode(mk.textContent || ""));
-    });
-    return clone.innerHTML;
-  }
-
-  function hydrateImageWrappers(){
-    if (!typoraEditor) return;
-    typoraEditor.querySelectorAll("img").forEach(function(img){
-      if (img.closest(".sn-img-wrap")) return;
-      var wrap = document.createElement("div");
-      wrap.className = "sn-img-wrap";
-      wrap.setAttribute("contenteditable", "false");
-      wrap.style.width = "72%";
-      img.parentNode.insertBefore(wrap, img);
-      wrap.appendChild(img);
-      ["nw","ne","sw","se"].forEach(function(dir){
-        var h = document.createElement("span");
-        h.className = "sn-handle " + dir;
-        h.setAttribute("data-dir", dir);
-        wrap.appendChild(h);
-      });
-      var badge = document.createElement("span");
-      badge.className = "sn-size-badge";
-      badge.textContent = "72%";
-      wrap.appendChild(badge);
-    });
-  }
-
-  function findNote(id){
-    for (var i = 0; i < notes.length; i++) if (notes[i].id === id) return notes[i];
-    return null;
-  }
-
-  function ensureActiveNote(){
-    if (activeNoteId && findNote(activeNoteId)) return;
-    if (notes.length > 0){
-      activeNoteId = notes[0].id;
-    } else {
-      var t = today();
-      var k = keyOf(t);
-      var first = {
-        id: "n_diary_main",
-        folderId: folders[0] ? folders[0].id : "f_diary",
-        title: "我的日记本",
-        htmlContent: "<h2>" + k + " 周" + WD[t.getDay()] + "</h2><p>欢迎使用智能笔记本，支持直接粘贴截图、四角拖拽缩放与一键复制 Prompt。</p>",
-        content: "## " + k + " 周" + WD[t.getDay()] + "\n欢迎使用智能笔记本",
-        updatedAt: Date.now()
-      };
-      notes.unshift(first);
-      activeNoteId = first.id;
-      saveNotes(true);
+    if (!existed && !skipSync){
+      touchLocal();
+      schedulePush();
     }
   }
 
@@ -4160,18 +3913,38 @@
       hits.forEach(function(hit){
         html += '<button type="button" class="n-hit-item" data-hit-nid="' + esc(hit.id) + '">'
               +   '<div class="n-hit-title">' + highlightMatch(hit.title, kw) + '</div>'
-              +   '<div class="n-hit-snippet">' + highlightMatch(hit.snippet, kw) + '</div>'
-              + '</button>';
-      });
-      noteSearchHits.innerHTML = html;
-    }
+  if (noteHistBar){
+    noteHistBar.addEventListener("click", function(ev){
+      if (ev.target.closest("#clearNoteHistBtn")){
+        noteSearchHistory = [];
+        try { localStorage.removeItem(NOTE_HIST_KEY); } catch(e){}
+        renderNoteSearchHistory();
+        touchLocal();
+        schedulePush();
+        return;
+      }
+      var chip = ev.target.closest("[data-nh-term]");
+      if (!chip || !noteSearchInput) return;
+      noteSearchInput.value = chip.getAttribute("data-nh-term") || "";
+      runNoteSearch(true);
+      noteSearchInput.blur();
+    });
   }
-
   if (noteSearchInput){
-    noteSearchInput.addEventListener("input", function(){ runNoteSearch(false); });
+    noteSearchInput.addEventListener("input", function(){
+      runNoteSearch(false);
+      if (noteSearchDebounceTimer) clearTimeout(noteSearchDebounceTimer);
+      var kw = noteSearchInput.value.trim();
+      if (kw.length >= 2){
+        noteSearchDebounceTimer = setTimeout(function(){
+          recordNoteSearchTerm(kw);
+        }, 1200);
+      }
+    });
     noteSearchInput.addEventListener("keydown", function(ev){
       if (ev.key === "Enter" || ev.keyCode === 13){
         ev.preventDefault();
+        if (noteSearchDebounceTimer) clearTimeout(noteSearchDebounceTimer);
         runNoteSearch(true);
         noteSearchInput.blur();
       }
@@ -4180,6 +3953,7 @@
   if (noteSearchForm){
     noteSearchForm.addEventListener("submit", function(ev){
       ev.preventDefault();
+      if (noteSearchDebounceTimer) clearTimeout(noteSearchDebounceTimer);
       runNoteSearch(true);
       if (noteSearchInput) noteSearchInput.blur();
     });
@@ -4857,7 +4631,9 @@
       hypotheses: hypos,
       folders: folders,
       notes: notes,
-      promptMacros: promptMacros
+      promptMacros: promptMacros,
+      searchHistory: searchHistory,
+      noteSearchHistory: noteSearchHistory
     };
   }
 
@@ -4938,6 +4714,18 @@
       data.promptMacros.forEach(function(cp){ if (cp && cp.id && !pmMap[cp.id]) promptMacros.push(cp); });
       savePromptMacros(true);
       renderPromptShelf();
+      changed = true;
+    }
+    if (Array.isArray(data.searchHistory) && data.searchHistory.length){
+      searchHistory = mergeStringLists(searchHistory, data.searchHistory, 10);
+      try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(searchHistory)); } catch(e){}
+      renderSearchNavPills();
+      changed = true;
+    }
+    if (Array.isArray(data.noteSearchHistory) && data.noteSearchHistory.length){
+      noteSearchHistory = mergeStringLists(noteSearchHistory, data.noteSearchHistory, 10);
+      try { localStorage.setItem(NOTE_HIST_KEY, JSON.stringify(noteSearchHistory)); } catch(e){}
+      renderNoteSearchHistory();
       changed = true;
     }
     return changed;
@@ -5074,7 +4862,7 @@
   }
 
   // =========================================================
-  // 7.1 GitHub Gist 分体增量云同步（修复 Date.now() 污染哈希 + 指纹持久化）
+  // 7.1 GitHub Gist 分体增量云同步（纯净内容哈希比对 + 本地持久化指纹）
   // =========================================================
   var SYNC_KEY = "jibengong.sync.v1";
   var SYNC_HASH_KEY = "jibengong.syncHashes.v2";
@@ -5221,7 +5009,7 @@
       readGistFileContent(files[FILE_IMAGES], token),
       readGistFileContent(files[LEGACY_GIST_FILE], token)
     ]).then(function(parts){
-      var mergedCloud = { hypotheses: [], folders: [], notes: [], promptMacros: [], dailyRecords: {} };
+      var mergedCloud = { hypotheses: [], folders: [], notes: [], promptMacros: [], searchHistory: [], noteSearchHistory: [], dailyRecords: {} };
       if (parts[3]){
         try {
           var leg = JSON.parse(parts[3]);
@@ -5230,6 +5018,8 @@
             if (Array.isArray(leg.folders)) mergedCloud.folders = mergedCloud.folders.concat(leg.folders);
             if (Array.isArray(leg.notes)) mergedCloud.notes = mergedCloud.notes.concat(leg.notes);
             if (Array.isArray(leg.promptMacros)) mergedCloud.promptMacros = mergedCloud.promptMacros.concat(leg.promptMacros);
+            if (Array.isArray(leg.searchHistory)) mergedCloud.searchHistory = mergeStringLists(mergedCloud.searchHistory, leg.searchHistory, 10);
+            if (Array.isArray(leg.noteSearchHistory)) mergedCloud.noteSearchHistory = mergeStringLists(mergedCloud.noteSearchHistory, leg.noteSearchHistory, 10);
             if (leg.dailyRecords) Object.assign(mergedCloud.dailyRecords, leg.dailyRecords);
           }
         } catch(e){}
@@ -5239,6 +5029,7 @@
         try {
           var hObj = JSON.parse(parts[0]);
           if (Array.isArray(hObj.hypotheses)) mergedCloud.hypotheses = mergeHypothesesById(mergedCloud.hypotheses, hObj.hypotheses);
+          if (Array.isArray(hObj.searchHistory)) mergedCloud.searchHistory = mergeStringLists(mergedCloud.searchHistory, hObj.searchHistory, 10);
           if (hObj.dailyRecords) Object.assign(mergedCloud.dailyRecords, hObj.dailyRecords);
         } catch(e){}
       }
@@ -5256,6 +5047,7 @@
           var nObj = JSON.parse(parts[1]);
           if (Array.isArray(nObj.folders)) mergedCloud.folders = mergeFoldersById(mergedCloud.folders, nObj.folders);
           if (Array.isArray(nObj.promptMacros)) mergedCloud.promptMacros = mergedCloud.promptMacros.concat(nObj.promptMacros);
+          if (Array.isArray(nObj.noteSearchHistory)) mergedCloud.noteSearchHistory = mergeStringLists(mergedCloud.noteSearchHistory, nObj.noteSearchHistory, 10);
           if (Array.isArray(nObj.notes)){
             var hydrated = hydrateNotesWithImages(nObj.notes, imgMap);
             mergedCloud.notes = mergeNotesById(mergedCloud.notes, hydrated);
@@ -5287,11 +5079,10 @@
     });
   }
 
-  // 核心修复：基于纯业务内容（剥离动态 Date.now()）计算稳定指纹，彻底杜绝未改动的笔记被重复上传
   function buildIncrementalFilesPayload(forceAll, removeLegacy){
-    var hyposCoreStr = JSON.stringify({ hypotheses: hypos, dailyRecords: legacyStore });
+    var hyposCoreStr = JSON.stringify({ hypotheses: hypos, dailyRecords: legacyStore, searchHistory: searchHistory });
     var split = splitNotesAndImages();
-    var notesCoreStr = JSON.stringify({ folders: folders, notes: split.textNotes, promptMacros: promptMacros });
+    var notesCoreStr = JSON.stringify({ folders: folders, notes: split.textNotes, promptMacros: promptMacros, noteSearchHistory: noteSearchHistory });
     var imagesJson = JSON.stringify(split.imageMap);
 
     var hHash = hashStr(hyposCoreStr);
@@ -5302,7 +5093,17 @@
       version: 4,
       updatedAt: Date.now(),
       hypotheses: hypos,
-      dailyRecords: legacyStore
+      dailyRecords: legacyStore,
+      searchHistory: searchHistory
+    }, null, 2);
+
+    var notesJson = JSON.stringify({
+      version: 4,
+      updatedAt: Date.now(),
+      folders: folders,
+      notes: split.textNotes,
+      promptMacros: promptMacros,
+      noteSearchHistory: noteSearchHistory
     }, null, 2);
 
     var notesJson = JSON.stringify({
