@@ -320,39 +320,39 @@
     font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;
   }
   .effect-strip{
-    display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;
-    padding:7px 12px;border-radius:11px;
-    background:rgba(231,244,237,.48);border:1px solid #D3E8DC;
-    font-size:12.8px;line-height:1.5;color:var(--ink-2);
+    display:flex;flex-direction:column;gap:7px;
+    padding:11px 14px;border-radius:13px;
+    background:linear-gradient(135deg, #E3F6EC 0%, #D4F0E2 100%);
+    border:1.5px solid #9AD5B7;
+    border-left:4.5px solid var(--sage);
+    box-shadow:0 4px 12px -4px rgba(61,139,104,.16);
+    color:#17422E;
   }
-  .effect-strip.neg{background:rgba(253,242,231,.6);border-color:#F0DBC4}
+  .effect-strip.neg{
+    background:linear-gradient(135deg, #FEF0E4 0%, #FDE3CE 100%);
+    border-color:#F0BE96;
+    border-left-color:var(--amber);
+    box-shadow:0 4px 12px -4px rgba(217,119,36,.16);
+    color:#5C2806;
+  }
+  .effect-head{display:flex;align-items:center;gap:6px}
   .effect-rel{
-    padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:750;
-    background:var(--sage-soft);color:var(--sage-hi);
+    display:inline-flex;align-items:center;gap:4px;
+    padding:2.5px 9px;border-radius:999px;font-size:12px;font-weight:800;
+    background:var(--sage);color:#FFF;letter-spacing:.02em;
   }
-  .effect-strip.neg .effect-rel{background:var(--amber-soft);color:var(--amber-hi)}
-
-  /* 遵守有效率 vs 食言有效率 & 损失厌恶踩坑计数 */
-  .exp-panel{
-    display:flex;flex-direction:column;gap:9px;
-    padding:11px 12px;border-radius:14px;
-    background:#FAF9F5;border:1px solid var(--line);
+  .effect-strip.neg .effect-rel{background:var(--amber);color:#FFF}
+  .effect-kicker{font-size:11.5px;font-weight:750;opacity:.85}
+  .effect-list{
+    margin:0;padding:0;list-style:none;
+    display:flex;flex-direction:column;gap:4px;
+    font-size:14.5px;font-weight:750;line-height:1.55;
   }
-  .exp-row{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  .effect-list li{display:flex;align-items:baseline;gap:7px;word-break:break-word}
+  .eff-dot{
+    flex:0 0 auto;font-size:13px;color:var(--sage-hi);font-weight:900;
   }
-  .exp-stat-group{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
-  .exp-role-tag{
-    font-size:12px;font-weight:750;padding:2px 8px;border-radius:7px;
-  }
-  .exp-role-tag.obey{background:var(--sage-soft);color:var(--sage-hi)}
-  .exp-role-tag.break{background:var(--stone-soft);color:var(--stone)}
-  .exp-frac{
-    font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1;
-    color:var(--ink);font-variant-numeric:tabular-nums;
-  }
-  .exp-frac.sm{font-size:16.5px;font-weight:750;color:var(--ink-2)}
-  .exp-frac.pop{animation:pop .26s ease}
+  .effect-strip.neg .eff-dot{color:var(--amber-hi)}
   .exp-rate{
     padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;
     background:var(--sage-soft);color:var(--sage-hi);font-variant-numeric:tabular-nums;
@@ -1038,7 +1038,7 @@
       <textarea id="hmActions" rows="3" placeholder="例：&#10;吃 8 个小饺子，1 个大饺子&#10;多吃蔬菜，细嚼慢咽"></textarea>
     </label>
 
-    <label class="fl">4. 关系连接词与预期结果（可选）</label>
+    <label class="fl">4. 关系连接词与预期利益（支持回车多行分条，越诱人越有执行动力）</label>
     <div class="rel-pills" id="hmRelPills">
       <button type="button" class="rel-pill-btn active" data-rel="有助于">有助于</button>
       <button type="button" class="rel-pill-btn" data-rel="能避免">能避免</button>
@@ -1046,7 +1046,7 @@
       <button type="button" class="rel-pill-btn neg" data-rel="不利于">不利于</button>
       <button type="button" class="rel-pill-btn neg" data-rel="易导致">易导致</button>
     </div>
-    <input type="text" id="hmEffect" placeholder="预期结果（可选），例：胃部轻松不胀气" autocomplete="off">
+    <textarea id="hmEffect" rows="3" placeholder="支持回车分条填写核心利益（可选），例：&#10;早上醒来太阳穴彻底放松不胀痛&#10;白天精力充沛，思考效率翻倍"></textarea>
 
     <label class="fl">5. 重要程度（星级越高越靠前）</label>
     <div class="star-picker" id="hmStarPicker" role="radiogroup" aria-label="选择星级">
@@ -1586,9 +1586,18 @@
 
         var effHtml = "";
         if (h.effect && h.effect.trim()){
+          var effLines = parseActionsList(h.effect);
+          var effListHtml = '<ul class="effect-list">';
+          effLines.forEach(function(line){
+            effListHtml += '<li><span class="eff-dot">' + (isNeg ? '⚠' : '✦') + '</span><span>' + esc(line) + '</span></li>';
+          });
+          effListHtml += '</ul>';
           effHtml = '<div class="effect-strip' + (isNeg ? ' neg' : '') + '">'
-                  +   '<span class="effect-rel">' + esc(h.relation || "有助于") + '</span>'
-                  +   '<span>' + esc(h.effect) + '</span>'
+                  +   '<div class="effect-head">'
+                  +     '<span class="effect-rel">' + esc(h.relation || "有助于") + '</span>'
+                  +     '<span class="effect-kicker">' + (isNeg ? '规避代价 / 风险预警' : '核心获利 / 预期奖赏') + '</span>'
+                  +   '</div>'
+                  +   effListHtml
                   + '</div>';
         }
 
@@ -2217,10 +2226,12 @@
             +     '<span style="font-size:11.5px;font-weight:700;color:var(--sage-hi)">' + statLine + '</span>'
             +   '</div>'
             +   '<div class="search-item-scene">【场景】' + highlightMatch(h.scene, kw) + '</div>'
-            +   '<div class="search-item-actions"><strong>应对做法：</strong>' + highlightMatch(h.actions.replace(/\n+/g, "；"), kw) + '</div>';
-
+            +   '<div class="search-item-actions"><strong>应对做法：</strong>' + highlightMatch(h.actions.replace(/\n+/g, "；"), kw) + '</div>'
+            +   (h.effect && h.effect.trim()
+                ? '<div style="font-size:13px;font-weight:750;color:#17422E;background:#E3F6EC;border:1px solid #9AD5B7;padding:6px 10px;border-radius:9px">✦ ' + esc(h.relation || "有助于") + '：' + esc(h.effect.replace(/\n+/g, "；")) + '</div>'
+                : '');
       if (h.archived){
-        var statusLabel = ARCHIVE_LABELS[h.archiveStatus || "verified"] || "✅ 已归档";
+        var statusLabel = ARCHIVE_LABELS[h.archiveStatus || "verified"] || "已归档";
         html += '<div class="search-arch-banner">'
               +   '<span style="color:var(--ink-2)"><strong>' + esc(statusLabel) + '</strong>' + (h.archiveNote ? '：' + esc(h.archiveNote) : '') + '</span>'
               +   '<button type="button" class="search-restore-btn" data-restore-hid="' + esc(h.id) + '">恢复到主页</button>'
