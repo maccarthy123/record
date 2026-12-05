@@ -1106,6 +1106,14 @@
       <input type="password" id="smToken" placeholder="粘贴你的 ghp_... 密钥" autocomplete="off">
     </label>
     <p class="mhint">首次连接会自动读取你原有 Gist 中的全部历史数据并升级为「分体增量存储」（假设、笔记文字、图片各自独立同步），手机与电脑条目级合并，永不丢数据、绝不封号。</p>
+    <div id="splitMonitorBox" hidden style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card-soft);border:1px solid var(--line);font-size:12.5px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong style="color:var(--ink)">📊 云端分体文件实时体积监控</strong>
+        <a id="gistDirectLink" href="#" target="_blank" rel="noopener" style="color:var(--sage-hi);font-weight:700;text-decoration:none">打开 GitHub Gist 核验 ↗</a>
+      </div>
+      <div id="splitFileRows" style="display:flex;flex-direction:column;gap:5px;color:var(--ink-2)"></div>
+      <div id="lastUploadDiff" style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);color:var(--sage-hi);font-weight:700"></div>
+    </div>
     <div class="sync-msg" id="smMsg" hidden></div>
     <div class="mfoot">
       <button id="smDisconnect" class="danger" hidden>断开同步</button>
@@ -3459,6 +3467,36 @@
   var isSyncingNow = false;
   var lastPushTimestamp = 0;
   var lastSyncedHashes = { hypos: "", notes: "", images: "" };
+  var lastFileBytes = { hypos: 0, notes: 0, images: 0 };
+  var lastSyncReportText = "尚未执行同步";
+
+  function fmtKB(bytes){
+    if (!bytes) return "0.00 KB";
+    return (bytes / 1024).toFixed(2) + " KB";
+  }
+
+  function renderSplitMonitor(){
+    var box = document.getElementById("splitMonitorBox");
+    var rowsEl = document.getElementById("splitFileRows");
+    var diffEl = document.getElementById("lastUploadDiff");
+    var linkEl = document.getElementById("gistDirectLink");
+    if (!box || !syncCfg.token){
+      if (box) box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    if (syncCfg.gistId){
+      linkEl.href = "https://gist.github.com/" + syncCfg.gistId;
+      linkEl.style.display = "";
+    } else {
+      linkEl.style.display = "none";
+    }
+    rowsEl.innerHTML =
+      '<div style="display:flex;justify-content:space-between"><span>1. 场景假设库 (<code>hypotheses.json</code>)</span><strong>' + fmtKB(lastFileBytes.hypos) + '</strong></div>' +
+      '<div style="display:flex;justify-content:space-between"><span>2. 笔记纯文字 (<code>notes_text.json</code>)</span><strong>' + fmtKB(lastFileBytes.notes) + '</strong></div>' +
+      '<div style="display:flex;justify-content:space-between"><span>3. 图片冷仓库 (<code>images_store.json</code>)</span><strong>' + fmtKB(lastFileBytes.images) + '</strong></div>';
+    diffEl.textContent = lastSyncReportText;
+  }
 
   function setSyncUI(state, label){
     syncPill.className = "sync-pill" + (state ? " " + state : "");
@@ -3577,13 +3615,30 @@
       var nHash = hashStr(notesStr);
       var iHash = hashStr(imgsStr);
 
+      var hBytes = new Blob([hyposStr]).size;
+      var nBytes = new Blob([notesStr]).size;
+      var iBytes = new Blob([imgsStr]).size;
+
       var patchFiles = {};
-      if (!fs[FILE_HYPOS] || hHash !== lastSyncedHashes.hypos) patchFiles[FILE_HYPOS] = { content: hyposStr };
-      if (!fs[FILE_NOTES] || nHash !== lastSyncedHashes.notes) patchFiles[FILE_NOTES] = { content: notesStr };
-      if (!fs[FILE_IMAGES] || iHash !== lastSyncedHashes.images) patchFiles[FILE_IMAGES] = { content: imgsStr };
+      var uploadedDetails = [];
+      if (!fs[FILE_HYPOS] || hHash !== lastSyncedHashes.hypos){
+        patchFiles[FILE_HYPOS] = { content: hyposStr };
+        uploadedDetails.push("hypotheses.json (" + fmtKB(lastFileBytes.hypos) + " → " + fmtKB(hBytes) + ")");
+      }
+      if (!fs[FILE_NOTES] || nHash !== lastSyncedHashes.notes){
+        patchFiles[FILE_NOTES] = { content: notesStr };
+        uploadedDetails.push("notes_text.json (" + fmtKB(lastFileBytes.notes) + " → " + fmtKB(nBytes) + ")");
+      }
+      if (!fs[FILE_IMAGES] || iHash !== lastSyncedHashes.images){
+        patchFiles[FILE_IMAGES] = { content: imgsStr };
+        uploadedDetails.push("images_store.json (" + fmtKB(lastFileBytes.images) + " → " + fmtKB(iBytes) + ")");
+      }
 
       if (Object.keys(patchFiles).length === 0){
         lastSyncedHashes = { hypos: hHash, notes: nHash, images: iHash };
+        lastFileBytes = { hypos: hBytes, notes: nBytes, images: iBytes };
+        lastSyncReportText = "本次检测：3 个分体文件均无变化，0 KB 流量消耗";
+        renderSplitMonitor();
         return true;
       }
 
@@ -3593,6 +3648,9 @@
         body: JSON.stringify({ files: patchFiles })
       }).then(function(){
         lastSyncedHashes = { hypos: hHash, notes: nHash, images: iHash };
+        lastFileBytes = { hypos: hBytes, notes: nBytes, images: iBytes };
+        lastSyncReportText = "本次仅增量上传：" + uploadedDetails.join("、") + "（其余文件未传）";
+        renderSplitMonitor();
         return true;
       });
     }).then(function(){
@@ -3648,6 +3706,7 @@
     smMsg.hidden = true;
     smPull.hidden = !syncCfg.token;
     smDisconnect.hidden = !syncCfg.token;
+    renderSplitMonitor();
     syncModal.hidden = false;
   }
   function closeSyncModal(){ syncModal.hidden = true; }
