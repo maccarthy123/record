@@ -60,50 +60,104 @@
   @keyframes fade{from{opacity:0}to{opacity:1}}
   @keyframes pop{0%{transform:scale(.93)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 
-  /* ---------- B站级本地零流量情绪反馈动画 ---------- */
+  /* ---------- 本地零流量情绪反馈动画 ---------- */
   @keyframes cardShake{
     0%,100%{transform:translateX(0)}
-    18%{transform:translateX(-6px) rotate(-.4deg)}
-    36%{transform:translateX(6px) rotate(.4deg)}
-    54%{transform:translateX(-4px)}
-    72%{transform:translateX(4px)}
+    12%{transform:translateX(-11px) rotate(-1.2deg)}
+    24%{transform:translateX(11px) rotate(1.2deg)}
+    36%{transform:translateX(-9px) rotate(-.9deg)}
+    48%{transform:translateX(9px) rotate(.9deg)}
+    62%{transform:translateX(-6px)}
+    76%{transform:translateX(6px)}
+    88%{transform:translateX(-3px)}
   }
   .hypo-card.loss-shake{
-    animation:cardShake .42s cubic-bezier(.36,.07,.19,.97) both;
-    border-color:#E59A84 !important;
-    box-shadow:0 0 0 4px rgba(194,89,63,.16) !important;
+    animation:cardShake .58s cubic-bezier(.36,.07,.19,.97) both;
+    border-color:#C2593F !important;
+    background:linear-gradient(165deg,#FFF0EC 0%,#FFFFFF 60%) !important;
+    box-shadow:0 0 0 6px rgba(194,89,63,.28), 0 18px 38px -8px rgba(194,89,63,.35) !important;
   }
   @keyframes cardGlow{
-    0%{box-shadow:0 0 0 0 rgba(61,139,104,.45);border-color:var(--sage)}
-    50%{box-shadow:0 0 0 8px rgba(61,139,104,.14);border-color:var(--sage)}
-    100%{box-shadow:var(--shadow)}
+    0%{transform:scale(1);box-shadow:0 0 0 0 rgba(61,139,104,.65);border-color:var(--sage)}
+    30%{transform:scale(1.022);box-shadow:0 0 0 12px rgba(229,154,36,.26), 0 20px 44px -8px rgba(61,139,104,.42);border-color:var(--gold)}
+    65%{transform:scale(1.006);box-shadow:0 0 0 6px rgba(61,139,104,.16);border-color:var(--sage)}
+    100%{transform:scale(1);box-shadow:var(--shadow)}
   }
-  .hypo-card.reward-glow{animation:cardGlow .75s ease-out}
+  .hypo-card.reward-glow{
+    animation:cardGlow .88s cubic-bezier(.16,.84,.44,1);
+    background:linear-gradient(165deg,#FFFDF2 0%,#ECF9F2 55%,#FFFFFF 100%) !important;
+  }
+
+  /* 全屏神经刺激闪屏层 + 冲击波 */
+  .screen-flash{
+    position:fixed;inset:0;pointer-events:none;z-index:998;opacity:0;
+  }
+  .screen-flash.reward{
+    background:radial-gradient(circle at 50% 45%, rgba(255,215,90,.42) 0%, rgba(61,139,104,.22) 55%, transparent 85%);
+    animation:flashDopamine .68s cubic-bezier(.16,.84,.44,1) forwards;
+  }
+  .screen-flash.alarm{
+    background:radial-gradient(circle at 50% 50%, rgba(220,53,34,.34) 0%, rgba(168,32,20,.46) 80%, rgba(120,15,10,.62) 100%);
+    animation:flashAlarm .62s ease-out forwards;
+  }
+  @keyframes flashDopamine{
+    0%{opacity:0}
+    18%{opacity:1}
+    100%{opacity:0}
+  }
+  @keyframes flashAlarm{
+    0%{opacity:0}
+    14%{opacity:1}
+    32%{opacity:.35}
+    48%{opacity:.95}
+    100%{opacity:0}
+  }
+  .fx-shockwave{
+    position:fixed;width:24px;height:24px;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;
+    border:4px solid #F2B84B;
+    box-shadow:0 0 24px rgba(242,184,75,.85), inset 0 0 12px rgba(61,139,104,.6);
+    animation:shockExpand .65s cubic-bezier(.12,.8,.32,1) forwards;
+  }
+  .fx-shockwave.loss{
+    border-color:#DC3522;
+    box-shadow:0 0 26px rgba(220,53,34,.9);
+  }
+  @keyframes shockExpand{
+    0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(8.5)}
+  }
 
   .fx-layer{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
   .fx-toast{
     position:fixed;transform:translate(-50%,-100%);
-    padding:6px 13px;border-radius:999px;
-    font-size:12.5px;font-weight:800;white-space:nowrap;
-    box-shadow:0 8px 20px -4px rgba(0,0,0,.18);
-    animation:fxFloatUp .95s cubic-bezier(.16,.84,.44,1) forwards;
+    padding:8px 16px;border-radius:999px;
+    font-size:13.5px;font-weight:900;letter-spacing:.02em;white-space:nowrap;
+    box-shadow:0 10px 26px -4px rgba(0,0,0,.28);
+    animation:fxFloatUp 1.05s cubic-bezier(.16,.84,.44,1) forwards;
   }
-  .fx-toast.ok{background:linear-gradient(135deg,#2B6E50,#3D8B68);color:#FFF}
-  .fx-toast.loss{background:linear-gradient(135deg,#A83820,#C2593F);color:#FFF}
+  .fx-toast.ok{
+    background:linear-gradient(135deg,#1F6E4B 0%,#3D8B68 50%,#E59A24 100%);
+    color:#FFF;border:1.5px solid #FFE29A;
+  }
+  .fx-toast.loss{
+    background:linear-gradient(135deg,#7A160C 0%,#C23824 100%);
+    color:#FFF;border:1.5px solid #FF9E8A;
+  }
   .fx-toast.luck{background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold-hi)}
   @keyframes fxFloatUp{
-    0%{opacity:0;transform:translate(-50%,-40%) scale(.82)}
-    20%{opacity:1;transform:translate(-50%,-115%) scale(1.04)}
-    80%{opacity:1;transform:translate(-50%,-165%) scale(1)}
-    100%{opacity:0;transform:translate(-50%,-195%) scale(.95)}
+    0%{opacity:0;transform:translate(-50%,-40%) scale(.75)}
+    18%{opacity:1;transform:translate(-50%,-118%) scale(1.08)}
+    82%{opacity:1;transform:translate(-50%,-168%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-200%) scale(.95)}
   }
   .fx-particle{
-    position:fixed;width:8px;height:8px;border-radius:2px;
-    animation:fxBurst .78s cubic-bezier(.12,.8,.32,1) forwards;
+    position:fixed;width:9px;height:9px;border-radius:2px;
+    animation:fxBurst .88s cubic-bezier(.12,.8,.32,1) forwards;
   }
   @keyframes fxBurst{
-    0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}
-    100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.3) rotate(var(--rot))}
+    0%{opacity:1;transform:translate(0,0) scale(1.15) rotate(0deg)}
+    100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.25) rotate(var(--rot))}
   }
 
   /* ---------- 顶部欢迎与同步栏 ---------- */
@@ -144,7 +198,7 @@
   .sync-pill.err{border-color:#F0B9A8;color:var(--err);background:var(--err-soft)}
   @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
 
-  /* ---------- 吸顶主视图切换栏（下滑随时切，不挡视野） ---------- */
+  /* ---------- 吸顶主视图切换栏 ---------- */
   .sticky-nav-wrap{
     position:sticky;top:8px;z-index:30;
     margin-bottom:20px;width:fit-content;max-width:100%;
@@ -198,7 +252,7 @@
   .btn-soft.fork:hover{background:#DFE8F2}
   .btn-soft.active{background:var(--sage-soft);border-color:#BFE0CE;color:var(--sage-hi)}
 
-  /* 专题标签总复习导航条（点击即整章复习 + 举一反三） */
+  /* 专题标签总复习导航条 */
   .topic-review-bar{
     margin-bottom:14px;padding:12px 15px;border-radius:16px;
     background:rgba(255,255,255,.88);border:1px solid var(--line);
@@ -230,7 +284,7 @@
     background:var(--sage);border-color:var(--sage);color:#FFF;
   }
 
-  /* 专题沉浸复习横幅（选中某个标签时展开，支持内部模糊过滤 + 一键发给AI复盘） */
+  /* 专题沉浸复习横幅 */
   .review-deck-banner{
     margin-bottom:16px;padding:14px 16px;border-radius:18px;
     background:linear-gradient(135deg, #EDF2F7 0%, #F4F7FA 100%);
@@ -554,7 +608,7 @@
   }
   .arch-log-row.discarded{border-left-color:var(--err)}
 
-  /* ---------- 右下角迷你可收纳圆形操作球（手机小屏零遮挡） ---------- */
+  /* ---------- 右下角迷你可收纳圆形操作球 ---------- */
   .fab-group{
     position:fixed;right:18px;bottom:22px;z-index:40;
     display:flex;align-items:center;gap:6px;justify-content:flex-end;
@@ -633,7 +687,7 @@
   .io-card-name{font-size:13.5px;font-weight:750;color:var(--ink)}
   .io-card-desc{font-size:11.5px;color:var(--ink-2);line-height:1.4}
 
-  /* ---------- 三层导航式场景检索浮层（带模糊相似度 + 长胶囊防刷屏折叠） ---------- */
+  /* ---------- 三层导航式场景检索浮层 ---------- */
   .search-modal{align-items:flex-start;padding-top:min(6vh,48px)}
   .search-sheet{width:min(610px,100%);padding:16px 18px 18px}
   .search-input-wrap{
@@ -811,6 +865,63 @@
   .note-search-clear{
     border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:0 3px;
   }
+  .note-hist-bar{
+    display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+    padding:2px 2px 4px;
+  }
+  .note-hist-bar[hidden]{display:none}
+  .note-hist-chip{
+    display:inline-flex;align-items:center;gap:3px;
+    max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    padding:3px 9px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card-soft);
+    color:var(--ink-2);font-family:inherit;font-size:11.5px;font-weight:650;
+    transition:.14s;
+  }
+  .note-hist-chip:hover{border-color:var(--sage);background:var(--sage-soft);color:var(--sage-hi)}
+  .note-hist-clear{
+    padding:2px 6px;border:0;background:transparent;color:var(--muted);
+    font-size:11px;cursor:pointer;margin-left:auto;
+  }
+  .note-hist-clear:hover{color:var(--err)}
+
+  /* Prompt 快捷一键复制标签架 */
+  .prompt-shelf{
+    margin-bottom:14px;padding:12px 15px;border-radius:16px;
+    background:linear-gradient(135deg, #FFFDF7 0%, #F4F8FB 100%);
+    border:1.5px solid var(--indigo-line);
+    box-shadow:0 4px 14px -6px rgba(75,101,135,.12);
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .prompt-shelf-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    font-size:12.5px;font-weight:800;color:var(--indigo);
+  }
+  .prompt-pills-row{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  }
+  .prompt-copy-pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:6px 12px;border-radius:999px;cursor:pointer;
+    border:1.5px solid var(--indigo-line);background:#FFF;
+    color:var(--indigo);font-family:inherit;font-size:12.5px;font-weight:750;
+    box-shadow:0 2px 6px -2px rgba(75,101,135,.15);
+    transition:transform .12s ease, background .16s ease, border-color .16s ease;
+  }
+  .prompt-copy-pill:hover{background:var(--indigo-soft);border-color:var(--indigo);transform:translateY(-1px)}
+  .prompt-copy-pill:active{transform:scale(.95)}
+  .prompt-copy-pill.copied{
+    background:var(--sage) !important;border-color:var(--sage) !important;color:#FFF !important;
+  }
+  .prompt-copy-pill.add-prompt{
+    border-style:dashed;border-color:var(--amber-line);background:var(--amber-soft);color:var(--amber-hi);
+  }
+  .prompt-copy-pill.add-prompt:hover{background:#FDE7CE;border-color:var(--amber)}
+  .prompt-edit-mini{
+    padding:1px 5px;margin-left:2px;border-radius:999px;
+    background:rgba(75,101,135,.12);color:var(--indigo);font-size:10.5px;font-weight:800;
+  }
+  .prompt-copy-pill.copied .prompt-edit-mini{background:rgba(255,255,255,.25);color:#FFF}
   .note-search-hits{
     display:flex;flex-direction:column;gap:6px;margin-bottom:12px;
     max-height:280px;overflow-y:auto;padding:6px;border-radius:12px;
@@ -905,7 +1016,7 @@
   .typora-editor p,.typora-editor div{margin:4px 0}
   .typora-editor mark.search-flash{background:#FDE68A;color:var(--ink);padding:1px 4px;border-radius:4px}
 
-  /* Star Note 图片包装器与四角圆点控制柄 */
+  /* 图片包装器与四角圆点控制柄 */
   .sn-img-wrap{
     position:relative;display:inline-block;max-width:100%;
     margin:10px 2px;border-radius:12px;vertical-align:bottom;
@@ -1088,6 +1199,7 @@
 </head>
 <body>
 
+<div class="screen-flash" id="screenFlash" aria-hidden="true"></div>
 <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 
 <div class="page">
@@ -1109,7 +1221,7 @@
     </div>
   </header>
 
-  <!-- 吸顶主视图切换栏（无论滑到第几屏都能随手切换） -->
+  <!-- 吸顶主视图切换栏 -->
   <div class="sticky-nav-wrap">
     <nav class="view-tabs" aria-label="主功能切换">
       <button class="view-tab active" data-tab="daily">场景行动卡</button>
@@ -1131,7 +1243,7 @@
         </div>
       </div>
 
-      <!-- 专题标签总复习导航条：点击任意标签（如 #恋爱升温）即展开整章专题复习 -->
+      <!-- 专题标签总复习导航条 -->
       <div class="topic-review-bar" id="topicReviewBar" aria-label="按大类标签专题总复习">
         <div class="trb-top">
           <span>📚 专题总复习（点标签展开整章场景，由一题举一反三）</span>
@@ -1182,14 +1294,24 @@
 
   <!-- 视图 2：智能笔记本 -->
   <div class="view-panel" id="panelNotes" hidden>
+    <!-- Prompt 快捷一键复制架 -->
+    <section class="prompt-shelf" id="promptShelf" aria-label="Prompt 快捷一键复制架">
+      <div class="prompt-shelf-head">
+        <span>⚡ Prompt 快捷胶囊（点一下直接复制整段长指令，无需打开笔记下滑全选）</span>
+        <span style="font-size:11.5px;font-weight:500;color:var(--muted)">点击标签=秒复制 · 点右侧 ✎ 可修改内容</span>
+      </div>
+      <div class="prompt-pills-row" id="promptPillsRow"></div>
+    </section>
+
     <div class="notes-shell">
       <aside class="card notes-sidebar" id="notesSidebar">
         <div class="notes-sb-top">
-          <div class="note-search-box">
+          <form class="note-search-box" id="noteSearchForm" action="javascript:void(0)">
             <span style="font-size:13px;color:var(--muted)">🔍</span>
-            <input type="text" id="noteSearchInput" placeholder="搜索全部笔记标题或正文..." autocomplete="off">
+            <input type="search" id="noteSearchInput" enterkeyhint="search" placeholder="搜索全部笔记标题或正文..." autocomplete="off">
             <button type="button" class="note-search-clear" id="noteSearchClear" hidden title="清空搜索">✕</button>
-          </div>
+          </form>
+          <div class="note-hist-bar" id="noteHistBar" hidden></div>
           <div class="note-search-hits" id="noteSearchHits" hidden></div>
           <div class="notes-sb-actions">
             <button type="button" class="btn-soft primary" id="todayDiaryBtn" title="一键追加今日日期标题并定位到日记本">📅 今日日记</button>
@@ -1222,7 +1344,7 @@
     </div>
   </div>
 
-  <!-- 极简数据统计与一键回顶条（所有导入导出已统一收纳至顶部「导入 / 导出中心」） -->
+  <!-- 极简数据统计与一键回顶条 -->
   <section class="card vault" aria-label="数据状态概览">
     <div class="vault-info">
       <h3 class="vault-title">数据状态概览 · 分体增量安全存储</h3>
@@ -1245,7 +1367,7 @@
 <!-- 隐藏的本地备份文件选择器 -->
 <input type="file" id="backupFileInput" accept=".html,.htm,.json,text/html,application/json" hidden>
 
-<!-- 右下角全局迷你可收纳圆形操作球（极简4键：新建 / 导入导出 / 搜场景 / 回顶部） -->
+<!-- 右下角全局迷你可收纳圆形操作球 -->
 <div class="fab-group" id="fabGroup">
   <div class="fab-drawer" id="fabDrawer" hidden>
     <button type="button" class="fab-mini add" id="fabAddBtn" title="新建场景假设">＋新建</button>
@@ -1318,7 +1440,7 @@
   </div>
 </div>
 
-<!-- AI 批量导入 & 验收微调工作台（含完整预期效果编辑 + 相似历史场景防重雷达） -->
+<!-- AI 批量导入 & 验收工作台 -->
 <div class="modal" id="batchModal" hidden>
   <div class="sheet batch-sheet" role="dialog" aria-modal="true" aria-label="AI 批量导入与验收工作台">
     <div class="mhead">
@@ -1360,14 +1482,14 @@
   </div>
 </div>
 
-<!-- 三层导航式场景检索浮层（常搜高频 + 标签目录树盲找 + 中文模糊相似度匹配） -->
+<!-- 三层导航式场景检索浮层 -->
 <div class="modal search-modal" id="searchModal" hidden>
   <div class="sheet search-sheet" role="dialog" aria-modal="true" aria-label="模糊搜索场景与标签目录">
-    <div class="search-input-wrap">
+    <form class="search-input-wrap" id="hsSearchForm" action="javascript:void(0)">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"/><path d="M13.2 13.2 17.5 17.5"/></svg>
-      <input type="text" id="hsInput" placeholder="输入模糊关键词（如：夸女生好看、晚归、腰疼），或点下方目录..." autocomplete="off">
+      <input type="search" id="hsInput" enterkeyhint="search" placeholder="输入模糊关键词（如：夸女生好看、晚归、腰疼），或点下方目录..." autocomplete="off">
       <button type="button" class="search-close-btn" id="hsClose" aria-label="关闭搜索">✕</button>
-    </div>
+    </form>
 
     <div class="blind-nav-box" id="blindNavBox">
       <div id="freqSec" hidden>
@@ -1391,7 +1513,7 @@
   </div>
 </div>
 
-<!-- 新增 / 编辑 / 克隆微调 场景假设弹窗（带实时相似历史场景防重雷达） -->
+<!-- 新增 / 编辑 / 克隆微调 场景假设弹窗 -->
 <div class="modal" id="hypoModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="mhead"><span id="hmTitle">新建场景假设</span><button id="hmClose" aria-label="关闭">✕</button></div>
@@ -1399,7 +1521,7 @@
     <div class="fork-banner" id="forkBanner" hidden></div>
 
     <label class="fl">1. 所属大类标签（概括归类，方便日后整章专题复习，可选）
-      <input type="text" id="hmTag" placeholder="例：恋爱升温 / 人情世故 / 身体难受 / 考场应急 / 睡眠" autocomplete="off">
+      <input type="text" id="hmTag" placeholder="例：恋爱升温 / 危机化解 / 人情世故 / 身体难受 / 睡眠" autocomplete="off">
     </label>
     <div class="scene-chips-pool" id="tagPool"></div>
 
@@ -1446,7 +1568,7 @@
   </div>
 </div>
 
-<!-- 归档复盘弹窗（支持追加时间线 + 一键归档并克隆微调 v2） -->
+<!-- 归档复盘弹窗 -->
 <div class="modal" id="archiveModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="mhead"><span>归档复盘 · 迭代或封存</span><button id="amClose" aria-label="关闭">✕</button></div>
@@ -1519,6 +1641,24 @@
   </div>
 </div>
 
+<!-- 快捷 Prompt 胶囊新建/编辑弹层 -->
+<div class="modal" id="promptModal" hidden>
+  <div class="sheet batch-sheet" role="dialog" aria-modal="true" aria-label="快捷 Prompt 胶囊编辑">
+    <div class="mhead"><span id="pmTitle">新建快捷 Prompt 胶囊</span><button id="pmClose" aria-label="关闭">✕</button></div>
+    <label class="fl">标签名称（简短好认，例：解题 / 通用迭代 / 批量制卡）
+      <input type="text" id="pmName" maxlength="24" placeholder="例：解题" autocomplete="off">
+    </label>
+    <label class="fl">完整 Prompt 正文（无论多长，以后点一下胶囊即自动全量复制）
+      <textarea id="pmBody" rows="10" placeholder="把你上千字的 Prompt 粘贴在这里..."></textarea>
+    </label>
+    <div class="mfoot">
+      <button id="pmDel" class="danger" hidden>删除此胶囊</button>
+      <button id="pmCancel">取消</button>
+      <button id="pmOk" class="primary">保存胶囊</button>
+    </div>
+  </div>
+</div>
+
 <!-- 导入历史数据弹层 -->
 <div class="modal" id="importModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
@@ -1558,122 +1698,134 @@
   "use strict";
 
   // =========================================================
-  // 1. 通用工具、中文模糊相似度引擎与内嵌数据读取
+  // 1. 基础工具与内嵌数据读取
   // =========================================================
-  function esc(s){
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
-      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-    });
-  }
-  function pad(n){ return n < 10 ? "0" + n : "" + n; }
-  function keyOf(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  var WD = ["日","一","二","三","四","五","六"];
+  function today(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function keyOf(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
   function dateTimeOf(ts){
     var d = new Date(ts || Date.now());
-    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   }
-  function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
-  var WD = ["日","一","二","三","四","五","六"];
-
-  function hashStr(str){
-    var h = 0x811c9dc5;
-    for (var i = 0; i < str.length; i++){
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 0x01000193);
-    }
-    return (h >>> 0).toString(16);
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
-
+  function hashStr(s){
+    var h = 5381;
+    var str = String(s || "");
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+    return (h >>> 0).toString(36);
+  }
   function highlightMatch(text, kw){
-    var raw = String(text || "");
-    var k = String(kw || "").trim();
-    if (!k) return esc(raw);
-    var lowerRaw = raw.toLowerCase();
-    var lowerK = k.toLowerCase();
-    var idx = lowerRaw.indexOf(lowerK);
-    if (idx === -1) return esc(raw);
+    var s = String(text || "");
+    var q = String(kw || "").trim();
+    if (!q) return esc(s);
+    var lowerS = s.toLowerCase();
+    var lowerQ = q.toLowerCase();
+    var idx = lowerS.indexOf(lowerQ);
+    if (idx === -1) return esc(s);
     var out = "";
     var pos = 0;
     while (idx !== -1){
-      out += esc(raw.slice(pos, idx)) + "<mark>" + esc(raw.slice(idx, idx + k.length)) + "</mark>";
-      pos = idx + k.length;
-      idx = lowerRaw.indexOf(lowerK, pos);
+      out += esc(s.slice(pos, idx)) + "<mark>" + esc(s.slice(idx, idx + q.length)) + "</mark>";
+      pos = idx + q.length;
+      idx = lowerS.indexOf(lowerQ, pos);
     }
-    out += esc(raw.slice(pos));
-    return out;
+    return out + esc(s.slice(pos));
   }
 
-  // 中文双字切片（Bigram）+ 关键字符模糊相似度算法
-  function normZh(str){
-    return String(str || "")
-      .toLowerCase()
-      .replace(/[的了呢吧啊呀吗么哦嘛一一下、，。！？；：“”‘’（）()【】\[\]\s\-—_]/g, "");
-  }
   function calcFuzzyScore(query, target){
-    var q = normZh(query);
-    var t = normZh(target);
+    var q = String(query || "").toLowerCase().replace(/\s+/g, "");
+    var t = String(target || "").toLowerCase().replace(/\s+/g, "");
     if (!q || !t) return 0;
-    if (t.indexOf(q) !== -1) return 1.0;
-    if (q.indexOf(t) !== -1 && t.length >= 2) return 0.92;
-
-    if (q.length === 1){
-      return t.indexOf(q) !== -1 ? 0.75 : 0;
+    if (t.indexOf(q) !== -1) return Math.min(1, 0.78 + (q.length / Math.max(t.length, 1)) * 0.22);
+    if (q.indexOf(t) !== -1 && t.length >= 2) return 0.75;
+    var qChars = q.split("");
+    var hit = 0;
+    for (var i = 0; i < qChars.length; i++){
+      if (t.indexOf(qChars[i]) !== -1) hit++;
     }
-    var qBigrams = {};
-    var qCount = 0;
-    for (var i = 0; i < q.length - 1; i++){
-      var bg = q.slice(i, i + 2);
-      qBigrams[bg] = true;
-      qCount++;
+    var charRatio = hit / qChars.length;
+    if (q.length >= 2){
+      var biHits = 0;
+      for (var j = 0; j < q.length - 1; j++){
+        if (t.indexOf(q.slice(j, j + 2)) !== -1) biHits++;
+      }
+      var biRatio = biHits / (q.length - 1);
+      return charRatio * 0.45 + biRatio * 0.55;
     }
-    var hitBi = 0;
-    for (var k in qBigrams){
-      if (t.indexOf(k) !== -1) hitBi++;
-    }
-    var biScore = qCount > 0 ? (hitBi / qCount) : 0;
-
-    var charHit = 0;
-    for (var j = 0; j < q.length; j++){
-      if (t.indexOf(q[j]) !== -1) charHit++;
-    }
-    var charScore = charHit / q.length;
-
-    return Math.max(biScore, charScore * 0.78);
+    return charRatio * 0.6;
   }
 
-  function readEmbedded(){
-    try {
-      var el = document.getElementById("embedded-data");
-      if (!el) return null;
-      var txt = (el.textContent || "").trim();
-      if (!txt || txt === "{}") return null;
-      var obj = JSON.parse(txt);
-      return (obj && typeof obj === "object") ? obj : null;
-    } catch(e){ return null; }
-  }
-  var EMBEDDED = readEmbedded();
-  var UPDATED_KEY = "jibengong.updatedAt.v1";
-  var localUpdatedAt = 0;
-  try { localUpdatedAt = parseInt(localStorage.getItem(UPDATED_KEY) || "0", 10) || 0; } catch(e){}
-  function touchLocal(){
-    localUpdatedAt = Date.now();
-    try { localStorage.setItem(UPDATED_KEY, String(localUpdatedAt)); } catch(e){}
-  }
-
-  var LEGACY_DAILY_KEY = "jibengong.v1";
-  var LEGACY_ITEMS_KEY = "jibengong.items.v2";
-  var legacyStore = {};
-  var legacyItems = [];
+  var EMBEDDED = null;
   try {
-    legacyStore = JSON.parse(localStorage.getItem(LEGACY_DAILY_KEY) || "{}") || {};
-    legacyItems = JSON.parse(localStorage.getItem(LEGACY_ITEMS_KEY) || "[]") || [];
+    var embedNode = document.getElementById("embedded-data");
+    if (embedNode && embedNode.textContent.trim()){
+      EMBEDDED = JSON.parse(embedNode.textContent.trim().replace(/<\\\//g, "</"));
+    }
   } catch(e){}
-  if (EMBEDDED && EMBEDDED.dailyRecords) legacyStore = Object.assign({}, EMBEDDED.dailyRecords, legacyStore);
-  if (EMBEDDED && Array.isArray(EMBEDDED.items) && !legacyItems.length) legacyItems = EMBEDDED.items;
 
   // =========================================================
-  // 2. B站级本地零流量情绪反馈特效引擎
+  // 2. 本地零流量情绪反馈特效引擎（强震动 + 合成音效 + 神经闪屏）
   // =========================================================
   var fxLayer = document.getElementById("fxLayer");
+  var screenFlash = document.getElementById("screenFlash");
+  var audioCtx = null;
+
+  function playSynthFx(kind){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var now = audioCtx.currentTime;
+
+      if (kind === "ok"){
+        var freqs = [523.25, 659.25, 783.99, 1046.5];
+        freqs.forEach(function(f, idx){
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = idx === 3 ? "triangle" : "sine";
+          var t0 = now + idx * 0.055;
+          osc.frequency.setValueAtTime(f, t0);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.03, t0 + 0.16);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.16, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.26);
+        });
+      } else if (kind === "loss"){
+        [0, 0.16].forEach(function(offset){
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          var t0 = now + offset;
+          osc.frequency.setValueAtTime(165, t0);
+          osc.frequency.exponentialRampToValueAtTime(58, t0 + 0.14);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.22, t0 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.16);
+        });
+      }
+    } catch(e){}
+  }
+
+  function triggerScreenFlash(type){
+    if (!screenFlash) return;
+    screenFlash.className = "screen-flash";
+    void screenFlash.offsetWidth;
+    screenFlash.className = "screen-flash " + type;
+  }
 
   function triggerVibrate(pattern){
     try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){}
@@ -1683,54 +1835,89 @@
     if (!anchorEl) return;
     var rect = anchorEl.getBoundingClientRect();
     var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
 
     var toast = document.createElement("div");
     toast.className = "fx-toast " + kind;
     toast.textContent = text;
-    toast.style.left = Math.max(90, Math.min(window.innerWidth - 90, cx)) + "px";
-    toast.style.top = Math.max(46, rect.top - 6) + "px";
+    toast.style.left = Math.max(110, Math.min(window.innerWidth - 110, cx)) + "px";
+    toast.style.top = Math.max(52, rect.top - 8) + "px";
     fxLayer.appendChild(toast);
-    setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 1000);
+    setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 1100);
 
     if (kind === "ok"){
-      triggerVibrate(18);
-      var colors = ["#3D8B68", "#F2B84B", "#E59A24", "#5BB98C", "#FF9F43"];
-      for (var i = 0; i < 10; i++){
+      triggerVibrate([35, 30, 85]);
+      playSynthFx("ok");
+      triggerScreenFlash("reward");
+
+      var wave = document.createElement("span");
+      wave.className = "fx-shockwave";
+      wave.style.left = cx + "px";
+      wave.style.top = cy + "px";
+      fxLayer.appendChild(wave);
+      setTimeout(function(){ if (wave.parentNode) wave.remove(); }, 700);
+
+      var colors = ["#3D8B68", "#F2B84B", "#E59A24", "#2ECC71", "#FF9F43", "#FFD700"];
+      for (var i = 0; i < 22; i++){
         var p = document.createElement("span");
         p.className = "fx-particle";
-        var angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
-        var dist = 36 + Math.random() * 44;
+        var angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.35;
+        var dist = 48 + Math.random() * 78;
         p.style.left = cx + "px";
-        p.style.top = (rect.top + rect.height / 2) + "px";
+        p.style.top = cy + "px";
         p.style.background = colors[i % colors.length];
         p.style.borderRadius = (i % 2 === 0) ? "50%" : "2px";
         p.style.setProperty("--tx", Math.round(Math.cos(angle) * dist) + "px");
-        p.style.setProperty("--ty", Math.round(Math.sin(angle) * dist - 22) + "px");
-        p.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 360) + "deg");
+        p.style.setProperty("--ty", Math.round(Math.sin(angle) * dist - 30) + "px");
+        p.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 540) + "deg");
         fxLayer.appendChild(p);
-        (function(el){ setTimeout(function(){ if (el.parentNode) el.remove(); }, 820); })(p);
+        (function(el){ setTimeout(function(){ if (el.parentNode) el.remove(); }, 920); })(p);
       }
     } else if (kind === "loss"){
-      triggerVibrate([45, 35, 45]);
+      triggerVibrate([130, 55, 160, 55, 220]);
+      playSynthFx("loss");
+      triggerScreenFlash("alarm");
+
+      var lwave = document.createElement("span");
+      lwave.className = "fx-shockwave loss";
+      lwave.style.left = cx + "px";
+      lwave.style.top = cy + "px";
+      fxLayer.appendChild(lwave);
+      setTimeout(function(){ if (lwave.parentNode) lwave.remove(); }, 700);
+
+      var shards = ["#C23824", "#7A160C", "#E74C3C", "#2C1810"];
+      for (var j = 0; j < 14; j++){
+        var s = document.createElement("span");
+        s.className = "fx-particle";
+        var ang = (Math.PI * 2 * j) / 14 + (Math.random() - 0.5) * 0.4;
+        var dst = 36 + Math.random() * 55;
+        s.style.left = cx + "px";
+        s.style.top = cy + "px";
+        s.style.background = shards[j % shards.length];
+        s.style.setProperty("--tx", Math.round(Math.cos(ang) * dst) + "px");
+        s.style.setProperty("--ty", Math.round(Math.sin(ang) * dst + 24) + "px");
+        s.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 420) + "deg");
+        fxLayer.appendChild(s);
+        (function(el){ setTimeout(function(){ if (el.parentNode) el.remove(); }, 900); })(s);
+      }
     }
   }
 
   // =========================================================
-  // 3. 顶部主视图切换（吸顶随手切，保持右下角小圆球随时可用）
+  // 3. 主视图切换（场景行动卡 <-> 智能笔记本）
   // =========================================================
-  var TAB_KEY = "jibengong.tab.v2";
+  var TAB_KEY = "jibengong.activeTab.v1";
   var viewTabs = document.querySelectorAll(".view-tab");
   var panelDaily = document.getElementById("panelDaily");
   var panelNotes = document.getElementById("panelNotes");
 
-  function switchTab(tab){
-    try { localStorage.setItem(TAB_KEY, tab); } catch(e){}
+  function switchTab(tabName){
     viewTabs.forEach(function(btn){
-      btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+      btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
     });
-    if (panelDaily) panelDaily.hidden = (tab !== "daily");
-    if (panelNotes) panelNotes.hidden = (tab !== "notes");
-    if (tab === "notes") restoreNotePosition();
+    if (panelDaily) panelDaily.hidden = tabName !== "daily";
+    if (panelNotes) panelNotes.hidden = tabName !== "notes";
+    try { localStorage.setItem(TAB_KEY, tabName); } catch(e){}
   }
   viewTabs.forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -1739,64 +1926,144 @@
   });
 
   // =========================================================
-  // 4. 场景行动假设模块（专题标签总复习 + 极速克隆微调 + 损失厌恶）
+  // 4. 场景行动假设与专题复习核心数据层
   // =========================================================
-  var HYPO_KEY = "jibengong.hypotheses.v1";
-  var SEARCH_FREQ_KEY = "jibengong.searchFreq.v1";
+  var HYPO_KEY = "jibengong.hypo.v1";
+  var LEGACY_DAILY_KEY = "jibengong.v1";
+  var LEGACY_ITEMS_KEY = "jibengong.items.v1";
+  var SEARCH_HIST_KEY = "jibengong.searchHist.v1";
+  var META_KEY = "jibengong.meta.v1";
+
+  var legacyStore = {};
+  var legacyItems = [];
+  try {
+    legacyStore = JSON.parse(localStorage.getItem(LEGACY_DAILY_KEY) || "{}") || {};
+    legacyItems = JSON.parse(localStorage.getItem(LEGACY_ITEMS_KEY) || "[]") || [];
+  } catch(e){}
+
+  function touchLocal(){
+    try { localStorage.setItem(META_KEY, JSON.stringify({ updatedAt: Date.now() })); } catch(e){}
+  }
+
   var STAR_DESC = {
-    1: "1 星 · 随手记",
-    2: "2 星 · 次要",
-    3: "3 星 · 常规",
-    4: "4 星 · 重要",
-    5: "5 星 · 核心置顶"
+    1: "1 星 · 备选尝试",
+    2: "2 星 · 一般观察",
+    3: "3 星 · 常规重要",
+    4: "4 星 · 重点关注",
+    5: "5 星 · 核心黄金铁律"
   };
-  var NEG_RELS = { "不利于": true, "易导致": true };
   var ARCHIVE_LABELS = {
-    verified: "✅ 已验证成习惯",
+    verified: "✅ 已验证有效",
     discarded: "❌ 证伪抛弃",
     paused: "⏸ 暂时搁置"
   };
 
-  var DEFAULT_HYPOS = [
-    {
-      id: "h_seed_love_1",
-      tag: "恋爱升温",
-      scene: "预感接下来超过 1 小时无法看手机，或晚上行程/回家时间与平时规律不同时",
-      actions: "提前 3 分钟发一条报备消息，说明去干嘛 + 大概几点结束\n忙完看到未读消息后，第一句先共情安抚（让你久等担心啦），绝不说这有什么大不了的",
-      relation: "能避免",
-      effect: "女生抱着手机胡思乱想产生的焦虑与无名火\n让她感受到自己被放在心上，越相处越依赖你",
-      stars: 5,
-      version: 1,
-      parentId: "",
-      createdAt: 1700000003000,
-      updatedAt: 1700000003000,
-      archived: false,
-      archiveStatus: "",
-      archiveNote: "",
-      archiveLogs: [],
-      history: []
-    },
-    {
-      id: "h_seed_love_2",
-      tag: "恋爱升温",
-      scene: "两情相悦且处于独处/私密空间，女生主动靠近、打扮精致或释放暧昧信号时",
-      actions: "彻底收起坐怀不乱的假正经，坦然释放欣赏与渴望（眼神聚焦、真诚夸赞、顺势拉近肢体距离）\n只要不违背底线原则，用行动让她直观感受到她对你很有吸引力、让你很难克制",
-      relation: "有助于",
-      effect: "极大满足女生的魅力自信，让她觉得自己很有诱惑力、非常开心\n打破直男僵局，让关系迅速升温进入热恋状态",
-      stars: 5,
-      version: 1,
-      parentId: "",
-      createdAt: 1700000002000,
-      updatedAt: 1700000002000,
-      archived: false,
-      archiveStatus: "",
-      archiveNote: "",
-      archiveLogs: [],
-      history: []
-    }
-  ];
+  function clampStars(v){
+    var n = parseInt(v, 10);
+    if (isNaN(n)) return 3;
+    return Math.max(1, Math.min(5, n));
+  }
 
-  // 获取本地所有已存在的大类标签（按使用频次降序排列）
+  function normalizeHypos(arr){
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function(h, idx){
+      var hist = Array.isArray(h.history) ? h.history.filter(function(r){
+        return r && (r.type === "ok" || r.type === "no" || r.type === "ctrl_ok" || r.type === "ctrl_no");
+      }) : [];
+      var sceneTxt = String(h.scene || h.title || "").trim();
+      var actTxt = String(h.actions || "").trim();
+      var effTxt = String(h.effect || "").trim();
+      if (!actTxt && h.cause){
+        actTxt = String(h.cause).trim();
+      }
+      var logs = Array.isArray(h.archiveLogs) ? h.archiveLogs : [];
+      if (!logs.length && h.archived && h.archiveNote){
+        logs = [{ ts: h.updatedAt || Date.now(), status: h.archiveStatus || "verified", note: h.archiveNote, snapshot: "" }];
+      }
+      return {
+        id: String(h.id || ("h_mig_" + idx)),
+        tag: String(h.tag || "").replace(/^#+/, "").trim(),
+        scene: sceneTxt || "未命名场景",
+        actions: actTxt || "按既定做法执行",
+        relation: String(h.relation || "有助于"),
+        effect: effTxt,
+        stars: clampStars(h.stars),
+        version: parseInt(h.version, 10) || 1,
+        parentId: String(h.parentId || ""),
+        createdAt: Number(h.createdAt) || Date.now(),
+        updatedAt: Number(h.updatedAt) || Number(h.createdAt) || Date.now(),
+        archived: !!h.archived,
+        archiveStatus: String(h.archiveStatus || (h.archived ? "verified" : "")),
+        archiveNote: String(h.archiveNote || ""),
+        archiveLogs: logs,
+        history: hist
+      };
+    });
+  }
+
+  function loadHypos(){
+    try {
+      var raw = localStorage.getItem(HYPO_KEY);
+      if (raw){
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return normalizeHypos(parsed);
+      }
+    } catch(e){}
+    if (EMBEDDED && Array.isArray(EMBEDDED.hypotheses) && EMBEDDED.hypotheses.length){
+      var norm = normalizeHypos(EMBEDDED.hypotheses);
+      try { localStorage.setItem(HYPO_KEY, JSON.stringify(norm)); } catch(e){}
+      return norm;
+    }
+    return [];
+  }
+
+  var hypos = loadHypos();
+  var starFilter = 0;
+  var activeTopicTag = "";
+  var rdbKeyword = "";
+  var rdbIncludeArch = true;
+  var lastPopId = null;
+  var lastFxCardId = null;
+  var lastFxKind = "";
+
+  function saveHypos(skipSync){
+    try { localStorage.setItem(HYPO_KEY, JSON.stringify(hypos)); } catch(e){}
+    updateVaultStat();
+    if (!skipSync){ touchLocal(); schedulePush(); }
+  }
+
+  function findHypo(id){
+    for (var i = 0; i < hypos.length; i++) if (hypos[i].id === id) return hypos[i];
+    return null;
+  }
+
+  function hypoStats(h){
+    var obeyOk = 0, obeyFail = 0, breakOk = 0, breakFail = 0;
+    h.history.forEach(function(r){
+      if (r.type === "ok") obeyOk++;
+      else if (r.type === "no") obeyFail++;
+      else if (r.type === "ctrl_ok") breakOk++;
+      else if (r.type === "ctrl_no") breakFail++;
+    });
+    var obeyTotal = obeyOk + obeyFail;
+    var breakTotal = breakOk + breakFail;
+    var obeyPct = obeyTotal > 0 ? Math.round((obeyOk / obeyTotal) * 100) : null;
+    var breakPct = breakTotal > 0 ? Math.round((breakOk / breakTotal) * 100) : null;
+    var lift = (obeyPct !== null && breakPct !== null) ? (obeyPct - breakPct) : null;
+    return {
+      obeyOk: obeyOk, obeyFail: obeyFail, obeyTotal: obeyTotal, obeyPct: obeyPct,
+      breakOk: breakOk, breakFail: breakFail, breakTotal: breakTotal, breakPct: breakPct,
+      lift: lift
+    };
+  }
+
+  function compareHypos(a, b){
+    if (a.archived !== b.archived) return a.archived ? 1 : -1;
+    var sa = clampStars(a.stars), sb = clampStars(b.stars);
+    if (sb !== sa) return sb - sa;
+    return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+  }
+
   function getExistingTagsRanked(){
     var counts = {};
     hypos.forEach(function(h){
@@ -1806,199 +2073,42 @@
     return Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; });
   }
 
-  // 智能标签对齐器：把 AI 生成的近义/简写标签自动对齐到本地已有标签（如 "恋爱" -> "恋爱升温"）
   function alignToLocalTag(rawTag){
     var clean = String(rawTag || "").replace(/^#+/, "").trim();
-    if (!clean) return { aligned: "", raw: "", changed: false };
+    if (!clean) return { raw: "", aligned: "", changed: false };
     var existing = getExistingTagsRanked();
+    if (!existing.length) return { raw: clean, aligned: clean, changed: false };
     for (var i = 0; i < existing.length; i++){
-      if (existing[i] === clean) return { aligned: existing[i], raw: clean, changed: false };
+      if (existing[i] === clean) return { raw: clean, aligned: clean, changed: false };
     }
     var bestTag = "";
     var bestScore = 0;
-    for (var j = 0; j < existing.length; j++){
-      var ex = existing[j];
+    existing.forEach(function(ex){
       var sc = calcFuzzyScore(clean, ex);
-      if (ex.indexOf(clean) !== -1 || clean.indexOf(ex) !== -1){
-        sc = Math.max(sc, 0.85);
-      }
+      if (ex.indexOf(clean) !== -1 || clean.indexOf(ex) !== -1) sc = Math.max(sc, 0.85);
       if (sc > bestScore){
         bestScore = sc;
         bestTag = ex;
       }
-    }
+    });
     if (bestTag && bestScore >= 0.55){
-      return { aligned: bestTag, raw: clean, changed: true };
+      return { raw: clean, aligned: bestTag, changed: true };
     }
-    return { aligned: clean, raw: clean, changed: false };
-  }
-
-  function clampStars(v){
-    var n = parseInt(v, 10);
-    if (isNaN(n) || n < 1) return 3;
-    if (n > 5) return 5;
-    return n;
-  }
-
-  function upgradeLegacyHypo(h, idx){
-    var tag = h.tag ? String(h.tag).trim() : "";
-    var scene = h.scene ? String(h.scene).trim() : "";
-    var actions = h.actions ? String(h.actions).trim() : "";
-    var relation = h.relation ? String(h.relation).trim() : "有助于";
-    var effect = h.effect ? String(h.effect).trim() : "";
-
-    if (!scene && !actions){
-      var rawCause = h.cause ? String(h.cause).trim() : String(h.title || "").trim();
-      var m = rawCause.match(/^([^：:]{1,22})[：:](.+)$/);
-      if (m){
-        scene = m[1].trim();
-        actions = m[2].trim();
-      } else {
-        scene = rawCause;
-        actions = rawCause;
-      }
-    } else if (!scene){
-      scene = actions.split(/[\r\n]+/)[0].slice(0, 24);
-    } else if (!actions){
-      actions = scene;
-    }
-
-    var created = typeof h.createdAt === "number" ? h.createdAt : (1700000000000 - (idx || 0) * 1000);
-    var updated = typeof h.updatedAt === "number" ? h.updatedAt : created;
-    var hist = Array.isArray(h.history) ? h.history.filter(function(x){ return x && x.type && x.ts; }) : [];
-    if (hist.length){
-      var lastTs = hist[hist.length - 1].ts;
-      if (lastTs > updated) updated = lastTs;
-    }
-
-    var logs = Array.isArray(h.archiveLogs) ? h.archiveLogs.slice() : [];
-    if (!logs.length && h.archived && (h.archiveNote || h.archiveStatus)){
-      logs.push({
-        ts: updated,
-        status: h.archiveStatus || "verified",
-        note: h.archiveNote || "",
-        snapshot: ""
-      });
-    }
-
-    return {
-      id: h.id,
-      tag: tag,
-      scene: scene,
-      actions: actions,
-      relation: relation || "有助于",
-      effect: effect,
-      stars: clampStars(h.stars),
-      version: parseInt(h.version, 10) || 1,
-      parentId: h.parentId ? String(h.parentId) : "",
-      createdAt: created,
-      updatedAt: updated,
-      archived: !!h.archived,
-      archiveStatus: h.archiveStatus || (h.archived ? "verified" : ""),
-      archiveNote: h.archiveNote ? String(h.archiveNote).trim() : "",
-      archiveLogs: logs,
-      history: hist
-    };
-  }
-
-  function normalizeHypos(arr){
-    return arr.filter(function(h){ return h && h.id && (h.scene || h.cause || h.title); })
-              .map(upgradeLegacyHypo);
-  }
-
-  function compareHypos(a, b){
-    if (!!a.archived !== !!b.archived) return a.archived ? 1 : -1;
-    var sa = clampStars(a.stars), sb = clampStars(b.stars);
-    if (sb !== sa) return sb - sa;
-    return (b.createdAt || 0) - (a.createdAt || 0);
-  }
-
-  function loadHypos(){
-    var local = null;
-    try {
-      var raw = localStorage.getItem(HYPO_KEY);
-      if (raw){
-        var parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) local = normalizeHypos(parsed);
-      }
-    } catch(e){}
-    if (local && local.length) return local;
-    if (EMBEDDED && Array.isArray(EMBEDDED.hypotheses) && EMBEDDED.hypotheses.length){
-      var emb = normalizeHypos(EMBEDDED.hypotheses);
-      try { localStorage.setItem(HYPO_KEY, JSON.stringify(emb)); } catch(e){}
-      return emb;
-    }
-    return JSON.parse(JSON.stringify(DEFAULT_HYPOS));
-  }
-
-  var hypos = loadHypos();
-  var starFilter = 0;
-  var activeTopicTag = "";
-  var topicReviewKw = "";
-  var topicIncludeArchived = true;
-  var lastPopId = null;
-  var lastFxCardId = null;
-  var lastFxKind = "";
-
-  var searchFreqMap = {};
-  try { searchFreqMap = JSON.parse(localStorage.getItem(SEARCH_FREQ_KEY) || "{}") || {}; } catch(e){}
-  function recordSearchHit(term){
-    var t = String(term || "").trim();
-    if (!t || t.length > 24) return;
-    searchFreqMap[t] = (searchFreqMap[t] || 0) + 1;
-    try { localStorage.setItem(SEARCH_FREQ_KEY, JSON.stringify(searchFreqMap)); } catch(e){}
-  }
-
-  function saveHypos(skipSync){
-    try { localStorage.setItem(HYPO_KEY, JSON.stringify(hypos)); } catch(e){}
-    updateVaultStat();
-    if (!skipSync){ touchLocal(); schedulePush(); }
-  }
-
-  function hypoStats(h){
-    var obeyOk = 0, obeyTotal = 0;
-    var breakOk = 0, breakTotal = 0;
-    for (var i = 0; i < h.history.length; i++){
-      var item = h.history[i];
-      if (item.type === "ok"){ obeyOk++; obeyTotal++; }
-      else if (item.type === "no"){ obeyTotal++; }
-      else if (item.type === "ctrl_ok"){ breakOk++; breakTotal++; }
-      else if (item.type === "ctrl_no"){ breakTotal++; }
-    }
-    var breakFail = breakTotal - breakOk;
-    var obeyPct = obeyTotal > 0 ? Math.round((obeyOk / obeyTotal) * 100) : null;
-    var breakPct = breakTotal > 0 ? Math.round((breakOk / breakTotal) * 100) : null;
-    var lift = (obeyPct !== null && breakPct !== null) ? (obeyPct - breakPct) : null;
-    return {
-      obeyOk: obeyOk,
-      obeyTotal: obeyTotal,
-      obeyPct: obeyPct,
-      breakOk: breakOk,
-      breakFail: breakFail,
-      breakTotal: breakTotal,
-      breakPct: breakPct,
-      lift: lift,
-      allSteps: h.history.length
-    };
-  }
-
-  function findHypo(id){
-    for (var i = 0; i < hypos.length; i++) if (hypos[i].id === id) return hypos[i];
-    return null;
-  }
-
-  function parseActionsList(raw){
-    return String(raw || "").split(/[\r\n；;]+/).map(function(s){
-      return s.replace(/^[•·\-\d\.、\s]+/, "").trim();
-    }).filter(Boolean);
+    return { raw: clean, aligned: clean, changed: false };
   }
 
   function findSimilarHypos(sceneText, excludeId){
     var q = String(sceneText || "").trim();
     if (q.length < 2) return [];
+    var excludeIds = {};
+    if (Array.isArray(excludeId)){
+      excludeId.forEach(function(id){ if (id) excludeIds[id] = true; });
+    } else if (excludeId){
+      excludeIds[excludeId] = true;
+    }
     var scored = [];
     hypos.forEach(function(h){
-      if (excludeId && h.id === excludeId) return;
+      if (excludeIds[h.id]) return;
       var scScore = calcFuzzyScore(q, h.scene);
       var actScore = calcFuzzyScore(q, h.actions) * 0.72;
       var best = Math.max(scScore, actScore);
@@ -2010,18 +2120,11 @@
     return scored.slice(0, 4);
   }
 
-  var hypoGrid = document.getElementById("hypoGrid");
+  // ---------- 场景卡片与专题总复习渲染 ----------
   var mainSecTitle = document.getElementById("mainSecTitle");
-  var activeHypoCountEl = document.getElementById("activeHypoCount");
-  var starFilterBar = document.getElementById("starFilterBar");
-  var addHypoBtn = document.getElementById("addHypoBtn");
+  var activeHypoCount = document.getElementById("activeHypoCount");
   var toggleArchiveBtn = document.getElementById("toggleArchiveBtn");
   var archiveCountEl = document.getElementById("archiveCount");
-  var archiveDrawer = document.getElementById("archiveDrawer");
-  var archiveList = document.getElementById("archiveList");
-  var closeArchiveBtn = document.getElementById("closeArchiveBtn");
-
-  // 专题标签总复习 DOM
   var topicReviewBar = document.getElementById("topicReviewBar");
   var trbPills = document.getElementById("trbPills");
   var trbStatHint = document.getElementById("trbStatHint");
@@ -2029,100 +2132,108 @@
   var rdbTitle = document.getElementById("rdbTitle");
   var rdbSearchInput = document.getElementById("rdbSearchInput");
   var rdbIncludeArchChk = document.getElementById("rdbIncludeArchChk");
+  var rdbExitBtn = document.getElementById("rdbExitBtn");
+  var rdbCopyTopicBtn = document.getElementById("rdbCopyTopicBtn");
+  var starFilterBar = document.getElementById("starFilterBar");
+  var hypoGrid = document.getElementById("hypoGrid");
+  var archiveDrawer = document.getElementById("archiveDrawer");
+  var archiveList = document.getElementById("archiveList");
+  var addHypoBtn = document.getElementById("addHypoBtn");
+  var closeArchiveBtn = document.getElementById("closeArchiveBtn");
 
-  function enterTopicReview(tag){
-    activeTopicTag = tag || "";
-    topicReviewKw = "";
+  function renderTopicReviewBar(){
+    if (!topicReviewBar || !trbPills) return;
+    var tagStats = {};
+    var untaggedCnt = 0;
+    hypos.forEach(function(h){
+      var tg = (h.tag || "").trim();
+      if (tg){
+        if (!tagStats[tg]) tagStats[tg] = { active: 0, arch: 0 };
+        if (h.archived) tagStats[tg].arch++;
+        else tagStats[tg].active++;
+      } else {
+        untaggedCnt++;
+      }
+    });
+    var keys = Object.keys(tagStats).sort(function(a, b){
+      return (tagStats[b].active + tagStats[b].arch) - (tagStats[a].active + tagStats[a].arch);
+    });
+    if (!keys.length && !untaggedCnt){
+      topicReviewBar.hidden = true;
+      return;
+    }
+    topicReviewBar.hidden = false;
+    var html = '<button type="button" class="trb-pill all-pill' + (!activeTopicTag ? ' active' : '') + '" data-topic="">全部进行中 (' + hypos.filter(function(x){ return !x.archived; }).length + ')</button>';
+    keys.forEach(function(tg){
+      var tot = tagStats[tg].active + tagStats[tg].arch;
+      html += '<button type="button" class="trb-pill' + (activeTopicTag === tg ? ' active' : '') + '" data-topic="' + esc(tg) + '">#' + esc(tg) + ' (' + tot + ')</button>';
+    });
+    if (untaggedCnt > 0){
+      html += '<button type="button" class="trb-pill' + (activeTopicTag === "__none__" ? ' active' : '') + '" data-topic="__none__">未分类 (' + untaggedCnt + ')</button>';
+    }
+    trbPills.innerHTML = html;
+    if (trbStatHint){
+      trbStatHint.textContent = activeTopicTag ? ("已进入「#" + (activeTopicTag === "__none__" ? "未分类" : activeTopicTag) + "」专题复习模式") : ("共 " + keys.length + " 个专题标签");
+    }
+  }
+
+  function enterTopicReview(tg){
+    activeTopicTag = tg || "";
+    rdbKeyword = "";
     if (rdbSearchInput) rdbSearchInput.value = "";
     renderHypos();
-    if (activeTopicTag && topicReviewBar){
-      topicReviewBar.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
   }
 
   if (trbPills){
     trbPills.addEventListener("click", function(ev){
-      var pill = ev.target.closest("[data-trb-tag]");
-      if (!pill) return;
-      var tg = pill.getAttribute("data-trb-tag");
-      enterTopicReview(tg === activeTopicTag ? "" : tg);
+      var btn = ev.target.closest("[data-topic]");
+      if (!btn) return;
+      var tg = btn.getAttribute("data-topic") || "";
+      enterTopicReview(activeTopicTag === tg ? "" : tg);
     });
   }
-
+  if (rdbExitBtn){
+    rdbExitBtn.addEventListener("click", function(){ enterTopicReview(""); });
+  }
   if (rdbSearchInput){
     rdbSearchInput.addEventListener("input", function(){
-      topicReviewKw = rdbSearchInput.value.trim();
+      rdbKeyword = rdbSearchInput.value.trim();
       renderHypos();
     });
   }
   if (rdbIncludeArchChk){
     rdbIncludeArchChk.addEventListener("change", function(){
-      topicIncludeArchived = rdbIncludeArchChk.checked;
+      rdbIncludeArch = !!rdbIncludeArchChk.checked;
       renderHypos();
     });
   }
-  var rdbExitBtn = document.getElementById("rdbExitBtn");
-  if (rdbExitBtn) rdbExitBtn.addEventListener("click", function(){ enterTopicReview(""); });
-
-  var rdbCopyTopicBtn = document.getElementById("rdbCopyTopicBtn");
   if (rdbCopyTopicBtn){
     rdbCopyTopicBtn.addEventListener("click", function(){
-      var list = getFilteredHypoList();
-      if (!list.length) return;
-      var label = activeTopicTag === "__none__" ? "未分类" : ("#" + activeTopicTag);
-      var lines = [
-        "# 专题场景心法复习包：【" + label + "】（共 " + list.length + " 条场景）",
-        "",
-        "请帮我梳理这一整章的底层规律，并结合下面这些具体场景，出 3 道实战情景模拟题考考我是否真正做到举一反三：",
-        ""
-      ];
-      list.forEach(function(h, i){
-        var st = hypoStats(h);
-        lines.push((i + 1) + ". **场景**：" + h.scene + (h.archived ? " [已归档经验]" : ""));
-        lines.push("   - **标准动作**：" + h.actions.replace(/\n+/g, "；"));
-        if (h.effect) lines.push("   - **预期效果**：" + (h.relation || "有助于") + " " + h.effect.replace(/\n+/g, "；"));
-        lines.push("   - **历史数据**：遵守 " + st.obeyOk + "/" + st.obeyTotal + "，食言 " + st.breakOk + "/" + st.breakTotal);
+      var label = activeTopicTag === "__none__" ? "未分类" : activeTopicTag;
+      var list = hypos.filter(function(h){
+        var tg = (h.tag || "").trim();
+        var matchTag = activeTopicTag === "__none__" ? !tg : (tg === activeTopicTag);
+        return matchTag && (rdbIncludeArch || !h.archived);
+      }).sort(compareHypos);
+      var out = ["# 专题总复习：#" + label + "（共 " + list.length + " 条场景心法）\n"];
+      list.forEach(function(h, idx){
+        out.push("## " + (idx + 1) + ". 【场景】" + h.scene + (h.archived ? "（已归档经验）" : ""));
+        out.push("- **应对做法**：" + h.actions.replace(/\n+/g, "；"));
+        if (h.effect) out.push("- **预期利益**：" + (h.relation || "有助于") + " " + h.effect.replace(/\n+/g, "；"));
+        out.push("");
       });
-      copyText(lines.join("\n")).then(function(ok){
+      out.push("请结合以上「#" + label + "」专题心法，模拟 3 个高难度实战突发情景考考我，帮我举一反三。");
+      copyText(out.join("\n")).then(function(ok){
         var old = rdbCopyTopicBtn.textContent;
-        rdbCopyTopicBtn.textContent = ok ? "✅ 已复制本专题，去粘贴让 AI 考你！" : "复制失败";
-        setTimeout(function(){ rdbCopyTopicBtn.textContent = old; }, 2200);
+        rdbCopyTopicBtn.textContent = ok ? "✅ 已复制本专题，去问 AI 吧！" : "复制失败";
+        setTimeout(function(){ rdbCopyTopicBtn.textContent = old; }, 2000);
       });
     });
-  }
-
-  function renderTopicReviewBar(){
-    if (!topicReviewBar || !trbPills) return;
-    var tagCounts = {};
-    var untaggedCount = 0;
-    hypos.forEach(function(h){
-      var tg = (h.tag || "").trim();
-      if (tg) tagCounts[tg] = (tagCounts[tg] || 0) + 1;
-      else untaggedCount++;
-    });
-    var tagNames = Object.keys(tagCounts).sort(function(a, b){ return tagCounts[b] - tagCounts[a]; });
-    if (!tagNames.length && !untaggedCount){
-      topicReviewBar.hidden = true;
-      return;
-    }
-    topicReviewBar.hidden = false;
-    var activeOnlyCnt = hypos.filter(function(h){ return !h.archived; }).length;
-    var html = '<button type="button" class="trb-pill all-pill' + (activeTopicTag === "" ? " active" : "") + '" data-trb-tag="">全部进行中 (' + activeOnlyCnt + ')</button>';
-    tagNames.forEach(function(tg){
-      html += '<button type="button" class="trb-pill' + (activeTopicTag === tg ? " active" : "") + '" data-trb-tag="' + esc(tg) + '">#' + esc(tg) + ' (' + tagCounts[tg] + ')</button>';
-    });
-    if (untaggedCount > 0){
-      html += '<button type="button" class="trb-pill' + (activeTopicTag === "__none__" ? " active" : "") + '" data-trb-tag="__none__">未分类 (' + untaggedCount + ')</button>';
-    }
-    trbPills.innerHTML = html;
-    if (trbStatHint){
-      trbStatHint.textContent = activeTopicTag ? "正在整章复习中（含归档经验）" : ("共 " + tagNames.length + " 个专题标签");
-    }
   }
 
   if (starFilterBar){
     starFilterBar.addEventListener("click", function(ev){
-      var chip = ev.target.closest(".sf-chip");
+      var chip = ev.target.closest("[data-sf]");
       if (!chip) return;
       starFilter = parseInt(chip.getAttribute("data-sf"), 10) || 0;
       starFilterBar.querySelectorAll(".sf-chip").forEach(function(el){
@@ -2132,327 +2243,284 @@
     });
   }
 
-  function buildCardStarsHtml(stars){
-    var curS = clampStars(stars);
-    var out = '<div class="star-strip" title="点击星星直接调整重要度">';
-    for (var i = 1; i <= 5; i++){
-      out += '<button type="button" class="star-dot-btn' + (i <= curS ? ' on' : '') + '" data-hact="star" data-star="' + i + '" aria-label="设为' + i + '星">★</button>';
-    }
-    if (curS === 5) out += '<span class="star-tag">核心置顶</span>';
-    else if (curS === 4) out += '<span class="star-tag">重要</span>';
-    out += '</div>';
-    return out;
-  }
+  function buildHypoCardHtml(h){
+    var st = hypoStats(h);
+    var stars = clampStars(h.stars);
+    var isNegRel = (h.relation === "不利于" || h.relation === "易导致");
+    var popCls = (h.id === lastPopId) ? " pop" : "";
+    var fxCls = (h.id === lastFxCardId && lastFxKind) ? (" " + lastFxKind) : "";
 
-  function renderLiftHtml(st){
-    if (st.breakTotal >= 5 && st.lift !== null && st.lift >= 25){
-      return '<div class="lift-bar">'
-           +   '<span class="lift-badge high">净增益 +' + st.lift + '%</span>'
-           +   '<span class="lift-hint" style="color:var(--err);font-weight:700">⚡ 高频食言预警：动作有效但执行阻力大，建议简化步骤</span>'
-           + '</div>';
+    var starDots = "";
+    for (var s = 1; s <= 5; s++){
+      starDots += '<button type="button" class="star-dot-btn' + (s <= stars ? ' on' : '') + '" data-hact="star" data-star="' + s + '" title="设为 ' + s + ' 星">★</button>';
     }
-    if (st.lift === null){
-      var missing = st.obeyTotal === 0 ? "尚无「遵守」记录" : "尚无「食言」对照记录";
-      return '<div class="lift-bar"><span class="lift-badge flat">待形成对照</span><span class="lift-hint">' + missing + '，两边均有记录后自动算净增益</span></div>';
-    }
-    var sign = st.lift > 0 ? "+" : "";
-    var cls = "lift-badge";
-    var verdict = "";
-    if (st.lift >= 35){ cls += " high"; verdict = "黄金铁律 · 非做不可"; }
-    else if (st.lift >= 15){ verdict = "正向有效"; }
-    else if (st.lift > -10){ cls += " flat"; verdict = "差异不大 · 警惕心理安慰"; }
-    else { cls += " neg"; verdict = "反向毒药 · 建议归档微调"; }
-    return '<div class="lift-bar">'
-         +   '<span class="' + cls + '">净增益 ' + sign + st.lift + '%</span>'
-         +   '<span class="lift-hint">' + verdict + '</span>'
-         + '</div>';
-  }
 
-  function getFilteredHypoList(){
-    var pool = hypos.slice();
-    if (activeTopicTag){
-      pool = pool.filter(function(h){
-        if (!topicIncludeArchived && h.archived) return false;
-        if (activeTopicTag === "__none__") return !(h.tag || "").trim();
-        return (h.tag || "").trim() === activeTopicTag;
+    var actionLines = h.actions.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var actionsHtml = "";
+    actionLines.forEach(function(line, i){
+      actionsHtml += '<li><span class="act-num">' + (i + 1) + '</span><span>' + esc(line) + '</span></li>';
+    });
+
+    var effectHtml = "";
+    if (h.effect){
+      var effLines = h.effect.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+      var effItems = "";
+      effLines.forEach(function(line){
+        effItems += '<li><span class="eff-dot">' + (isNegRel ? '⚠' : '✦') + '</span><span>' + esc(line) + '</span></li>';
       });
-      if (topicReviewKw){
-        pool = pool.map(function(h){
-          var sc = Math.max(calcFuzzyScore(topicReviewKw, h.scene), calcFuzzyScore(topicReviewKw, h.actions), calcFuzzyScore(topicReviewKw, h.effect));
-          return { h: h, sc: sc };
-        }).filter(function(x){ return x.sc >= 0.4; })
-          .sort(function(a, b){ return b.sc - a.sc || compareHypos(a.h, b.h); })
-          .map(function(x){ return x.h; });
-      } else {
-        pool.sort(compareHypos);
-      }
-    } else {
-      pool = pool.filter(function(h){ return !h.archived; }).sort(compareHypos);
+      effectHtml = '<div class="effect-strip' + (isNegRel ? ' neg' : '') + '">'
+                 +   '<div class="effect-head">'
+                 +     '<span class="effect-rel">' + esc(h.relation || "有助于") + '</span>'
+                 +     '<span class="effect-kicker">' + (isNegRel ? '规避踩坑风险' : '核心预期利益') + '</span>'
+                 +   '</div>'
+                 +   '<ul class="effect-list">' + effItems + '</ul>'
+                 + '</div>';
     }
-    return pool.filter(function(h){ return clampStars(h.stars) >= starFilter; });
+
+    var obeyRateHtml = st.obeyPct !== null
+      ? '<span class="exp-rate' + (st.obeyPct < 50 ? ' warn' : '') + '">' + st.obeyPct + '% 有效</span>'
+      : '<span class="exp-rate neutral">待验证</span>';
+    var breakRateHtml = st.breakPct !== null
+      ? '<span class="exp-rate neutral">' + st.breakPct + '% 有效</span>'
+      : '<span class="exp-rate neutral">无对照</span>';
+    var pitfallHtml = st.breakFail > 0
+      ? '<span class="pitfall-badge' + (st.breakFail >= 3 ? ' severe' : '') + '">踩坑 ' + st.breakFail + ' 次</span>'
+      : '';
+
+    var liftHtml = "";
+    if (st.lift !== null){
+      var lCls = st.lift >= 25 ? "high" : (st.lift > 0 ? "" : (st.lift === 0 ? "flat" : "neg"));
+      var lTxt = st.lift > 0 ? ("净增益 +" + st.lift + "%") : (st.lift === 0 ? "净增益 0%（需复盘）" : ("净增益 " + st.lift + "%"));
+      liftHtml = '<span class="lift-badge ' + lCls + '">' + lTxt + '</span>'
+               + '<span class="lift-hint">遵守 ' + st.obeyPct + '% vs 食言 ' + st.breakPct + '%</span>';
+    } else {
+      liftHtml = '<span class="lift-badge flat">对照实验中</span>'
+               + '<span class="lift-hint">记录食言对照可计算纯净增益</span>';
+    }
+
+    var footRightHtml = h.archived
+      ? '<button type="button" class="text-btn archive" data-hact="unarchive">恢复进行</button>'
+        + '<button type="button" class="text-btn archive" data-hact="fork_from_arch">🚀 克隆微调</button>'
+      : '<button type="button" class="text-btn archive" data-hact="archive">归档/迭代</button>'
+        + '<button type="button" class="text-btn" data-hact="reset">清零</button>';
+
+    return '<article class="card hypo-card star-' + stars + (h.archived ? ' is-arch-review' : '') + fxCls + '" data-hid="' + esc(h.id) + '">'
+         +   '<div class="hypo-meta-bar">'
+         +     '<div class="meta-left">'
+         +       '<div class="star-strip">' + starDots + '<span class="star-tag">' + stars + '星</span></div>'
+         +       (h.tag ? '<button type="button" class="tag-pill" data-hact="review_tag" data-tag="' + esc(h.tag) + '" title="点击进入「#' + esc(h.tag) + '」专题总复习">#' + esc(h.tag) + '</button>' : '')
+         +       ((h.version > 1 || h.parentId) ? '<button type="button" class="ver-pill" data-hact="lineage" title="查看迭代进化史">v' + (h.version || 1) + '</button>' : '')
+         +       (h.archived ? '<span class="arch-status-pill ' + esc(h.archiveStatus || 'verified') + '">' + esc(ARCHIVE_LABELS[h.archiveStatus || 'verified'] || '已归档') + '</span>' : '')
+         +     '</div>'
+         +     '<div class="hypo-menu">'
+         +       '<button type="button" class="icon-btn" data-hact="edit" title="编辑假设"><svg viewBox="0 0 16 16"><path d="M11.5 2.5a1.4 1.4 0 0 1 2 2L5.5 12.5 2 13.5l1-3.5z"/></svg></button>'
+         +       '<button type="button" class="icon-btn" data-hact="del" title="删除假设"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg></button>'
+         +     '</div>'
+         +   '</div>'
+         +   '<div class="scene-card-body" data-hact="edit">'
+         +     '<div class="scene-banner">'
+         +       '<span class="scene-pill-tag">触发场景</span>'
+         +       '<div class="scene-title-text">' + esc(h.scene) + '</div>'
+         +     '</div>'
+         +     '<div class="action-box">'
+         +       '<span class="action-kicker">应对做法 SOP</span>'
+         +       '<ul class="action-list">' + actionsHtml + '</ul>'
+         +     '</div>'
+         +     effectHtml
+         +   '</div>'
+         +   '<div class="exp-panel">'
+         +     '<div class="exp-row">'
+         +       '<div class="exp-stat-group">'
+         +         '<span class="exp-role-tag obey">遵守做法</span>'
+         +         '<span class="exp-frac' + popCls + '">' + st.obeyOk + '/' + st.obeyTotal + '</span>'
+         +         obeyRateHtml
+         +       '</div>'
+         +       '<div class="exp-btns">'
+         +         '<button type="button" class="fb-btn ok" data-hact="ok" title="遵守做法且有效（+1）">✓</button>'
+         +         '<button type="button" class="fb-btn no" data-hact="no" title="遵守做法但无效（+1）">✕</button>'
+         +       '</div>'
+         +     '</div>'
+         +     '<div class="exp-row">'
+         +       '<div class="exp-stat-group">'
+         +         '<span class="exp-role-tag break">食言对照</span>'
+         +         '<span class="exp-frac sm' + popCls + '">' + st.breakOk + '/' + st.breakTotal + '</span>'
+         +         breakRateHtml
+         +         pitfallHtml
+         +       '</div>'
+         +       '<div class="exp-btns">'
+         +         '<button type="button" class="ctrl-btn ok" data-hact="ctrl_ok" title="没按做法做但也有效（侥幸）">✓</button>'
+         +         '<button type="button" class="ctrl-btn no" data-hact="ctrl_no" title="没按做法做且踩坑无效">✕</button>'
+         +       '</div>'
+         +     '</div>'
+         +     '<div class="lift-bar">' + liftHtml + '</div>'
+         +   '</div>'
+         +   '<div class="hypo-foot">'
+         +     '<button type="button" class="undo-btn" data-hact="undo"' + (h.history.length ? '' : ' disabled') + '>↩ 撤销上一步</button>'
+         +     '<div class="hypo-acts">' + footRightHtml + '</div>'
+         +   '</div>'
+         + '</article>';
   }
 
   function renderHypos(){
     renderTopicReviewBar();
-    if (!hypoGrid) return;
+    var allActive = hypos.filter(function(h){ return !h.archived; }).sort(compareHypos);
+    var allArchived = hypos.filter(function(h){ return h.archived; }).sort(compareHypos);
 
-    var allActive = hypos.filter(function(h){ return !h.archived; }).slice().sort(compareHypos);
-    var archived = hypos.filter(function(h){ return h.archived; }).slice().sort(compareHypos);
-    var displayList = getFilteredHypoList();
+    if (archiveCountEl) archiveCountEl.textContent = allArchived.length;
+    if (toggleArchiveBtn) toggleArchiveBtn.hidden = allArchived.length === 0;
 
+    var displayList = [];
     if (activeTopicTag){
-      var labelName = activeTopicTag === "__none__" ? "未分类" : ("#" + activeTopicTag);
-      if (mainSecTitle) mainSecTitle.textContent = "专题总复习：" + labelName;
-      if (activeHypoCountEl) activeHypoCountEl.textContent = "本专题共 " + displayList.length + " 条心法";
       if (reviewDeckBanner) reviewDeckBanner.hidden = false;
-      if (rdbTitle) rdbTitle.innerHTML = '📖 正在整章复习 <u>' + esc(labelName) + '</u>（共 ' + displayList.length + ' 条，由一题举一反三）';
+      var tLabel = activeTopicTag === "__none__" ? "未分类" : activeTopicTag;
+      if (rdbTitle) rdbTitle.textContent = "📖 专题总复习：#" + tLabel;
+      if (mainSecTitle) mainSecTitle.textContent = "专题复习 · #" + tLabel;
+      displayList = hypos.filter(function(h){
+        var tg = (h.tag || "").trim();
+        var matchTag = activeTopicTag === "__none__" ? !tg : (tg === activeTopicTag);
+        if (!matchTag) return false;
+        if (!rdbIncludeArch && h.archived) return false;
+        if (starFilter > 0 && clampStars(h.stars) < starFilter) return false;
+        if (rdbKeyword){
+          var sc = Math.max(calcFuzzyScore(rdbKeyword, h.scene), calcFuzzyScore(rdbKeyword, h.actions), calcFuzzyScore(rdbKeyword, h.effect));
+          if (sc < 0.35) return false;
+        }
+        return true;
+      }).sort(compareHypos);
+      if (activeHypoCount) activeHypoCount.textContent = displayList.length + " 条专题卡片";
     } else {
-      if (mainSecTitle) mainSecTitle.textContent = "待验证场景假设";
-      if (activeHypoCountEl) activeHypoCountEl.textContent = allActive.length + " 条进行中";
       if (reviewDeckBanner) reviewDeckBanner.hidden = true;
-    }
-
-    if (starFilterBar) starFilterBar.hidden = (allActive.length === 0 && !activeTopicTag);
-
-    if (!displayList.length){
-      var emptyMsg = activeTopicTag
-        ? "当前专题筛选条件下没有匹配的场景卡片，清空搜索词或勾选「同时复习已归档经验」试试。"
-        : (allActive.length === 0 ? "当前没有进行中的场景假设，点「＋ 新建假设」或右上角「📦 导入 / 导出中心」即可开始。" : "当前星级筛选下没有假设，点上方「全部星级」查看所有条目。");
-      hypoGrid.innerHTML = '<div class="hypo-empty">' + emptyMsg + '</div>';
-    } else {
-      var html = "";
-      displayList.forEach(function(h){
-        var st = hypoStats(h);
-        var s = clampStars(h.stars);
-        var popCls = (lastPopId === h.id) ? " pop" : "";
-        var fxCls = (lastFxCardId === h.id) ? (" " + lastFxKind) : "";
-        var archCls = h.archived ? " is-arch-review" : "";
-        var acts = parseActionsList(h.actions);
-        var isNeg = !!NEG_RELS[h.relation];
-
-        var actsHtml = '<ul class="action-list">';
-        acts.forEach(function(a, idx){
-          actsHtml += '<li><span class="act-num">' + (idx + 1) + '</span><span>' + esc(a) + '</span></li>';
-        });
-        actsHtml += '</ul>';
-
-        var effHtml = "";
-        if (h.effect && h.effect.trim()){
-          var effLines = parseActionsList(h.effect);
-          var effListHtml = '<ul class="effect-list">';
-          effLines.forEach(function(line){
-            effListHtml += '<li><span class="eff-dot">' + (isNeg ? '⚠' : '✦') + '</span><span>' + esc(line) + '</span></li>';
-          });
-          effListHtml += '</ul>';
-          effHtml = '<div class="effect-strip' + (isNeg ? ' neg' : '') + '">'
-                  +   '<div class="effect-head">'
-                  +     '<span class="effect-rel">' + esc(h.relation || "有助于") + '</span>'
-                  +     '<span class="effect-kicker">' + (isNeg ? '规避代价 / 风险预警' : '核心获利 / 预期奖赏') + '</span>'
-                  +   '</div>'
-                  +   effListHtml
-                  + '</div>';
-        }
-
-        var pitfallHtml = "";
-        if (st.breakFail > 0){
-          var severe = st.breakFail >= 3;
-          pitfallHtml = '<span class="pitfall-badge' + (severe ? ' severe' : '') + '">'
-                      + (severe ? '🚨 踩坑 ' : '⚠️ 踩坑 ') + st.breakFail + ' 次</span>';
-        }
-
-        var tagHtml = h.tag
-          ? '<button type="button" class="tag-pill" data-hact="review_tag" data-tag="' + esc(h.tag) + '" title="点击展开 #' + esc(h.tag) + ' 整章专题复习">#' + esc(h.tag) + '</button>'
-          : '';
-        var verHtml = (h.version > 1 || h.parentId)
-          ? '<button type="button" class="ver-pill" data-hact="lineage" title="点击查看 v1→v' + h.version + ' 参数微调进化史">🧬 v' + h.version + '</button>'
-          : '';
-        var archTagHtml = h.archived
-          ? '<span class="arch-status-pill ' + esc(h.archiveStatus || "verified") + '">' + esc(ARCHIVE_LABELS[h.archiveStatus || "verified"] || "已归档") + '</span>'
-          : '';
-
-        html += '<article class="card hypo-card star-' + s + fxCls + archCls + '" data-hid="' + esc(h.id) + '">'
-              +   '<div class="hypo-meta-bar">'
-              +     '<div class="meta-left">'
-              +       archTagHtml
-              +       buildCardStarsHtml(s)
-              +       tagHtml
-              +       verHtml
-              +     '</div>'
-              +     '<div class="hypo-menu">'
-              +       '<button class="icon-btn" data-hact="edit" title="编辑场景与做法" aria-label="编辑">'
-              +         '<svg viewBox="0 0 16 16"><path d="M11.3 2.5a1.5 1.5 0 0 1 2.2 2.2L5.3 12.9l-3 .8.8-3z"/></svg>'
-              +       '</button>'
-              +       '<button class="icon-btn" data-hact="del" title="删除" aria-label="删除">'
-              +         '<svg viewBox="0 0 16 16"><path d="M3.5 4.5h9M6 4.5V3h4v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5"/></svg>'
-              +       '</button>'
-              +     '</div>'
-              +   '</div>'
-              +   '<div class="scene-card-body" data-hact="edit" title="点击编辑标签、场景与做法">'
-              +     '<div class="scene-banner">'
-              +       '<span class="scene-pill-tag">场景</span>'
-              +       '<div class="scene-title-text">' + esc(h.scene) + '</div>'
-              +     '</div>'
-              +     '<div class="action-box">'
-              +       '<span class="action-kicker">应对做法</span>'
-              +       actsHtml
-              +     '</div>'
-              +     effHtml
-              +   '</div>'
-              +   '<div class="exp-panel">'
-              +     '<div class="exp-row">'
-              +       '<div class="exp-stat-group">'
-              +         '<span class="exp-role-tag obey">遵守有效率</span>'
-              +         '<span class="exp-frac' + popCls + '">' + st.obeyOk + ' / ' + st.obeyTotal + '</span>'
-              +         '<span class="exp-rate' + (st.obeyPct === null ? ' neutral' : '') + '">' + (st.obeyPct === null ? '待记录' : st.obeyPct + '%') + '</span>'
-              +       '</div>'
-              +       '<div class="exp-btns">'
-              +         '<button class="fb-btn ok" data-hact="ok" title="遵守做法且有效（触发奖励）">✓</button>'
-              +         '<button class="fb-btn no" data-hact="no" title="遵守做法但无效">✕</button>'
-              +       '</div>'
-              +     '</div>'
-              +     '<div class="exp-row">'
-              +       '<div class="exp-stat-group">'
-              +         '<span class="exp-role-tag break">食言有效率</span>'
-              +         '<span class="exp-frac sm">' + st.breakOk + ' / ' + st.breakTotal + '</span>'
-              +         '<span class="exp-rate' + (st.breakPct === null ? ' neutral' : ' warn') + '">' + (st.breakPct === null ? '待对照' : st.breakPct + '%') + '</span>'
-              +         pitfallHtml
-              +       '</div>'
-              +       '<div class="exp-btns">'
-              +         '<button class="ctrl-btn ok" data-hact="ctrl_ok" title="食言没按做法做，但侥幸还行">✓</button>'
-              +         '<button class="ctrl-btn no" data-hact="ctrl_no" title="食言没按做法做，果然踩坑难受">✕</button>'
-              +       '</div>'
-              +     '</div>'
-              +     renderLiftHtml(st)
-              +   '</div>'
-              +   '<div class="hypo-foot">'
-              +     '<button class="undo-btn" data-hact="undo"' + (st.allSteps === 0 ? ' disabled' : '') + '>↩ 撤销上一步</button>'
-              +     '<div class="hypo-acts">'
-              +       '<button class="text-btn" data-hact="reset"' + (st.allSteps === 0 ? ' disabled' : '') + '>清零</button>'
-              +       (h.archived
-                      ? '<button class="text-btn archive" data-hact="unarchive">恢复进行中</button>'
-                      : '<button class="text-btn archive" data-hact="archive">归档/微调</button>')
-              +     '</div>'
-              +   '</div>'
-              + '</article>';
+      if (mainSecTitle) mainSecTitle.textContent = "待验证场景假设";
+      displayList = allActive.filter(function(h){
+        return starFilter === 0 || clampStars(h.stars) >= starFilter;
       });
-      hypoGrid.innerHTML = html;
-      lastPopId = null;
-      lastFxCardId = null;
-      lastFxKind = "";
+      if (activeHypoCount) activeHypoCount.textContent = allActive.length + " 条进行中";
     }
 
-    if (archiveCountEl) archiveCountEl.textContent = archived.length;
-    if (toggleArchiveBtn) toggleArchiveBtn.hidden = archived.length === 0;
-    if (archived.length === 0 && archiveDrawer) archiveDrawer.hidden = true;
+    if (hypoGrid){
+      if (!displayList.length){
+        hypoGrid.innerHTML = '<div class="hypo-empty">'
+          + (hypos.length === 0
+              ? '还没有场景行动假设，点击右上角「＋ 新建假设」或「📦 导入 / 导出中心」批量生成吧！'
+              : '当前筛选条件下暂无匹配卡片，试试切换星级或退出专题筛选。')
+          + '</div>';
+      } else {
+        hypoGrid.innerHTML = displayList.map(buildHypoCardHtml).join("");
+      }
+    }
 
     if (archiveList){
-      var ahtml = "";
-      archived.forEach(function(h){
-        var st = hypoStats(h);
-        var statusKey = h.archiveStatus || "verified";
-        var statusLabel = ARCHIVE_LABELS[statusKey] || "✅ 已归档";
-        var liftTxt = st.lift !== null ? (" · 净增益 " + (st.lift > 0 ? "+" : "") + st.lift + "%") : "";
-        var tagBadge = h.tag ? '<span class="tag-pill" style="margin-right:6px" data-hact="review_tag" data-tag="' + esc(h.tag) + '">#' + esc(h.tag) + '</span>' : '';
-        var verBadge = h.version > 1 ? '<span class="ver-pill" style="margin-right:6px">v' + h.version + '</span>' : '';
-
-        var timelineHtml = "";
-        if (Array.isArray(h.archiveLogs) && h.archiveLogs.length){
-          timelineHtml = '<div class="arch-timeline">';
-          h.archiveLogs.forEach(function(lg, i){
-            var stLbl = ARCHIVE_LABELS[lg.status] || "归档记录";
-            timelineHtml += '<div class="arch-log-row ' + esc(lg.status || "") + '">'
-                          +   '<strong>第 ' + (i + 1) + ' 次归档（' + dateTimeOf(lg.ts) + ' · ' + esc(stLbl) + '）</strong>'
-                          +   (lg.snapshot ? ' <span style="color:var(--muted)">[' + esc(lg.snapshot) + ']</span>' : '')
-                          +   (lg.note ? '：' + esc(lg.note) : '')
-                          + '</div>';
-          });
-          timelineHtml += '</div>';
-        } else if (h.archiveNote){
-          timelineHtml = '<div class="arch-timeline"><div class="arch-log-row">📝 归档总结：' + esc(h.archiveNote) + '</div></div>';
-        }
-
-        ahtml += '<div class="archive-item" data-hid="' + esc(h.id) + '">'
-               +   '<div style="flex:1;min-width:220px">'
-               +     '<div>'
-               +       '<span class="arch-status-pill ' + esc(statusKey) + '">' + esc(statusLabel) + '</span>'
-               +       tagBadge + verBadge
-               +       '<strong style="font-size:14.5px;color:#4E2707">【场景】' + esc(h.scene) + '</strong>'
-               +     '</div>'
-               +     '<div style="font-size:13px;color:var(--ink);margin-top:4px">做法：' + esc(h.actions.replace(/\n+/g, "；")) + '</div>'
-               +     '<div style="font-size:12px;color:var(--sage-hi);font-weight:700;margin-top:3px">'
-               +       '遵守 ' + st.obeyOk + '/' + st.obeyTotal + (st.obeyPct !== null ? ' (' + st.obeyPct + '%)' : '')
-               +       ' · 食言 ' + st.breakOk + '/' + st.breakTotal + (st.breakPct !== null ? ' (' + st.breakPct + '%)' : '')
-               +       liftTxt
-               +     '</div>'
-               +     timelineHtml
-               +   '</div>'
-               +   '<div class="hypo-acts">'
-               +     '<button class="text-btn archive" data-hact="fork_from_arch">克隆微调</button>'
-               +     '<button class="text-btn archive" data-hact="unarchive">恢复到主页</button>'
-               +     '<button class="text-btn" data-hact="del">删除</button>'
-               +   '</div>'
-               + '</div>';
-      });
-      archiveList.innerHTML = ahtml;
+      if (!allArchived.length){
+        if (archiveDrawer) archiveDrawer.hidden = true;
+        archiveList.innerHTML = "";
+      } else {
+        var archHtml = "";
+        allArchived.forEach(function(h){
+          var st = hypoStats(h);
+          var logsHtml = "";
+          if (Array.isArray(h.archiveLogs) && h.archiveLogs.length){
+            logsHtml = '<div class="arch-timeline">';
+            h.archiveLogs.forEach(function(lg){
+              logsHtml += '<div class="arch-log-row ' + esc(lg.status || '') + '">'
+                        +   '<strong>' + esc(ARCHIVE_LABELS[lg.status || 'verified'] || '归档') + '</strong> · '
+                        +   '<span style="color:var(--muted)">' + dateTimeOf(lg.ts) + '</span>'
+                        +   (lg.snapshot ? ' · <span>(' + esc(lg.snapshot) + ')</span>' : '')
+                        +   (lg.note ? '<div style="margin-top:2px;color:var(--ink)">' + esc(lg.note) + '</div>' : '')
+                        + '</div>';
+            });
+            logsHtml += '</div>';
+          }
+          archHtml += '<div class="archive-item" data-hid="' + esc(h.id) + '">'
+                    +   '<div style="flex:1;min-width:220px">'
+                    +     '<div style="font-size:14px;font-weight:750;color:var(--ink)">'
+                    +       '<span class="arch-status-pill ' + esc(h.archiveStatus || 'verified') + '">' + esc(ARCHIVE_LABELS[h.archiveStatus || 'verified'] || '已归档') + '</span>'
+                    +       (h.tag ? '<span style="color:var(--indigo);margin-right:5px">#' + esc(h.tag) + '</span>' : '')
+                    +       esc(h.scene) + ' <span style="font-size:12px;color:var(--muted)">(v' + (h.version || 1) + ')</span>'
+                    +     '</div>'
+                    +     '<div style="font-size:12.5px;color:var(--ink-2);margin-top:4px">做法：' + esc(h.actions.replace(/\n+/g, "；")) + '</div>'
+                    +     '<div style="font-size:12px;color:var(--sage-hi);margin-top:3px">实验统计：遵守 ' + st.obeyOk + '/' + st.obeyTotal + ' vs 食言 ' + st.breakOk + '/' + st.breakTotal + '</div>'
+                    +     logsHtml
+                    +   '</div>'
+                    +   '<div style="display:flex;gap:6px;flex-wrap:wrap">'
+                    +     '<button type="button" class="btn-soft fork" data-hact="fork_from_arch" style="padding:6px 10px;font-size:12px">🚀 克隆微调下一版</button>'
+                    +     '<button type="button" class="btn-soft" data-hact="unarchive" style="padding:6px 10px;font-size:12px">恢复进行</button>'
+                    +     '<button type="button" class="btn-soft" data-hact="del" style="padding:6px 10px;font-size:12px;color:var(--err)">删除</button>'
+                    +   '</div>'
+                    + '</div>';
+        });
+        archiveList.innerHTML = archHtml;
+      }
     }
+
+    lastPopId = null;
+    lastFxCardId = null;
+    lastFxKind = "";
   }
 
-  // =========================================================
-  // 4.5 三层导航式模糊场景检索浮层（常搜高频 + 标签目录 + 模糊匹配）
-  // =========================================================
+  // ---------- 三层导航式场景检索浮层 ----------
   var searchModal = document.getElementById("searchModal");
   var hsInput = document.getElementById("hsInput");
   var hsClose = document.getElementById("hsClose");
   var freqSec = document.getElementById("freqSec");
   var freqPills = document.getElementById("freqPills");
   var tagDirPills = document.getElementById("tagDirPills");
+  var tagDirHint = document.getElementById("tagDirHint");
   var hsCount = document.getElementById("hsCount");
   var hsResults = document.getElementById("hsResults");
   var searchFilterTag = "";
   var expandTagDir = false;
 
+  var searchHistory = [];
+  try {
+    var rawSh = JSON.parse(localStorage.getItem(SEARCH_HIST_KEY) || "[]");
+    if (Array.isArray(rawSh)) searchHistory = rawSh;
+  } catch(e){}
+
+  function recordSearchHit(kw){
+    var k = String(kw || "").trim();
+    if (!k || k.length > 30) return;
+    searchHistory = [k].concat(searchHistory.filter(function(x){ return x !== k; })).slice(0, 6);
+    try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(searchHistory)); } catch(e){}
+  }
+
   function renderSearchNavPills(){
-    // 1. 高频常搜词
-    var freqKeys = Object.keys(searchFreqMap).sort(function(a, b){
-      return searchFreqMap[b] - searchFreqMap[a];
-    }).slice(0, 5);
     if (freqSec && freqPills){
-      if (freqKeys.length){
+      if (searchHistory.length){
         freqSec.hidden = false;
-        freqPills.innerHTML = freqKeys.map(function(k){
-          return '<button type="button" class="nav-pill freq" data-s-freq="' + esc(k) + '">' + esc(k) + '</button>';
+        freqPills.innerHTML = searchHistory.map(function(kw){
+          return '<button type="button" class="nav-pill freq" data-s-freq="' + esc(kw) + '">' + esc(kw) + '</button>';
         }).join("");
       } else {
         freqSec.hidden = true;
       }
     }
-
-    // 2. 全部大类标签目录
     if (tagDirPills){
       var tags = getExistingTagsRanked();
       if (!tags.length){
-        tagDirPills.innerHTML = '<span style="font-size:12px;color:var(--muted)">暂无标签，新建卡片时填写即可归类</span>';
-      } else {
-        var limit = expandTagDir ? tags.length : 8;
-        var html = tags.slice(0, limit).map(function(tg){
-          var act = searchFilterTag === tg ? " active" : "";
-          return '<button type="button" class="nav-pill tag-dir' + act + '" data-s-tag="' + esc(tg) + '">#' + esc(tg) + '</button>';
-        }).join("");
-        if (tags.length > 8){
-          html += '<button type="button" class="nav-pill fold-toggle" data-s-fold="1">' + (expandTagDir ? '收起 ▲' : '展开全部 (' + tags.length + ') ▼') + '</button>';
-        }
-        tagDirPills.innerHTML = html;
+        tagDirPills.innerHTML = '<span style="font-size:12px;color:var(--muted)">暂无标签分类</span>';
+        return;
       }
+      var limit = expandTagDir ? tags.length : 8;
+      var html = "";
+      tags.slice(0, limit).forEach(function(tg){
+        var cnt = hypos.filter(function(h){ return (h.tag || "").trim() === tg; }).length;
+        html += '<button type="button" class="nav-pill tag-dir' + (searchFilterTag === tg ? ' active' : '') + '" data-s-tag="' + esc(tg) + '">#' + esc(tg) + ' (' + cnt + ')</button>';
+      });
+      if (tags.length > 8){
+        html += '<button type="button" class="nav-pill fold-toggle" data-s-fold="1">' + (expandTagDir ? '收起 ▲' : '展开全部 (' + tags.length + ') ▼') + '</button>';
+      }
+      tagDirPills.innerHTML = html;
+      if (tagDirHint) tagDirHint.textContent = searchFilterTag ? ("已锁定 #" + searchFilterTag) : "点击标签筛选";
     }
   }
 
   function renderSearchResults(){
     if (!hsResults) return;
     var q = hsInput ? hsInput.value.trim() : "";
-    var pool = hypos.slice();
-    if (searchFilterTag){
-      pool = pool.filter(function(h){ return (h.tag || "").trim() === searchFilterTag; });
-    }
+    var pool = hypos.filter(function(h){
+      if (!searchFilterTag) return true;
+      return (h.tag || "").trim() === searchFilterTag;
+    });
 
     var ranked = [];
     pool.forEach(function(h){
@@ -2573,6 +2641,33 @@
   }
   if (hsInput){
     hsInput.addEventListener("input", renderSearchResults);
+    hsInput.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" || ev.keyCode === 13){
+        ev.preventDefault();
+        var kw = hsInput.value.trim();
+        if (kw){
+          recordSearchHit(kw);
+          renderSearchNavPills();
+        }
+        renderSearchResults();
+        hsInput.blur();
+      }
+    });
+  }
+  var hsSearchForm = document.getElementById("hsSearchForm");
+  if (hsSearchForm){
+    hsSearchForm.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      if (hsInput){
+        var kw = hsInput.value.trim();
+        if (kw){
+          recordSearchHit(kw);
+          renderSearchNavPills();
+        }
+        renderSearchResults();
+        hsInput.blur();
+      }
+    });
   }
   if (freqPills){
     freqPills.addEventListener("click", function(ev){
@@ -2580,6 +2675,7 @@
       if (!btn || !hsInput) return;
       hsInput.value = btn.getAttribute("data-s-freq") || "";
       renderSearchResults();
+      hsInput.blur();
     });
   }
   if (tagDirPills){
@@ -2670,7 +2766,18 @@
 
   function renderHmDupRadar(){
     if (!hmDupRadar || !hmDupList || !hmScene) return;
-    var hits = findSimilarHypos(hmScene.value, editingHypoId);
+    var ignoreList = [];
+    if (editingHypoId) ignoreList.push(editingHypoId);
+    if (forkMeta && forkMeta.parentId){
+      var curAnc = findHypo(forkMeta.parentId);
+      var guard = 0;
+      while (curAnc && guard < 20){
+        ignoreList.push(curAnc.id);
+        curAnc = curAnc.parentId ? findHypo(curAnc.parentId) : null;
+        guard++;
+      }
+    }
+    var hits = findSimilarHypos(hmScene.value, ignoreList);
     if (!hits.length){
       hmDupRadar.hidden = true;
       hmDupList.innerHTML = "";
@@ -3005,7 +3112,7 @@
             +   '<div class="batch-grid-2">'
             +     '<div class="batch-field">'
             +       '<label>所属大类标签（点击下方胶囊快速套用已有标签）</label>'
-            +       '<input type="text" data-bfield="tag" data-bidx="' + idx + '" value="' + esc(d.tag) + '" placeholder="如：恋爱升温 / 人情世故">'
+            +       '<input type="text" data-bfield="tag" data-bidx="' + idx + '" value="' + esc(d.tag) + '" placeholder="如：恋爱升温 / 危机化解 / 人情世故">'
             +       tagChips
             +     '</div>'
             +     '<div class="batch-field">'
@@ -3042,7 +3149,7 @@
     bmCopyPromptBtn.addEventListener("click", function(){
       var existingTags = getExistingTagsRanked();
       var tagRule = existingTags.length
-        ? ("我的本地标签库中目前已有以下标签：【" + existingTags.join("、") + "】。\n请优先从中选择最贴切的已有标签填入 `tag` 字段（例如不要自创“恋爱”，而要使用库里已有的“恋爱升温”）；只有当现有标签完全无法覆盖时，才允许新建简短大类标签。")
+        ? ("我的本地标签库中目前已有以下标签：【" + existingTags.join("、") + "】。\n请优先从中选择最贴切的已有标签填入 `tag` 字段（例如不要自创“恋爱”，而要使用库里已有的“恋爱升温”或“危机化解”）；只有当现有标签完全无法覆盖时，才允许新建简短大类标签。")
         : "请为每张卡片归纳一个简短的大类标签填入 `tag` 字段。";
       var promptText = [
         "请把上述洞察提炼成可直接导入我「场景行动卡」的 JSON 数组，严格遵守以下规范：",
@@ -3326,13 +3433,13 @@
       if (act === "ok"){
         lastFxCardId = h.id;
         lastFxKind = "reward-glow";
-        spawnFxFeedback(target, "ok", "✨ +1 黄金经验 · 遵守有效第 " + stAfter.obeyOk + " 次！");
+        spawnFxFeedback(target, "ok", "🔥 爽！知行合一稳拿正反馈 · 第 " + stAfter.obeyOk + " 次胜利！");
       } else if (act === "ctrl_no"){
         lastFxCardId = h.id;
         lastFxKind = "loss-shake";
-        spawnFxFeedback(target, "loss", "💸 损失厌恶警报：第 " + stAfter.breakFail + " 次因食言踩坑！");
+        spawnFxFeedback(target, "loss", "⚡ 警报！食言还踩坑血亏 · 累计自毁 " + stAfter.breakFail + " 次！");
       } else if (act === "ctrl_ok"){
-        spawnFxFeedback(target, "luck", "🎲 侥幸过关（不代表习惯安全）");
+        spawnFxFeedback(target, "luck", "🎲 侥幸躲过一劫（切勿把运气当实力）");
       }
       saveHypos();
       renderHypos();
@@ -3376,16 +3483,14 @@
   if (archiveList) archiveList.addEventListener("click", handleHypoAction);
 
   // =========================================================
-  // 4.8 统一「导入 / 导出中心」与右下角极简可收纳圆形操作球控制
+  // 5. 统一导入 / 导出中心 & 右下角极简 4 键圆形操作球
   // =========================================================
   var ioHubModal = document.getElementById("ioHubModal");
   var ioHubStatHint = document.getElementById("ioHubStatHint");
 
   function openIoHub(){
-    var clicks = 0;
-    hypos.forEach(function(h){ clicks += h.history.length; });
     if (ioHubStatHint){
-      ioHubStatHint.textContent = hypos.length + " 条假设 · " + clicks + " 次记录 · " + notes.length + " 篇笔记";
+      ioHubStatHint.textContent = "共 " + hypos.length + " 张卡片 · " + notes.length + " 篇笔记";
     }
     if (ioHubModal) ioHubModal.hidden = false;
   }
@@ -3527,7 +3632,7 @@
   }, { passive: true });
 
   // =========================================================
-  // 5. 专为 AI 打造的「一键复制假设」&「导出假设报告」
+  // 5.1 专为 AI 打造的「一键复制假设」&「导出假设报告」
   // =========================================================
   function buildHypoAiReport(){
     var activeList = hypos.filter(function(h){ return !h.archived; }).slice().sort(compareHypos);
@@ -3537,7 +3642,7 @@
       "# 个人「场景-应对行动」对照实验与迭代进化报告（供 AI 深度分析）",
       "",
       "## 0. 数据指标说明（请 AI 严格按以下定义解读，切勿误读）",
-      "- **所属标签 (Tag)**：对同类细碎场景的抽象归类（如：身体难受、恋爱升温、人情世故、睡眠）。",
+      "- **所属标签 (Tag)**：对同类细碎场景的抽象归类（如：身体难受、恋爱升温、危机化解、人情世故、睡眠）。",
       "- **触发场景 (Scene)**：用户所处的特定情绪、生理或行为困境。",
       "- **应对做法 (Actions)**：用户为应对该场景设定的标准动作清单。",
       "- **遵守有效率 (Obey Rate)**：处于该场景且【执行了应对做法】时，达到理想效果的比例。",
@@ -3623,12 +3728,14 @@
   }
 
   // =========================================================
-  // 6. 智能笔记本模块
+  // 6. 智能笔记本模块（含搜索历史记录 + Prompt 快捷一键复制标签架）
   // =========================================================
   var FOLDERS_KEY = "jibengong.folders.v1";
   var NOTES_KEY   = "jibengong.notes.v1";
   var POS_KEY     = "jibengong.notes.pos.v1";
   var FONT_KEY    = "jibengong.notes.font.v1";
+  var NOTE_HIST_KEY = "jibengong.noteSearchHist.v1";
+  var PROMPTS_KEY = "jibengong.promptMacros.v1";
 
   var DEFAULT_FOLDERS = [
     { id: "f_diary", name: "日常日记" },
@@ -3636,6 +3743,52 @@
     { id: "f_book",  name: "读书与视频感悟" },
     { id: "f_inbox", name: "临时随手记" }
   ];
+
+  var DEFAULT_PROMPTS = [
+    {
+      id: "pm_solve",
+      name: "解题",
+      body: "请严格按以下四步结构为我解答这道题：\n### 一、 需要的知识储备\n（简明列出解题必备的核心概念、公式或底层规则）\n### 二、 口诀\n（提炼一句朗朗上口的防错顺口溜并逐句拆解）\n### 三、 审题\n（提取已知条件，标出高危陷阱与关键临界点）\n### 四、 标准答案\n（给出严谨规范的满分作答步骤与最终汇总表）"
+    },
+    {
+      id: "pm_batch_cards",
+      name: "批量制卡",
+      body: "请把上述素材提炼成可直接导入我「场景行动卡」的 JSON 数组，严格遵守以下规范：\n1. 优先复用我本地已有标签（如：危机化解、恋爱升温、人情世故、身体难受、睡眠）。\n2. 仅输出标准 JSON 数组，每条包含：tag（不带#）、scene（具体触发场景）、actions（多条动作\\n分隔）、relation（有助于/能避免/能缓解/不利于/易导致五选一）、effect（核心获利\\n分隔）、stars（1~5整数）。"
+    }
+  ];
+
+  function loadPromptMacros(){
+    try {
+      var raw = localStorage.getItem(PROMPTS_KEY);
+      if (raw){
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch(e){}
+    if (EMBEDDED && Array.isArray(EMBEDDED.promptMacros) && EMBEDDED.promptMacros.length){
+      try { localStorage.setItem(PROMPTS_KEY, JSON.stringify(EMBEDDED.promptMacros)); } catch(e){}
+      return EMBEDDED.promptMacros;
+    }
+    return JSON.parse(JSON.stringify(DEFAULT_PROMPTS));
+  }
+  var promptMacros = loadPromptMacros();
+  function savePromptMacros(skipSync){
+    try { localStorage.setItem(PROMPTS_KEY, JSON.stringify(promptMacros)); } catch(e){}
+    if (!skipSync){ touchLocal(); schedulePush(); }
+  }
+
+  var noteSearchHistory = [];
+  try {
+    var rawNh = JSON.parse(localStorage.getItem(NOTE_HIST_KEY) || "[]");
+    if (Array.isArray(rawNh)) noteSearchHistory = rawNh;
+  } catch(e){}
+  function recordNoteSearchTerm(kw){
+    var k = String(kw || "").trim();
+    if (!k || k.length > 28) return;
+    noteSearchHistory = [k].concat(noteSearchHistory.filter(function(x){ return x !== k; })).slice(0, 8);
+    try { localStorage.setItem(NOTE_HIST_KEY, JSON.stringify(noteSearchHistory)); } catch(e){}
+    renderNoteSearchHistory();
+  }
 
   function loadFolders(){
     try {
@@ -3707,8 +3860,20 @@
   var noteDelBtn = document.getElementById("noteDelBtn");
   var posHint = document.getElementById("posHint");
   var noteSearchInput = document.getElementById("noteSearchInput");
+  var noteSearchForm = document.getElementById("noteSearchForm");
   var noteSearchClear = document.getElementById("noteSearchClear");
+  var noteHistBar = document.getElementById("noteHistBar");
   var noteSearchHits = document.getElementById("noteSearchHits");
+  var promptPillsRow = document.getElementById("promptPillsRow");
+  var promptModal = document.getElementById("promptModal");
+  var pmTitle = document.getElementById("pmTitle");
+  var pmName = document.getElementById("pmName");
+  var pmBody = document.getElementById("pmBody");
+  var pmOk = document.getElementById("pmOk");
+  var pmDel = document.getElementById("pmDel");
+  var pmCancel = document.getElementById("pmCancel");
+  var pmClose = document.getElementById("pmClose");
+  var editingPromptId = null;
 
   var folderModal = document.getElementById("folderModal");
   var fmTitle = document.getElementById("fmTitle");
@@ -3718,26 +3883,210 @@
   var fmClose = document.getElementById("fmClose");
   var editingFolderId = null;
 
-  var fontLevels = [
+  var FONT_LEVELS = [
     { cls: "", label: "字号: 标准" },
-    { cls: "font-lg", label: "字号: 大号" },
+    { cls: "font-lg", label: "字号: 偏大" },
     { cls: "font-xl", label: "字号: 超大" }
   ];
-  var fontIdx = 0;
-  try { fontIdx = parseInt(localStorage.getItem(FONT_KEY) || "0", 10) || 0; } catch(e){}
-  function applyFontLevel(){
-    if (!typoraEditor || !fontCycleBtn) return;
-    var item = fontLevels[fontIdx % fontLevels.length];
+  var fontLevelIdx = 0;
+  try { fontLevelIdx = Math.max(0, Math.min(2, parseInt(localStorage.getItem(FONT_KEY), 10) || 0)); } catch(e){}
+  function applyEditorFont(){
+    if (!typoraEditor) return;
     typoraEditor.classList.remove("font-lg", "font-xl");
-    if (item.cls) typoraEditor.classList.add(item.cls);
-    fontCycleBtn.textContent = item.label;
+    if (FONT_LEVELS[fontLevelIdx].cls) typoraEditor.classList.add(FONT_LEVELS[fontLevelIdx].cls);
+    if (fontCycleBtn) fontCycleBtn.textContent = FONT_LEVELS[fontLevelIdx].label;
   }
-  applyFontLevel();
+  applyEditorFont();
   if (fontCycleBtn){
     fontCycleBtn.addEventListener("click", function(){
-      fontIdx = (fontIdx + 1) % fontLevels.length;
-      try { localStorage.setItem(FONT_KEY, String(fontIdx)); } catch(e){}
-      applyFontLevel();
+      fontLevelIdx = (fontLevelIdx + 1) % FONT_LEVELS.length;
+      try { localStorage.setItem(FONT_KEY, String(fontLevelIdx)); } catch(e){}
+      applyEditorFont();
+    });
+  }
+
+  function renderPromptShelf(){
+    if (!promptPillsRow) return;
+    var html = "";
+    promptMacros.forEach(function(pm){
+      html += '<button type="button" class="prompt-copy-pill" data-pm-copy="' + esc(pm.id) + '" title="点击一键复制整段「' + esc(pm.name) + '」Prompt">'
+            +   '<span>📋 ' + esc(pm.name) + '</span>'
+            +   '<span class="prompt-edit-mini" data-pm-edit="' + esc(pm.id) + '" title="编辑此 Prompt">✎</span>'
+            + '</button>';
+    });
+    html += '<button type="button" class="prompt-copy-pill add-prompt" id="addPromptMacroBtn">＋ 添加快捷 Prompt</button>';
+    promptPillsRow.innerHTML = html;
+  }
+
+  function openPromptModal(pm){
+    editingPromptId = pm ? pm.id : null;
+    if (pmTitle) pmTitle.textContent = pm ? ("编辑快捷 Prompt：" + pm.name) : "新建快捷 Prompt 胶囊";
+    if (pmName){ pmName.value = pm ? pm.name : ""; pmName.classList.remove("bad"); }
+    if (pmBody){ pmBody.value = pm ? pm.body : ""; pmBody.classList.remove("bad"); }
+    if (pmDel) pmDel.hidden = !pm;
+    if (promptModal) promptModal.hidden = false;
+    setTimeout(function(){ try { if (pmName) pmName.focus(); } catch(e){} }, 40);
+  }
+  function closePromptModal(){ if (promptModal) promptModal.hidden = true; editingPromptId = null; }
+  if (pmClose) pmClose.addEventListener("click", closePromptModal);
+  if (pmCancel) pmCancel.addEventListener("click", closePromptModal);
+  if (pmOk){
+    pmOk.addEventListener("click", function(){
+      var name = pmName ? pmName.value.trim() : "";
+      var body = pmBody ? pmBody.value.trim() : "";
+      if (!name){ if (pmName){ pmName.classList.add("bad"); pmName.focus(); } return; }
+      if (!body){ if (pmBody){ pmBody.classList.add("bad"); pmBody.focus(); } return; }
+      if (editingPromptId){
+        for (var i = 0; i < promptMacros.length; i++){
+          if (promptMacros[i].id === editingPromptId){
+            promptMacros[i].name = name;
+            promptMacros[i].body = body;
+            break;
+          }
+        }
+      } else {
+        promptMacros.push({
+          id: "pm_" + Date.now().toString(36),
+          name: name,
+          body: body
+        });
+      }
+      savePromptMacros();
+      renderPromptShelf();
+      closePromptModal();
+    });
+  }
+  if (pmDel){
+    pmDel.addEventListener("click", function(){
+      if (!editingPromptId) return;
+      promptMacros = promptMacros.filter(function(x){ return x.id !== editingPromptId; });
+      savePromptMacros();
+      renderPromptShelf();
+      closePromptModal();
+    });
+  }
+  if (promptPillsRow){
+    promptPillsRow.addEventListener("click", function(ev){
+      var addBtn = ev.target.closest("#addPromptMacroBtn");
+      if (addBtn){ openPromptModal(null); return; }
+      var editBtn = ev.target.closest("[data-pm-edit]");
+      if (editBtn){
+        ev.stopPropagation();
+        var eid = editBtn.getAttribute("data-pm-edit");
+        var targetPm = promptMacros.filter(function(x){ return x.id === eid; })[0];
+        if (targetPm) openPromptModal(targetPm);
+        return;
+      }
+      var copyBtn = ev.target.closest("[data-pm-copy]");
+      if (copyBtn){
+        var cid = copyBtn.getAttribute("data-pm-copy");
+        var pm = promptMacros.filter(function(x){ return x.id === cid; })[0];
+        if (!pm) return;
+        copyText(pm.body).then(function(ok){
+          if (ok){
+            triggerVibrate(25);
+            copyBtn.classList.add("copied");
+            var labelSpan = copyBtn.querySelector("span");
+            var oldTxt = labelSpan ? labelSpan.textContent : "";
+            if (labelSpan) labelSpan.textContent = "✅ 已复制「" + pm.name + "」(" + pm.body.length + "字)";
+            setTimeout(function(){
+              copyBtn.classList.remove("copied");
+              if (labelSpan) labelSpan.textContent = oldTxt;
+            }, 1800);
+          }
+        });
+      }
+    });
+  }
+  renderPromptShelf();
+
+  function renderNoteSearchHistory(){
+    if (!noteHistBar) return;
+    if (!noteSearchHistory.length){
+      noteHistBar.hidden = true;
+      noteHistBar.innerHTML = "";
+      return;
+    }
+    noteHistBar.hidden = false;
+    var html = '<span style="font-size:11px;color:var(--muted)">最近搜过：</span>';
+    noteSearchHistory.forEach(function(term){
+      html += '<button type="button" class="note-hist-chip" data-nh-term="' + esc(term) + '">' + esc(term) + '</button>';
+    });
+    html += '<button type="button" class="note-hist-clear" id="clearNoteHistBtn" title="清空历史">清空</button>';
+    noteHistBar.innerHTML = html;
+  }
+  renderNoteSearchHistory();
+
+  if (noteHistBar){
+    noteHistBar.addEventListener("click", function(ev){
+      if (ev.target.closest("#clearNoteHistBtn")){
+        noteSearchHistory = [];
+        try { localStorage.removeItem(NOTE_HIST_KEY); } catch(e){}
+        renderNoteSearchHistory();
+        return;
+      }
+      var chip = ev.target.closest("[data-nh-term]");
+      if (!chip || !noteSearchInput) return;
+      noteSearchInput.value = chip.getAttribute("data-nh-term") || "";
+      runNoteSearch(true);
+      noteSearchInput.blur();
+    });
+  }
+
+  function markdownToHtml(md){
+    var lines = String(md || "").split(/\r?\n/);
+    if (!lines.length || (lines.length === 1 && !lines[0])) return "<p><br></p>";
+    return lines.map(function(line){
+      if (/^###\s+(.*)/.test(line)) return "<h3>" + esc(line.replace(/^###\s+/, "")) + "</h3>";
+      if (/^##\s+(.*)/.test(line)) return "<h2>" + esc(line.replace(/^##\s+/, "")) + "</h2>";
+      if (/^#\s+(.*)/.test(line)) return "<h1>" + esc(line.replace(/^#\s+/, "")) + "</h1>";
+      if (/^>\s+(.*)/.test(line)) return "<blockquote>" + esc(line.replace(/^>\s+/, "")) + "</blockquote>";
+      if (!line.trim()) return "<p><br></p>";
+      return "<p>" + esc(line) + "</p>";
+    }).join("");
+  }
+
+  function extractPlainTextFromHtml(html){
+    var tmp = document.createElement("div");
+    tmp.innerHTML = String(html || "");
+    tmp.querySelectorAll(".sn-handle, .sn-size-badge").forEach(function(el){ el.remove(); });
+    tmp.querySelectorAll("img").forEach(function(img){
+      var marker = document.createTextNode(" [图片] ");
+      img.parentNode.replaceChild(marker, img);
+    });
+    return (tmp.innerText || tmp.textContent || "").trim();
+  }
+
+  function getCleanEditorHtml(){
+    if (!typoraEditor) return "";
+    var clone = typoraEditor.cloneNode(true);
+    clone.querySelectorAll(".sn-img-wrap.selected").forEach(function(el){ el.classList.remove("selected"); });
+    clone.querySelectorAll("mark.search-flash").forEach(function(mk){
+      mk.replaceWith(document.createTextNode(mk.textContent || ""));
+    });
+    return clone.innerHTML;
+  }
+
+  function hydrateImageWrappers(){
+    if (!typoraEditor) return;
+    typoraEditor.querySelectorAll("img").forEach(function(img){
+      if (img.closest(".sn-img-wrap")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "sn-img-wrap";
+      wrap.setAttribute("contenteditable", "false");
+      wrap.style.width = "72%";
+      img.parentNode.insertBefore(wrap, img);
+      wrap.appendChild(img);
+      ["nw","ne","sw","se"].forEach(function(dir){
+        var h = document.createElement("span");
+        h.className = "sn-handle " + dir;
+        h.setAttribute("data-dir", dir);
+        wrap.appendChild(h);
+      });
+      var badge = document.createElement("span");
+      badge.className = "sn-size-badge";
+      badge.textContent = "72%";
+      wrap.appendChild(badge);
     });
   }
 
@@ -3757,8 +4106,8 @@
         id: "n_diary_main",
         folderId: folders[0] ? folders[0].id : "f_diary",
         title: "我的日记本",
-        htmlContent: "<h2>" + k + " 周" + WD[t.getDay()] + "</h2><p><br></p>",
-        content: "## " + k + " 周" + WD[t.getDay()] + "\n\n",
+        htmlContent: "<h2>" + k + " 周" + WD[t.getDay()] + "</h2><p>欢迎使用智能笔记本，支持直接粘贴截图、四角拖拽缩放与一键复制 Prompt。</p>",
+        content: "## " + k + " 周" + WD[t.getDay()] + "\n欢迎使用智能笔记本",
         updatedAt: Date.now()
       };
       notes.unshift(first);
@@ -3767,82 +4116,95 @@
     }
   }
 
-  function markdownToHtml(md){
-    var lines = String(md || "").split(/\r?\n/);
-    var html = "", inList = false;
-    lines.forEach(function(line){
-      var s = esc(line);
-      s = s.replace(/`([^`]+)`/g, "<code>$1</code>")
-           .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      if (/^###\s+(.*)$/.test(s)){
-        if (inList){ html += "</ul>"; inList = false; }
-        html += "<h3>" + s.replace(/^###\s+/, "") + "</h3>";
-      } else if (/^##\s+(.*)$/.test(s)){
-        if (inList){ html += "</ul>"; inList = false; }
-        html += "<h2>" + s.replace(/^##\s+/, "") + "</h2>";
-      } else if (/^#\s+(.*)$/.test(s)){
-        if (inList){ html += "</ul>"; inList = false; }
-        html += "<h1>" + s.replace(/^#\s+/, "") + "</h1>";
-      } else if (/^&gt;\s?(.*)$/.test(s)){
-        if (inList){ html += "</ul>"; inList = false; }
-        html += "<blockquote>" + s.replace(/^&gt;\s?/, "") + "</blockquote>";
-      } else if (/^[-*]\s+(.*)$/.test(s)){
-        if (!inList){ html += "<ul>"; inList = true; }
-        html += "<li>" + s.replace(/^[-*]\s+/, "") + "</li>";
-      } else {
-        if (inList){ html += "</ul>"; inList = false; }
-        html += s.trim() ? "<p>" + s + "</p>" : "<p><br></p>";
+  function runNoteSearch(recordTerm){
+    if (!noteSearchInput) return;
+    var kw = noteSearchInput.value.trim();
+    if (noteSearchClear) noteSearchClear.hidden = !kw;
+    if (!kw){
+      if (noteSearchHits){
+        noteSearchHits.hidden = true;
+        noteSearchHits.innerHTML = "";
+      }
+      return;
+    }
+    if (recordTerm) recordNoteSearchTerm(kw);
+    var lowerKw = kw.toLowerCase();
+    var hits = [];
+    notes.forEach(function(n){
+      var title = String(n.title || "未命名");
+      var plain = n.content || extractPlainTextFromHtml(n.htmlContent);
+      var tIdx = title.toLowerCase().indexOf(lowerKw);
+      var cIdx = plain.toLowerCase().indexOf(lowerKw);
+      if (tIdx !== -1 || cIdx !== -1){
+        var snippet = "";
+        if (cIdx !== -1){
+          var start = Math.max(0, cIdx - 18);
+          var end = Math.min(plain.length, cIdx + kw.length + 34);
+          snippet = (start > 0 ? "…" : "") + plain.slice(start, end) + (end < plain.length ? "…" : "");
+        } else {
+          snippet = plain.slice(0, 45);
+        }
+        hits.push({ id: n.id, title: title, snippet: snippet });
       }
     });
-    if (inList) html += "</ul>";
-    return html;
+
+    if (noteSearchHits){
+      noteSearchHits.hidden = false;
+      if (!hits.length){
+        noteSearchHits.innerHTML = '<div style="padding:8px;font-size:12px;color:var(--muted);text-align:center">未找到包含“' + esc(kw) + '”的笔记</div>';
+        return;
+      }
+      var html = "";
+      hits.forEach(function(hit){
+        html += '<button type="button" class="n-hit-item" data-hit-nid="' + esc(hit.id) + '">'
+              +   '<div class="n-hit-title">' + highlightMatch(hit.title, kw) + '</div>'
+              +   '<div class="n-hit-snippet">' + highlightMatch(hit.snippet, kw) + '</div>'
+              + '</button>';
+      });
+      noteSearchHits.innerHTML = html;
+    }
   }
 
-  function extractPlainTextFromHtml(htmlStr){
-    var tmp = document.createElement("div");
-    tmp.innerHTML = htmlStr || "";
-    tmp.querySelectorAll(".sn-handle,.sn-size-badge,mark.search-flash").forEach(function(el){
-      if (el.classList.contains("search-flash")){
-        el.replaceWith(document.createTextNode(el.textContent));
-      } else {
-        el.remove();
+  if (noteSearchInput){
+    noteSearchInput.addEventListener("input", function(){ runNoteSearch(false); });
+    noteSearchInput.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" || ev.keyCode === 13){
+        ev.preventDefault();
+        runNoteSearch(true);
+        noteSearchInput.blur();
       }
     });
-    return (tmp.innerText || tmp.textContent || "").trim();
+  }
+  if (noteSearchForm){
+    noteSearchForm.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      runNoteSearch(true);
+      if (noteSearchInput) noteSearchInput.blur();
+    });
   }
 
-  function getCleanEditorHtml(){
-    if (!typoraEditor) return "";
-    var clone = typoraEditor.cloneNode(true);
-    clone.querySelectorAll(".sn-img-wrap").forEach(function(w){
-      w.classList.remove("selected");
-      w.setAttribute("contenteditable", "false");
+  if (noteSearchClear){
+    noteSearchClear.addEventListener("click", function(){
+      if (noteSearchInput) noteSearchInput.value = "";
+      noteSearchClear.hidden = true;
+      if (noteSearchHits) noteSearchHits.hidden = true;
+      renderActiveNote();
     });
-    clone.querySelectorAll("mark.search-flash").forEach(function(m){
-      m.replaceWith(document.createTextNode(m.textContent));
-    });
-    return clone.innerHTML;
   }
 
-  function hydrateImageWrappers(){
-    if (!typoraEditor) return;
-    typoraEditor.querySelectorAll(".sn-img-wrap").forEach(function(wrap){
-      wrap.setAttribute("contenteditable", "false");
-      if (!wrap.querySelector(".sn-handle")){
-        ["nw","ne","sw","se"].forEach(function(dir){
-          var h = document.createElement("span");
-          h.className = "sn-handle " + dir;
-          h.setAttribute("data-dir", dir);
-          wrap.appendChild(h);
-        });
-      }
-      var badge = wrap.querySelector(".sn-size-badge");
-      if (!badge){
-        badge = document.createElement("span");
-        badge.className = "sn-size-badge";
-        wrap.appendChild(badge);
-      }
-      badge.textContent = wrap.style.width || "72%";
+  if (noteSearchHits){
+    noteSearchHits.addEventListener("click", function(ev){
+      var btn = ev.target.closest("[data-hit-nid]");
+      if (!btn) return;
+      if (localNoteSaveTimer){ clearTimeout(localNoteSaveTimer); persistCurrentNoteNow(); }
+      var kw = noteSearchInput ? noteSearchInput.value.trim() : "";
+      if (kw) recordNoteSearchTerm(kw);
+      if (noteSearchInput) noteSearchInput.blur();
+      activeNoteId = btn.getAttribute("data-hit-nid");
+      var n = findNote(activeNoteId);
+      if (n) openFolders[n.folderId] = true;
+      savePosState();
+      renderActiveNote(kw);
     });
   }
 
@@ -4043,77 +4405,6 @@
         try { firstMark.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
       }, 40);
     }
-  }
-
-  if (noteSearchInput){
-    noteSearchInput.addEventListener("input", function(){
-      var kw = noteSearchInput.value.trim();
-      if (noteSearchClear) noteSearchClear.hidden = !kw;
-      if (!kw){
-        if (noteSearchHits){
-          noteSearchHits.hidden = true;
-          noteSearchHits.innerHTML = "";
-        }
-        return;
-      }
-      var lowerKw = kw.toLowerCase();
-      var hits = [];
-      notes.forEach(function(n){
-        var title = String(n.title || "未命名");
-        var plain = n.content || extractPlainTextFromHtml(n.htmlContent);
-        var tIdx = title.toLowerCase().indexOf(lowerKw);
-        var cIdx = plain.toLowerCase().indexOf(lowerKw);
-        if (tIdx !== -1 || cIdx !== -1){
-          var snippet = "";
-          if (cIdx !== -1){
-            var start = Math.max(0, cIdx - 18);
-            var end = Math.min(plain.length, cIdx + kw.length + 34);
-            snippet = (start > 0 ? "…" : "") + plain.slice(start, end) + (end < plain.length ? "…" : "");
-          } else {
-            snippet = plain.slice(0, 45);
-          }
-          hits.push({ id: n.id, title: title, snippet: snippet });
-        }
-      });
-
-      if (noteSearchHits){
-        noteSearchHits.hidden = false;
-        if (!hits.length){
-          noteSearchHits.innerHTML = '<div style="padding:8px;font-size:12px;color:var(--muted);text-align:center">未找到包含“' + esc(kw) + '”的笔记</div>';
-          return;
-        }
-        var html = "";
-        hits.forEach(function(hit){
-          html += '<button type="button" class="n-hit-item" data-hit-nid="' + esc(hit.id) + '">'
-                +   '<div class="n-hit-title">' + highlightMatch(hit.title, kw) + '</div>'
-                +   '<div class="n-hit-snippet">' + highlightMatch(hit.snippet, kw) + '</div>'
-                + '</button>';
-        });
-        noteSearchHits.innerHTML = html;
-      }
-    });
-  }
-
-  if (noteSearchClear){
-    noteSearchClear.addEventListener("click", function(){
-      if (noteSearchInput) noteSearchInput.value = "";
-      noteSearchClear.hidden = true;
-      if (noteSearchHits) noteSearchHits.hidden = true;
-      renderActiveNote();
-    });
-  }
-
-  if (noteSearchHits){
-    noteSearchHits.addEventListener("click", function(ev){
-      var btn = ev.target.closest("[data-hit-nid]");
-      if (!btn) return;
-      if (localNoteSaveTimer){ clearTimeout(localNoteSaveTimer); persistCurrentNoteNow(); }
-      activeNoteId = btn.getAttribute("data-hit-nid");
-      var n = findNote(activeNoteId);
-      if (n) openFolders[n.folderId] = true;
-      savePosState();
-      renderActiveNote(noteSearchInput ? noteSearchInput.value.trim() : "");
-    });
   }
 
   var exportSingleNoteBtn = document.getElementById("exportSingleNoteBtn");
@@ -4563,7 +4854,8 @@
       dailyRecords: legacyStore,
       hypotheses: hypos,
       folders: folders,
-      notes: notes
+      notes: notes,
+      promptMacros: promptMacros
     };
   }
 
@@ -4636,6 +4928,14 @@
     if (Array.isArray(data.notes) && data.notes.length){
       notes = mergeNotesById(notes, data.notes);
       saveNotes(true);
+      changed = true;
+    }
+    if (Array.isArray(data.promptMacros) && data.promptMacros.length){
+      var pmMap = {};
+      promptMacros.forEach(function(p){ pmMap[p.id] = p; });
+      data.promptMacros.forEach(function(cp){ if (cp && cp.id && !pmMap[cp.id]) promptMacros.push(cp); });
+      savePromptMacros(true);
+      renderPromptShelf();
       changed = true;
     }
     return changed;
@@ -4896,7 +5196,7 @@
       readGistFileContent(files[FILE_IMAGES], token),
       readGistFileContent(files[LEGACY_GIST_FILE], token)
     ]).then(function(parts){
-      var mergedCloud = { hypotheses: [], folders: [], notes: [], dailyRecords: {} };
+      var mergedCloud = { hypotheses: [], folders: [], notes: [], promptMacros: [], dailyRecords: {} };
       if (parts[3]){
         try {
           var leg = JSON.parse(parts[3]);
@@ -4904,6 +5204,7 @@
             if (Array.isArray(leg.hypotheses)) mergedCloud.hypotheses = mergedCloud.hypotheses.concat(leg.hypotheses);
             if (Array.isArray(leg.folders)) mergedCloud.folders = mergedCloud.folders.concat(leg.folders);
             if (Array.isArray(leg.notes)) mergedCloud.notes = mergedCloud.notes.concat(leg.notes);
+            if (Array.isArray(leg.promptMacros)) mergedCloud.promptMacros = mergedCloud.promptMacros.concat(leg.promptMacros);
             if (leg.dailyRecords) Object.assign(mergedCloud.dailyRecords, leg.dailyRecords);
           }
         } catch(e){}
@@ -4929,6 +5230,7 @@
         try {
           var nObj = JSON.parse(parts[1]);
           if (Array.isArray(nObj.folders)) mergedCloud.folders = mergeFoldersById(mergedCloud.folders, nObj.folders);
+          if (Array.isArray(nObj.promptMacros)) mergedCloud.promptMacros = mergedCloud.promptMacros.concat(nObj.promptMacros);
           if (Array.isArray(nObj.notes)){
             var hydrated = hydrateNotesWithImages(nObj.notes, imgMap);
             mergedCloud.notes = mergeNotesById(mergedCloud.notes, hydrated);
@@ -4973,7 +5275,8 @@
       version: 4,
       updatedAt: Date.now(),
       folders: folders,
-      notes: split.textNotes
+      notes: split.textNotes,
+      promptMacros: promptMacros
     }, null, 2);
     var imagesJson = JSON.stringify(split.imageMap);
 
@@ -5182,7 +5485,7 @@
   if (cOk) cOk.addEventListener("click", function(){ var f = confirmAct; closeConfirm(); if (f) f(); });
   if (cCancel) cCancel.addEventListener("click", closeConfirm);
   if (cClose) cClose.addEventListener("click", closeConfirm);
-  [hypoModal, archiveModal, lineageModal, syncModal, folderModal, importModal, batchModal, ioHubModal, confirmEl].forEach(function(m){
+  [hypoModal, archiveModal, lineageModal, syncModal, folderModal, promptModal, importModal, batchModal, ioHubModal, confirmEl].forEach(function(m){
     if (m) m.addEventListener("click", function(ev){ if (ev.target === m) m.hidden = true; });
   });
 
@@ -5197,7 +5500,7 @@
       if (searchModal && !searchModal.hidden){ closeSearchModal(); return; }
       if (batchModal && !batchModal.hidden){ closeBatchModal(); return; }
       if (ioHubModal && !ioHubModal.hidden){ closeIoHub(); return; }
-      [hypoModal, archiveModal, lineageModal, syncModal, folderModal, importModal, confirmEl].forEach(function(m){
+      [hypoModal, archiveModal, lineageModal, syncModal, folderModal, promptModal, importModal, confirmEl].forEach(function(m){
         if (m) m.hidden = true;
       });
     }
