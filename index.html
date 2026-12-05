@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
-<title>场景行动假设 · 复盘与智能笔记本</title>
+<title>场景行动假设 · 极速迭代与智能笔记本</title>
 <style>
   :root{
     --bg:#FAF8F3;
@@ -26,6 +26,9 @@
     --gold-hi:#B8700B;
     --gold-soft:#FFF7E4;
     --gold-line:#F4D89C;
+    --indigo:#4B6587;
+    --indigo-soft:#EDF2F7;
+    --indigo-line:#CBD6E2;
     --stone:#78736C;
     --stone-soft:#EFECE6;
     --err:#C2593F;
@@ -55,7 +58,55 @@
   }
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
-  @keyframes pop{0%{transform:scale(.93)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes pop{0%{transform:scale(.93)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+  /* ---------- B站级本地零流量情绪反馈动画 ---------- */
+  @keyframes cardShake{
+    0%,100%{transform:translateX(0)}
+    18%{transform:translateX(-6px) rotate(-.4deg)}
+    36%{transform:translateX(6px) rotate(.4deg)}
+    54%{transform:translateX(-4px)}
+    72%{transform:translateX(4px)}
+  }
+  .hypo-card.loss-shake{
+    animation:cardShake .42s cubic-bezier(.36,.07,.19,.97) both;
+    border-color:#E59A84 !important;
+    box-shadow:0 0 0 4px rgba(194,89,63,.16) !important;
+  }
+  @keyframes cardGlow{
+    0%{box-shadow:0 0 0 0 rgba(61,139,104,.45);border-color:var(--sage)}
+    50%{box-shadow:0 0 0 8px rgba(61,139,104,.14);border-color:var(--sage)}
+    100%{box-shadow:var(--shadow)}
+  }
+  .hypo-card.reward-glow{animation:cardGlow .75s ease-out}
+
+  .fx-layer{
+    position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden;
+  }
+  .fx-toast{
+    position:fixed;transform:translate(-50%,-100%);
+    padding:6px 13px;border-radius:999px;
+    font-size:12.5px;font-weight:800;white-space:nowrap;
+    box-shadow:0 8px 20px -4px rgba(0,0,0,.18);
+    animation:fxFloatUp .95s cubic-bezier(.16,.84,.44,1) forwards;
+  }
+  .fx-toast.ok{background:linear-gradient(135deg,#2B6E50,#3D8B68);color:#FFF}
+  .fx-toast.loss{background:linear-gradient(135deg,#A83820,#C2593F);color:#FFF}
+  .fx-toast.luck{background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold-hi)}
+  @keyframes fxFloatUp{
+    0%{opacity:0;transform:translate(-50%,-40%) scale(.82)}
+    20%{opacity:1;transform:translate(-50%,-115%) scale(1.04)}
+    80%{opacity:1;transform:translate(-50%,-165%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-195%) scale(.95)}
+  }
+  .fx-particle{
+    position:fixed;width:8px;height:8px;border-radius:2px;
+    animation:fxBurst .78s cubic-bezier(.12,.8,.32,1) forwards;
+  }
+  @keyframes fxBurst{
+    0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}
+    100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.3) rotate(var(--rot))}
+  }
 
   /* ---------- 顶部欢迎与同步栏 ---------- */
   .topbar{
@@ -141,6 +192,8 @@
   .btn-soft.primary:hover{background:var(--sage-hi);border-color:var(--sage-hi)}
   .btn-soft.ai{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber-hi)}
   .btn-soft.ai:hover{background:#FDE7CE;border-color:#EBC094}
+  .btn-soft.fork{background:var(--indigo-soft);border-color:var(--indigo-line);color:var(--indigo)}
+  .btn-soft.fork:hover{background:#DFE8F2}
   .btn-soft.active{background:var(--sage-soft);border-color:#BFE0CE;color:var(--sage-hi)}
 
   /* 星级快捷筛选条 */
@@ -167,7 +220,7 @@
   }
   .hypo-card{
     position:relative;overflow:hidden;
-    padding:18px 20px 15px;display:flex;flex-direction:column;gap:12px;
+    padding:18px 20px 15px;display:flex;flex-direction:column;gap:11px;
     transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
   }
   .hypo-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
@@ -185,7 +238,8 @@
     background:linear-gradient(165deg, #FFFEFA 0%, #FFFFFF 45%);
   }
 
-  .hypo-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .hypo-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .meta-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .star-strip{
     display:inline-flex;align-items:center;gap:2px;
     padding:3px 8px;border-radius:999px;
@@ -202,6 +256,20 @@
   .star-dot-btn.on{color:var(--gold);text-shadow:0 1px 4px rgba(229,154,36,.28)}
   .star-tag{margin-left:4px;font-size:11px;font-weight:750;color:var(--gold-hi)}
 
+  .tag-pill{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:3px 9px;border-radius:999px;
+    background:var(--indigo-soft);border:1px solid var(--indigo-line);
+    color:var(--indigo);font-size:11.5px;font-weight:750;
+  }
+  .ver-pill{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:3px 8px;border-radius:999px;cursor:pointer;
+    background:var(--gold-soft);border:1px solid var(--gold-line);
+    color:var(--gold-hi);font-size:11px;font-weight:800;
+  }
+  .ver-pill:hover{background:#FCECC9}
+
   .hypo-menu{display:flex;align-items:center;gap:3px;flex:0 0 auto}
   .icon-btn{
     width:29px;height:29px;display:grid;place-items:center;padding:0;
@@ -211,7 +279,7 @@
   .icon-btn:hover{background:var(--card-soft);color:var(--ink);border-color:var(--line)}
   .icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-  /* 场景驱动卡片核心结构：顶部高亮场景 -> 编号做法 -> 底部预期 */
+  /* 场景驱动卡片核心结构 */
   .scene-card-body{
     display:flex;flex-direction:column;gap:10px;
     cursor:pointer;border-radius:14px;
@@ -264,7 +332,7 @@
   }
   .effect-strip.neg .effect-rel{background:var(--amber-soft);color:var(--amber-hi)}
 
-  /* 遵守有效率 vs 食言有效率 & 净增益 */
+  /* 遵守有效率 vs 食言有效率 & 损失厌恶踩坑计数 */
   .exp-panel{
     display:flex;flex-direction:column;gap:9px;
     padding:11px 12px;border-radius:14px;
@@ -273,7 +341,7 @@
   .exp-row{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
   }
-  .exp-stat-group{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .exp-stat-group{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
   .exp-role-tag{
     font-size:12px;font-weight:750;padding:2px 8px;border-radius:7px;
   }
@@ -291,6 +359,13 @@
   }
   .exp-rate.neutral{background:var(--stone-soft);color:var(--stone)}
   .exp-rate.warn{background:var(--amber-soft);color:var(--amber-hi)}
+  .pitfall-badge{
+    padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;
+    background:var(--err-soft);border:1px solid #F0B9A8;color:var(--err);
+  }
+  .pitfall-badge.severe{
+    background:#C2593F;border-color:#A64129;color:#FFF;
+  }
 
   .exp-btns{display:flex;align-items:center;gap:8px;flex:0 0 auto}
   .fb-btn{
@@ -317,7 +392,7 @@
   .ctrl-btn.no:hover{background:#DED8CD;border-color:#CFC8BB;color:var(--ink)}
 
   .lift-bar{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
     padding-top:7px;border-top:1px dashed #E2DDD2;font-size:12px;
   }
   .lift-badge{
@@ -378,12 +453,16 @@
   .arch-status-pill.verified{background:var(--sage-soft);color:var(--sage-hi)}
   .arch-status-pill.discarded{background:var(--err-soft);color:var(--err)}
   .arch-status-pill.paused{background:var(--stone-soft);color:var(--stone)}
-  .arch-note-box{
-    margin-top:6px;padding:6px 10px;border-radius:9px;
-    background:var(--card-soft);font-size:12.5px;color:var(--ink-2);line-height:1.5;
+  .arch-timeline{
+    margin-top:7px;display:flex;flex-direction:column;gap:5px;
   }
+  .arch-log-row{
+    padding:6px 10px;border-radius:9px;background:var(--card-soft);
+    font-size:12.5px;color:var(--ink-2);line-height:1.5;border-left:3px solid var(--sage);
+  }
+  .arch-log-row.discarded{border-left-color:var(--err)}
 
-  /* ---------- 右下角悬浮双按钮组（＋ 新建 + 🔍 搜场景） ---------- */
+  /* ---------- 右下角悬浮双按钮组 ---------- */
   .fab-group{
     position:fixed;right:20px;bottom:24px;z-index:40;
     display:flex;align-items:center;gap:10px;
@@ -399,19 +478,15 @@
   }
   .fab-btn:hover{transform:translateY(-2px)}
   .fab-btn:active{transform:scale(.95)}
-  .fab-btn.add{
-    border:1px solid var(--amber-line);background:var(--amber);color:#FFF;
-  }
+  .fab-btn.add{border:1px solid var(--amber-line);background:var(--amber);color:#FFF}
   .fab-btn.add:hover{background:var(--amber-hi)}
-  .fab-btn.search{
-    border:1px solid #BFE0CE;background:var(--sage);color:#FFF;
-  }
+  .fab-btn.search{border:1px solid #BFE0CE;background:var(--sage);color:#FFF}
   .fab-btn.search:hover{background:var(--sage-hi)}
   .fab-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
-  /* 场景快速搜索浮层 */
-  .search-modal{align-items:flex-start;padding-top:min(10vh,72px)}
-  .search-sheet{width:min(560px,100%);padding:16px 18px 18px}
+  /* ---------- 三层导航式场景检索浮层（常搜高频 + 7年盲找标签目录树 + 关键词匹配） ---------- */
+  .search-modal{align-items:flex-start;padding-top:min(7vh,54px)}
+  .search-sheet{width:min(600px,100%);padding:16px 18px 18px}
   .search-input-wrap{
     display:flex;align-items:center;gap:10px;
     padding:10px 14px;border-radius:14px;
@@ -430,13 +505,33 @@
     border-radius:8px;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;
   }
   .search-close-btn:hover{background:#EAE5DA;color:var(--ink)}
+
+  /* 盲找导航面板（常搜场景 + 全部标签目录树） */
+  .blind-nav-box{
+    margin-top:11px;padding:10px 12px;border-radius:14px;
+    background:var(--card-soft);border:1px solid var(--line);
+    display:flex;flex-direction:column;gap:9px;
+  }
+  .nav-sec-label{font-size:11.5px;font-weight:750;color:var(--ink-2);display:flex;align-items:center;justify-content:space-between}
+  .nav-pills{display:flex;gap:6px;flex-wrap:wrap}
+  .nav-pill{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:4px 10px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:#FFF;color:var(--ink);
+    font-family:inherit;font-size:12px;font-weight:650;transition:.14s;
+  }
+  .nav-pill:hover{border-color:var(--sage);background:var(--sage-soft);color:var(--sage-hi)}
+  .nav-pill.tag-dir{border-color:var(--indigo-line);background:var(--indigo-soft);color:var(--indigo)}
+  .nav-pill.tag-dir.active{background:var(--indigo);color:#FFF;border-color:var(--indigo)}
+  .nav-pill.freq{border-color:var(--amber-line);background:var(--amber-soft);color:var(--amber-hi)}
+
   .search-tip{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
-    margin:9px 2px 8px;font-size:12px;color:var(--muted);
+    margin:10px 2px 8px;font-size:12px;color:var(--muted);
   }
   .search-results{
     display:flex;flex-direction:column;gap:9px;
-    max-height:min(60vh,430px);overflow-y:auto;padding-right:2px;
+    max-height:min(54vh,400px);overflow-y:auto;padding-right:2px;
   }
   .search-item{
     display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;
@@ -453,6 +548,7 @@
     background:var(--amber-soft);color:var(--amber-hi);
   }
   .search-match-tag.act-match{background:var(--sage-soft);color:var(--sage-hi)}
+  .search-match-tag.tag-match{background:var(--indigo-soft);color:var(--indigo)}
   .search-item-scene{font-size:14.5px;font-weight:750;color:#4E2707;line-height:1.45}
   .search-item-actions{font-size:13px;color:var(--ink);line-height:1.5;background:var(--card-soft);padding:7px 10px;border-radius:9px}
   .search-item mark{background:#FDE68A;color:var(--ink);padding:0 3px;border-radius:4px}
@@ -474,7 +570,7 @@
   }
   .hypo-card.jump-highlight{animation:targetPulse 1.65s ease-out}
 
-  /* ---------- 智能笔记本模块（仿 Typora 实时排版 + 全文搜 + Star Note 四角高清图片缩放） ---------- */
+  /* ---------- 智能笔记本模块 ---------- */
   .notes-shell{
     display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start;
   }
@@ -560,7 +656,6 @@
   .notes-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .pos-hint{font-size:12px;color:var(--sage-hi);font-weight:650;background:var(--sage-soft);padding:4px 10px;border-radius:999px}
 
-  /* 仿 Typora 实时富文本编辑区（大字号 + 高清图片四角拖拽缩放） */
   .typora-editor{
     width:100%;flex:1;min-height:460px;padding:20px 22px;
     border:1.5px solid var(--line);border-radius:16px;background:#FFF;
@@ -587,7 +682,7 @@
   .typora-editor p,.typora-editor div{margin:4px 0}
   .typora-editor mark.search-flash{background:#FDE68A;color:var(--ink);padding:1px 4px;border-radius:4px}
 
-  /* Star Note 同款图片包装器与四角拖拽缩放手柄 */
+  /* Star Note 图片包装器与四角圆点控制柄 */
   .sn-img-wrap{
     position:relative;display:inline-block;max-width:100%;
     margin:10px 2px;border-radius:12px;vertical-align:bottom;
@@ -598,9 +693,7 @@
     border:1px solid var(--line);box-shadow:0 4px 14px -4px rgba(0,0,0,.08);
     pointer-events:none;
   }
-  .sn-img-wrap.selected{
-    outline:2.5px solid var(--sage);outline-offset:2px;
-  }
+  .sn-img-wrap.selected{outline:2.5px solid var(--sage);outline-offset:2px}
   .sn-handle{
     display:none;position:absolute;width:16px;height:16px;
     border-radius:50%;background:#FFF;border:2.5px solid var(--sage);
@@ -620,13 +713,13 @@
 
   .mobile-sb-toggle{display:none}
 
-  /* ---------- 数据保存与 AI 读取区 ---------- */
+  /* ---------- 数据保存与云同步中心 ---------- */
   .vault{
     margin-top:24px;padding:20px 24px;
     display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
     background:linear-gradient(135deg, #FFFFFF 0%, #F4F9F5 100%);
   }
-  .vault-info{display:flex;flex-direction:column;gap:4px;max-width:520px}
+  .vault-info{display:flex;flex-direction:column;gap:4px;max-width:540px}
   .vault-title{font-size:15.5px;font-weight:750;color:var(--ink);margin:0}
   .vault-desc{font-size:13px;line-height:1.6;color:var(--ink-2);margin:0}
   .vault-stat{font-size:12.5px;font-weight:700;color:var(--sage-hi);margin-top:2px}
@@ -646,7 +739,7 @@
   }
   .modal[hidden]{display:none}
   .sheet{
-    width:min(500px,100%);max-height:90vh;overflow-y:auto;padding:22px 24px 20px;
+    width:min(510px,100%);max-height:90vh;overflow-y:auto;padding:22px 24px 20px;
     background:var(--card);border:1px solid var(--line);border-radius:22px;
     box-shadow:0 24px 60px -16px rgba(38,46,41,.24);
     animation:rise .24s cubic-bezier(.2,.7,.3,1) both;
@@ -662,31 +755,37 @@
   }
   .mhead button:hover{background:var(--card-soft);color:var(--ink)}
   .sheet label.fl{
-    display:block;margin-top:15px;font-size:13px;font-weight:700;color:var(--ink-2);
+    display:block;margin-top:14px;font-size:13px;font-weight:700;color:var(--ink-2);
   }
   .sheet input[type=text], .sheet input[type=password], .sheet select, .sheet textarea{
     display:block;width:100%;margin-top:7px;padding:11px 13px;
     background:var(--card-soft);border:1.5px solid var(--line);border-radius:12px;
     color:var(--ink);font-family:inherit;font-size:14.5px;outline:none;transition:.18s;
   }
-  .sheet textarea{min-height:86px;resize:vertical;line-height:1.55}
+  .sheet textarea{min-height:84px;resize:vertical;line-height:1.55}
   .sheet input:focus, .sheet select:focus, .sheet textarea:focus{border-color:var(--sage);background:#FFF}
   .sheet input.bad, .sheet textarea.bad{border-color:#D97757;background:#FFF7F4}
   .mhint{margin-top:6px;font-size:12px;line-height:1.55;color:var(--muted)}
 
-  /* 历史场景快捷标签池 */
-  .scene-chips-pool{
-    display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;
+  .fork-banner{
+    margin-top:12px;padding:9px 12px;border-radius:11px;
+    background:var(--indigo-soft);border:1px solid var(--indigo-line);
+    color:var(--indigo);font-size:12.5px;line-height:1.5;
   }
+  .fork-banner[hidden]{display:none}
+
+  .scene-chips-pool{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .scene-chip-pick{
     padding:4px 10px;border-radius:999px;cursor:pointer;
     border:1px solid var(--amber-line);background:var(--amber-soft);
-    color:var(--amber-hi);font-family:inherit;font-size:12px;font-weight:600;
-    transition:.14s;
+    color:var(--amber-hi);font-family:inherit;font-size:12px;font-weight:600;transition:.14s;
   }
   .scene-chip-pick:hover{background:#FDE5C6}
+  .scene-chip-pick.tag-mode{
+    border-color:var(--indigo-line);background:var(--indigo-soft);color:var(--indigo);
+  }
+  .scene-chip-pick.tag-mode:hover{background:#DCE6F2}
 
-  /* 弹窗内五星选择器与连接词 */
   .star-picker{
     display:flex;align-items:center;gap:6px;margin-top:8px;
     padding:9px 12px;border-radius:14px;
@@ -728,6 +827,8 @@
   .mfoot button:hover{background:#ECE7DC;color:var(--ink)}
   .mfoot .primary{background:var(--sage);border-color:var(--sage);color:#FFF}
   .mfoot .primary:hover{background:var(--sage-hi)}
+  .mfoot .fork-go{background:var(--indigo);border-color:var(--indigo);color:#FFF}
+  .mfoot .fork-go:hover{background:#3A506B}
   .mfoot .danger{color:var(--err);border-color:#F0B9A8;background:var(--err-soft)}
   .mfoot .danger:hover{background:#F8DCD2}
   .mtext{padding:14px 0 2px;font-size:14.5px;line-height:1.75;color:var(--ink)}
@@ -755,13 +856,15 @@
 </head>
 <body>
 
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
 <div class="page">
 
   <header class="topbar">
     <div class="brand">
-      <span class="badge">场景驱动 · 客观对照实验</span>
+      <span class="badge">场景驱动 · 极速迭代闭环</span>
       <h1>场景行动假设</h1>
-      <p class="subtitle">遇到特定场景时，立刻调出应对方案——对比「遵守有效率」与「食言有效率」，用净增益检验真伪。</p>
+      <p class="subtitle">遇到特定场景时立刻调出标准动作——支持一键克隆微调（v1 → v2），用「遵守有效率 vs 食言有效率」检验真伪。</p>
     </div>
     <div class="top-right">
       <button class="sync-pill" id="syncPill" title="配置 GitHub 私有云同步">
@@ -785,7 +888,7 @@
           <span class="sec-count-badge" id="activeHypoCount">0 条进行中</span>
         </div>
         <div class="sec-actions">
-          <button class="btn-soft ai" id="copyHypoAiBtn" title="仅复制所有假设数据与对照统计给 AI 分析">✨ 一键复制假设给 AI</button>
+          <button class="btn-soft ai" id="copyHypoAiBtn" title="仅复制所有假设数据、迭代进化史与对照统计给 AI 分析">✨ 一键复制假设给 AI</button>
           <button class="btn-soft" id="exportHypoMdBtn" title="下载假设验证分析报告">导出假设 .md</button>
           <button class="btn-soft" id="toggleArchiveBtn" hidden>已归档 (<span id="archiveCount">0</span>)</button>
           <button class="btn-soft primary" id="addHypoBtn">＋ 新建假设</button>
@@ -802,7 +905,7 @@
 
       <div class="archive-drawer" id="archiveDrawer" hidden>
         <div class="archive-head">
-          <span>已归档的场景假设（含复盘结论，搜索时仍可命中）</span>
+          <span>已归档的场景假设（含多次复盘时间线，搜索时仍可命中）</span>
           <button class="text-btn" id="closeArchiveBtn">收起</button>
         </div>
         <div class="archive-list" id="archiveList"></div>
@@ -810,7 +913,7 @@
     </section>
   </div>
 
-  <!-- 视图 2：智能笔记本（仿 Typora 实时排版 + 全文搜索 + Star Note 四角高清图片缩放） -->
+  <!-- 视图 2：智能笔记本 -->
   <div class="view-panel" id="panelNotes" hidden>
     <div class="notes-shell">
       <aside class="card notes-sidebar" id="notesSidebar">
@@ -850,11 +953,11 @@
     </div>
   </div>
 
-  <!-- 数据备份与云同步安全中心 -->
+  <!-- 数据保存与云同步安全中心 -->
   <section class="card vault" aria-label="数据保存与AI读取">
     <div class="vault-info">
-      <h3 class="vault-title">双端条目级智能合并 · 永不丢数据</h3>
-      <p class="vault-desc">手机与电脑通过私有 GitHub Gist 自动合并每条假设与笔记（绝不互相覆盖）；语音输入已加入防限流节流阀，彻底告别 Rate Limit。</p>
+      <h3 class="vault-title">分体式增量合并同步 · 20年海量存储无忧</h3>
+      <p class="vault-desc">假设库、笔记文字与高清图片在云端分体独立存储（写字/打勾绝不重复传图）；自动兼容迁移旧版云端数据，彻底告别 Rate Limit。</p>
       <span class="vault-stat" id="vaultStat">当前已累计：0 条假设 · 0 次实验记录 · 0 篇笔记</span>
     </div>
     <div class="vault-btns">
@@ -866,54 +969,76 @@
   </section>
 
   <div class="foot">
-    <span>提示：点击笔记中的任意图片，四角会出现圆点控制柄，支持鼠标或手指自由等比例放大缩小。</span>
-    <span>导出假设给 AI 时已内置「遵守有效率 vs 食言有效率」统计说明，AI 不会再误读数据。</span>
+    <span>提示：点击「归档复盘」里的「🚀 归档并克隆微调」，3 秒即可基于旧方案改几个数字开启 v2 新实验。</span>
+    <span>7 年后忘了场景叫啥？点右下角「🔍 搜场景」，所有大类标签目录树一目了然。</span>
   </div>
 
 </div>
 
-<!-- 右下角悬浮双按钮组（仅在“场景行动卡”视图显示） -->
+<!-- 右下角悬浮双按钮组 -->
 <div class="fab-group" id="fabGroup">
   <button type="button" class="fab-btn add" id="fabAddBtn" title="随时新建一条场景假设" aria-label="新建假设">
     <span>＋ 新建</span>
   </button>
-  <button type="button" class="fab-btn search" id="fabSearchBtn" title="按场景或做法搜索（含已归档）" aria-label="搜索场景">
+  <button type="button" class="fab-btn search" id="fabSearchBtn" title="按标签目录、常搜或场景检索" aria-label="搜索场景">
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"/><path d="M13.2 13.2 17.5 17.5"/></svg>
     <span>搜场景</span>
   </button>
 </div>
 
-<!-- 场景快速搜索浮层（同时检索进行中 + 已归档，优先级：场景 > 做法，严格去重） -->
+<!-- 三层导航式场景检索浮层（常搜高频 + 标签目录树盲找 + 关键词匹配） -->
 <div class="modal search-modal" id="searchModal" hidden>
-  <div class="sheet search-sheet" role="dialog" aria-modal="true" aria-label="搜索场景与做法">
+  <div class="sheet search-sheet" role="dialog" aria-modal="true" aria-label="搜索场景与标签目录">
     <div class="search-input-wrap">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"/><path d="M13.2 13.2 17.5 17.5"/></svg>
-      <input type="text" id="hsInput" placeholder="输入所处场景或做法关键词，如：熬夜、刷题、焦虑..." autocomplete="off">
+      <input type="text" id="hsInput" placeholder="输入场景、做法或标签关键词，或直接点下方分类盲找..." autocomplete="off">
       <button type="button" class="search-close-btn" id="hsClose" aria-label="关闭搜索">✕</button>
     </div>
+
+    <div class="blind-nav-box" id="blindNavBox">
+      <div id="freqSec" hidden>
+        <div class="nav-sec-label"><span>🔥 历史常搜 / 高频场景</span></div>
+        <div class="nav-pills" id="freqPills" style="margin-top:6px"></div>
+      </div>
+      <div>
+        <div class="nav-sec-label">
+          <span>🗂 全部大类标签目录（7 年后忘了名字也能直接翻出）</span>
+          <span id="tagDirHint" style="font-weight:500;color:var(--muted)">点击标签筛选</span>
+        </div>
+        <div class="nav-pills" id="tagDirPills" style="margin-top:6px"></div>
+      </div>
+    </div>
+
     <div class="search-tip">
-      <span>优先级：场景命中置顶 &gt; 做法命中（含已归档复盘，不搜预期结果）</span>
+      <span>优先级：场景命中置顶 &gt; 做法命中（含已归档复盘，严格去重）</span>
       <span id="hsCount"></span>
     </div>
     <div class="search-results" id="hsResults"></div>
   </div>
 </div>
 
-<!-- 新增 / 编辑场景假设弹窗 -->
+<!-- 新增 / 编辑 / 克隆微调 场景假设弹窗 -->
 <div class="modal" id="hypoModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="mhead"><span id="hmTitle">新建场景假设</span><button id="hmClose" aria-label="关闭">✕</button></div>
 
-    <label class="fl">1. 触发场景（最重要：你在什么情况下会用到它？）
-      <input type="text" id="hmScene" placeholder="例：晚上感觉生活没希望想熬夜 / 刷题卡壳肚子胀" autocomplete="off">
+    <div class="fork-banner" id="forkBanner" hidden></div>
+
+    <label class="fl">1. 所属大类标签（概括归类，方便日后按类总结或盲找，可选）
+      <input type="text" id="hmTag" placeholder="例：身体难受 / 恋爱 / 人情世故 / 考场应急 / 睡眠" autocomplete="off">
+    </label>
+    <div class="scene-chips-pool" id="tagPool"></div>
+
+    <label class="fl">2. 触发场景（越具体越好：你在什么情况下会用到它？）
+      <input type="text" id="hmScene" placeholder="例：吃饺子防止肚子不舒服 / 女生问「你会想我吗？」" autocomplete="off">
     </label>
     <div class="scene-chips-pool" id="scenePool"></div>
 
-    <label class="fl">2. 应对做法（遇到该场景时，具体执行的动作，支持多行编号）
-      <textarea id="hmActions" rows="3" placeholder="例：&#10;立刻放下手机去洗热水澡&#10;打开白噪音闭眼躺 15 分钟"></textarea>
+    <label class="fl">3. 应对做法（标准动作清单，支持多行自动编号）
+      <textarea id="hmActions" rows="3" placeholder="例：&#10;吃 8 个小饺子，1 个大饺子&#10;多吃蔬菜，细嚼慢咽"></textarea>
     </label>
 
-    <label class="fl">3. 关系连接词与预期结果（可选）</label>
+    <label class="fl">4. 关系连接词与预期结果（可选）</label>
     <div class="rel-pills" id="hmRelPills">
       <button type="button" class="rel-pill-btn active" data-rel="有助于">有助于</button>
       <button type="button" class="rel-pill-btn" data-rel="能避免">能避免</button>
@@ -921,9 +1046,9 @@
       <button type="button" class="rel-pill-btn neg" data-rel="不利于">不利于</button>
       <button type="button" class="rel-pill-btn neg" data-rel="易导致">易导致</button>
     </div>
-    <input type="text" id="hmEffect" placeholder="预期结果（可选），例：快速稳住情绪并顺利入睡" autocomplete="off">
+    <input type="text" id="hmEffect" placeholder="预期结果（可选），例：胃部轻松不胀气" autocomplete="off">
 
-    <label class="fl">4. 重要程度（星级越高越靠前）</label>
+    <label class="fl">5. 重要程度（星级越高越靠前）</label>
     <div class="star-picker" id="hmStarPicker" role="radiogroup" aria-label="选择星级">
       <button type="button" class="star-pick-btn" data-star="1" aria-label="1星">★</button>
       <button type="button" class="star-pick-btn" data-star="2" aria-label="2星">★</button>
@@ -940,23 +1065,35 @@
   </div>
 </div>
 
-<!-- 归档复盘弹窗（结论状态 + 归档说明） -->
+<!-- 归档复盘弹窗（支持追加时间线 + 一键归档并克隆微调 v2） -->
 <div class="modal" id="archiveModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
-    <div class="mhead"><span>归档场景假设 · 留下复盘结论</span><button id="amClose" aria-label="关闭">✕</button></div>
-    <p class="mhint" id="amScenePreview" style="font-size:13.5px;color:var(--ink);font-weight:650"></p>
+    <div class="mhead"><span>归档复盘 · 迭代或封存</span><button id="amClose" aria-label="关闭">✕</button></div>
+    <p class="mhint" id="amScenePreview" style="font-size:13.5px;color:var(--ink);font-weight:700"></p>
     <label class="fl">归档结论状态</label>
     <div class="rel-pills" id="amStatusPills">
-      <button type="button" class="rel-pill-btn active" data-status="verified">✅ 已验证有效（成习惯）</button>
-      <button type="button" class="rel-pill-btn neg" data-status="discarded">❌ 证伪抛弃（换方案）</button>
+      <button type="button" class="rel-pill-btn neg active" data-status="discarded">❌ 证伪抛弃（需微调换方案）</button>
+      <button type="button" class="rel-pill-btn" data-status="verified">✅ 已验证有效（成习惯）</button>
       <button type="button" class="rel-pill-btn" data-status="paused">⏸ 暂时搁置</button>
     </div>
-    <label class="fl">归档总结说明（以后搜到此场景时，会直接展示这段经验）
-      <textarea id="amNote" rows="3" placeholder="例：试了三次发现越强迫越焦虑，此方案作废，以后改用听播客方案。 / 已形成肌肉记忆，无需再每日打卡。"></textarea>
+    <label class="fl">本次复盘总结（自动追加进归档历史时间线，永不覆盖旧记录）
+      <textarea id="amNote" rows="3" placeholder="例：10个小饺子+2个大饺子还是撑，下版把小饺子减到8个、大饺子减到1个继续测。"></textarea>
     </label>
     <div class="mfoot">
       <button id="amCancel">取消</button>
-      <button id="amOk" class="primary">确认归档</button>
+      <button id="amOk">仅归档</button>
+      <button id="amForkOk" class="fork-go" title="归档当前版本并立刻复制参数打开下一版微调窗">🚀 归档并克隆微调</button>
+    </div>
+  </div>
+</div>
+
+<!-- 版本进化史查看弹窗 -->
+<div class="modal" id="lineageModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="mhead"><span>🧬 方案迭代进化链</span><button id="lmClose" aria-label="关闭">✕</button></div>
+    <div id="lmBody" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
+    <div class="mfoot">
+      <button id="lmOk" class="primary">关闭</button>
     </div>
   </div>
 </div>
@@ -964,11 +1101,11 @@
 <!-- 云同步设置弹层 -->
 <div class="modal" id="syncModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
-    <div class="mhead"><span>GitHub 私有云同步（条目级双向合并）</span><button id="smClose" aria-label="关闭">✕</button></div>
+    <div class="mhead"><span>GitHub 私有云同步（分体式增量合并）</span><button id="smClose" aria-label="关闭">✕</button></div>
     <label class="fl">GitHub Token（只需勾选 gist 权限）
       <input type="password" id="smToken" placeholder="粘贴你的 ghp_... 密钥" autocomplete="off">
     </label>
-    <p class="mhint">密钥仅保存在当前设备浏览器中。双端同步采用「按 ID 逐条智能合并」，手机与电脑同时新增内容绝不互相覆盖；已启用安静期节流阀，彻底杜绝 Rate Limit。</p>
+    <p class="mhint">首次连接会自动读取你原有 Gist 中的全部历史数据并升级为「分体增量存储」（假设、笔记文字、图片各自独立同步），手机与电脑条目级合并，永不丢数据、绝不封号。</p>
     <div class="sync-msg" id="smMsg" hidden></div>
     <div class="mfoot">
       <button id="smDisconnect" class="danger" hidden>断开同步</button>
@@ -997,7 +1134,7 @@
 <div class="modal" id="importModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="mhead"><span>导入历史备份数据</span><button id="imClose" aria-label="关闭">✕</button></div>
-    <label class="fl">把旧版导出的 JSON 或「复制给 AI」的文本粘贴到下面：
+    <label class="fl">把旧版导出的 JSON 或备份文本粘贴到下面：
       <textarea id="imInput" placeholder='支持自动识别并合并旧版 hypotheses 与 notes 数据'></textarea>
     </label>
     <div class="sync-msg" id="imMsg" hidden></div>
@@ -1037,8 +1174,22 @@
   }
   function pad(n){ return n < 10 ? "0" + n : "" + n; }
   function keyOf(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function dateTimeOf(ts){
+    var d = new Date(ts || Date.now());
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
   function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
   var WD = ["日","一","二","三","四","五","六"];
+
+  // 轻量 FNV-1a 指纹哈希（用于增量云同步检测哪些分体文件真正发生了变化）
+  function hashStr(str){
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16);
+  }
 
   function readEmbedded(){
     try {
@@ -1059,7 +1210,7 @@
     try { localStorage.setItem(UPDATED_KEY, String(localUpdatedAt)); } catch(e){}
   }
 
-  // 保留旧版基本功历史数据的读取（只做底层备份兼容，不占用主界面）
+  // 保留旧版基本功历史数据读取（底层备份兼容）
   var LEGACY_DAILY_KEY = "jibengong.v1";
   var LEGACY_ITEMS_KEY = "jibengong.items.v2";
   var legacyStore = {};
@@ -1068,15 +1219,59 @@
     legacyStore = JSON.parse(localStorage.getItem(LEGACY_DAILY_KEY) || "{}") || {};
     legacyItems = JSON.parse(localStorage.getItem(LEGACY_ITEMS_KEY) || "[]") || [];
   } catch(e){}
-  if (EMBEDDED && EMBEDDED.dailyRecords){
-    legacyStore = Object.assign({}, EMBEDDED.dailyRecords, legacyStore);
+  if (EMBEDDED && EMBEDDED.dailyRecords) legacyStore = Object.assign({}, EMBEDDED.dailyRecords, legacyStore);
+  if (EMBEDDED && Array.isArray(EMBEDDED.items) && !legacyItems.length) legacyItems = EMBEDDED.items;
+
+  // =========================================================
+  // 2. B站级本地零流量情绪反馈特效引擎（正奖励粒子 + 负痛感震动）
+  // =========================================================
+  var fxLayer = document.getElementById("fxLayer");
+
+  function triggerVibrate(pattern){
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch(e){}
   }
-  if (EMBEDDED && Array.isArray(EMBEDDED.items) && !legacyItems.length){
-    legacyItems = EMBEDDED.items;
+
+  function spawnFxFeedback(anchorEl, kind, text){
+    if (!anchorEl) return;
+    var rect = anchorEl.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+
+    var toast = document.createElement("div");
+    toast.className = "fx-toast " + kind;
+    toast.textContent = text;
+    toast.style.left = Math.max(90, Math.min(window.innerWidth - 90, cx)) + "px";
+    toast.style.top = Math.max(46, rect.top - 6) + "px";
+    fxLayer.appendChild(toast);
+    setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 1000);
+
+    if (kind === "ok"){
+      triggerVibrate(18);
+      var colors = ["#3D8B68", "#F2B84B", "#E59A24", "#5BB98C", "#FF9F43"];
+      for (var i = 0; i < 10; i++){
+        var p = document.createElement("span");
+        p.className = "fx-particle";
+        var angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+        var dist = 36 + Math.random() * 44;
+        p.style.left = cx + "px";
+        p.style.top = cy + "px";
+        p.style.background = colors[i % colors.length];
+        p.style.borderRadius = (i % 2 === 0) ? "50%" : "2px";
+        p.style.setProperty("--tx", Math.round(Math.cos(angle) * dist) + "px");
+        p.style.setProperty("--ty", Math.round(Math.sin(angle) * dist - 22) + "px");
+        p.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 360) + "deg");
+        fxLayer.appendChild(p);
+        (function(el){ setTimeout(function(){ if (el.parentNode) el.remove(); }, 820); })(p);
+      }
+    } else if (kind === "loss"){
+      triggerVibrate([45, 35, 45]);
+    }
   }
 
   // =========================================================
-  // 2. 顶部主视图切换
+  // 3. 顶部主视图切换
   // =========================================================
   var TAB_KEY = "jibengong.tab.v2";
   var viewTabs = document.querySelectorAll(".view-tab");
@@ -1101,9 +1296,10 @@
   });
 
   // =========================================================
-  // 3. 场景行动假设模块（场景驱动 + 遵守/食言有效率与净增益 + 归档复盘）
+  // 4. 场景行动假设模块（标签+场景双层 + 极速克隆微调 + 损失厌恶 + 归档时间线）
   // =========================================================
   var HYPO_KEY = "jibengong.hypotheses.v1";
+  var SEARCH_FREQ_KEY = "jibengong.searchFreq.v1";
   var STAR_DESC = {
     1: "1 星 · 随手记",
     2: "2 星 · 次要",
@@ -1121,16 +1317,20 @@
   var DEFAULT_HYPOS = [
     {
       id: "h_scene_default_1",
+      tag: "状态与情绪",
       scene: "状态失控、情绪烦躁或大脑卡壳时",
       actions: "立刻停下手头任务\n闭眼静休或走动 10 分钟（不看手机）",
       relation: "有助于",
       effect: "恢复专注力与情绪平稳",
       stars: 5,
+      version: 1,
+      parentId: "",
       createdAt: Date.now(),
       updatedAt: Date.now(),
       archived: false,
       archiveStatus: "",
       archiveNote: "",
+      archiveLogs: [],
       history: []
     }
   ];
@@ -1142,8 +1342,8 @@
     return n;
   }
 
-  // 兼容旧版 cause/title 数据自动升级为 scene + actions
   function upgradeLegacyHypo(h, idx){
+    var tag = h.tag ? String(h.tag).trim() : "";
     var scene = h.scene ? String(h.scene).trim() : "";
     var actions = h.actions ? String(h.actions).trim() : "";
     var relation = h.relation ? String(h.relation).trim() : "有助于";
@@ -1173,18 +1373,32 @@
       if (lastTs > updated) updated = lastTs;
     }
 
+    var logs = Array.isArray(h.archiveLogs) ? h.archiveLogs.slice() : [];
+    if (!logs.length && h.archived && (h.archiveNote || h.archiveStatus)){
+      logs.push({
+        ts: updated,
+        status: h.archiveStatus || "verified",
+        note: h.archiveNote || "",
+        snapshot: ""
+      });
+    }
+
     return {
       id: h.id,
+      tag: tag,
       scene: scene,
       actions: actions,
       relation: relation || "有助于",
       effect: effect,
       stars: clampStars(h.stars),
+      version: parseInt(h.version, 10) || 1,
+      parentId: h.parentId ? String(h.parentId) : "",
       createdAt: created,
       updatedAt: updated,
       archived: !!h.archived,
       archiveStatus: h.archiveStatus || (h.archived ? "verified" : ""),
       archiveNote: h.archiveNote ? String(h.archiveNote).trim() : "",
+      archiveLogs: logs,
       history: hist
     };
   }
@@ -1221,6 +1435,17 @@
   var hypos = loadHypos();
   var starFilter = 0;
   var lastPopId = null;
+  var lastFxCardId = null;
+  var lastFxKind = "";
+
+  var searchFreqMap = {};
+  try { searchFreqMap = JSON.parse(localStorage.getItem(SEARCH_FREQ_KEY) || "{}") || {}; } catch(e){}
+  function recordSearchHit(term){
+    var t = String(term || "").trim();
+    if (!t || t.length > 24) return;
+    searchFreqMap[t] = (searchFreqMap[t] || 0) + 1;
+    try { localStorage.setItem(SEARCH_FREQ_KEY, JSON.stringify(searchFreqMap)); } catch(e){}
+  }
 
   function saveHypos(skipSync){
     try { localStorage.setItem(HYPO_KEY, JSON.stringify(hypos)); } catch(e){}
@@ -1228,7 +1453,6 @@
     if (!skipSync){ touchLocal(); schedulePush(); }
   }
 
-  // 核心统计学计算：遵守有效率 vs 食言有效率 & 净增益（Lift）
   function hypoStats(h){
     var obeyOk = 0, obeyTotal = 0;
     var breakOk = 0, breakTotal = 0;
@@ -1239,6 +1463,7 @@
       else if (item.type === "ctrl_ok"){ breakOk++; breakTotal++; }
       else if (item.type === "ctrl_no"){ breakTotal++; }
     }
+    var breakFail = breakTotal - breakOk;
     var obeyPct = obeyTotal > 0 ? Math.round((obeyOk / obeyTotal) * 100) : null;
     var breakPct = breakTotal > 0 ? Math.round((breakOk / breakTotal) * 100) : null;
     var lift = (obeyPct !== null && breakPct !== null) ? (obeyPct - breakPct) : null;
@@ -1247,6 +1472,7 @@
       obeyTotal: obeyTotal,
       obeyPct: obeyPct,
       breakOk: breakOk,
+      breakFail: breakFail,
       breakTotal: breakTotal,
       breakPct: breakPct,
       lift: lift,
@@ -1298,6 +1524,12 @@
   }
 
   function renderLiftHtml(st){
+    if (st.breakTotal >= 5 && st.lift !== null && st.lift >= 25){
+      return '<div class="lift-bar">'
+           +   '<span class="lift-badge high">净增益 +' + st.lift + '%</span>'
+           +   '<span class="lift-hint" style="color:var(--err);font-weight:700">⚡ 高频食言预警：动作有效但执行阻力大，建议简化步骤</span>'
+           + '</div>';
+    }
     if (st.lift === null){
       var missing = st.obeyTotal === 0 ? "尚无「遵守」记录" : "尚无「食言」对照记录";
       return '<div class="lift-bar"><span class="lift-badge flat">待形成对照</span><span class="lift-hint">' + missing + '，两边均有记录后自动算净增益</span></div>';
@@ -1305,10 +1537,10 @@
     var sign = st.lift > 0 ? "+" : "";
     var cls = "lift-badge";
     var verdict = "";
-    if (st.lift >= 35){ cls += " high"; verdict = "强效动作 · 实打实有效"; }
+    if (st.lift >= 35){ cls += " high"; verdict = "黄金铁律 · 非做不可"; }
     else if (st.lift >= 15){ verdict = "正向有效"; }
     else if (st.lift > -10){ cls += " flat"; verdict = "差异不大 · 警惕心理安慰"; }
-    else { cls += " neg"; verdict = "反向效果 · 建议复盘调整"; }
+    else { cls += " neg"; verdict = "反向毒药 · 建议归档微调"; }
     return '<div class="lift-bar">'
          +   '<span class="' + cls + '">净增益 ' + sign + st.lift + '%</span>'
          +   '<span class="lift-hint">' + verdict + '</span>'
@@ -1334,6 +1566,7 @@
         var st = hypoStats(h);
         var s = clampStars(h.stars);
         var popCls = (lastPopId === h.id) ? " pop" : "";
+        var fxCls = (lastFxCardId === h.id) ? (" " + lastFxKind) : "";
         var acts = parseActionsList(h.actions);
         var isNeg = !!NEG_RELS[h.relation];
 
@@ -1351,9 +1584,26 @@
                   + '</div>';
         }
 
-        html += '<article class="card hypo-card star-' + s + '" data-hid="' + esc(h.id) + '">'
+        // 损失厌恶：食言并失败计数器
+        var pitfallHtml = "";
+        if (st.breakFail > 0){
+          var severe = st.breakFail >= 3;
+          pitfallHtml = '<span class="pitfall-badge' + (severe ? ' severe' : '') + '">'
+                      + (severe ? '🚨 踩坑 ' : '⚠️ 踩坑 ') + st.breakFail + ' 次</span>';
+        }
+
+        var tagHtml = h.tag ? '<span class="tag-pill">#' + esc(h.tag) + '</span>' : '';
+        var verHtml = (h.version > 1 || h.parentId)
+          ? '<button type="button" class="ver-pill" data-hact="lineage" title="点击查看 v1→v' + h.version + ' 参数微调进化史">🧬 v' + h.version + '</button>'
+          : '';
+
+        html += '<article class="card hypo-card star-' + s + fxCls + '" data-hid="' + esc(h.id) + '">'
               +   '<div class="hypo-meta-bar">'
-              +     buildCardStarsHtml(s)
+              +     '<div class="meta-left">'
+              +       buildCardStarsHtml(s)
+              +       tagHtml
+              +       verHtml
+              +     '</div>'
               +     '<div class="hypo-menu">'
               +       '<button class="icon-btn" data-hact="edit" title="编辑场景与做法" aria-label="编辑">'
               +         '<svg viewBox="0 0 16 16"><path d="M11.3 2.5a1.5 1.5 0 0 1 2.2 2.2L5.3 12.9l-3 .8.8-3z"/></svg>'
@@ -1363,7 +1613,7 @@
               +       '</button>'
               +     '</div>'
               +   '</div>'
-              +   '<div class="scene-card-body" data-hact="edit" title="点击编辑场景、做法与预期">'
+              +   '<div class="scene-card-body" data-hact="edit" title="点击编辑标签、场景与做法">'
               +     '<div class="scene-banner">'
               +       '<span class="scene-pill-tag">场景</span>'
               +       '<div class="scene-title-text">' + esc(h.scene) + '</div>'
@@ -1382,8 +1632,8 @@
               +         '<span class="exp-rate' + (st.obeyPct === null ? ' neutral' : '') + '">' + (st.obeyPct === null ? '待记录' : st.obeyPct + '%') + '</span>'
               +       '</div>'
               +       '<div class="exp-btns">'
-              +         '<button class="fb-btn ok" data-hact="ok" title="按做法做了，且有效">✓</button>'
-              +         '<button class="fb-btn no" data-hact="no" title="按做法做了，但无效">✕</button>'
+              +         '<button class="fb-btn ok" data-hact="ok" title="遵守做法且有效（触发奖励）">✓</button>'
+              +         '<button class="fb-btn no" data-hact="no" title="遵守做法但无效">✕</button>'
               +       '</div>'
               +     '</div>'
               +     '<div class="exp-row">'
@@ -1391,10 +1641,11 @@
               +         '<span class="exp-role-tag break">食言有效率</span>'
               +         '<span class="exp-frac sm">' + st.breakOk + ' / ' + st.breakTotal + '</span>'
               +         '<span class="exp-rate' + (st.breakPct === null ? ' neutral' : ' warn') + '">' + (st.breakPct === null ? '待对照' : st.breakPct + '%') + '</span>'
+              +         pitfallHtml
               +       '</div>'
               +       '<div class="exp-btns">'
-              +         '<button class="ctrl-btn ok" data-hact="ctrl_ok" title="食言没按做法做，但状态居然还行">✓</button>'
-              +         '<button class="ctrl-btn no" data-hact="ctrl_no" title="食言没按做法做，状态确实很差">✕</button>'
+              +         '<button class="ctrl-btn ok" data-hact="ctrl_ok" title="食言没按做法做，但侥幸还行">✓</button>'
+              +         '<button class="ctrl-btn no" data-hact="ctrl_no" title="食言没按做法做，果然踩坑难受">✕</button>'
               +       '</div>'
               +     '</div>'
               +     renderLiftHtml(st)
@@ -1403,13 +1654,15 @@
               +     '<button class="undo-btn" data-hact="undo"' + (st.allSteps === 0 ? ' disabled' : '') + '>↩ 撤销上一步</button>'
               +     '<div class="hypo-acts">'
               +       '<button class="text-btn" data-hact="reset"' + (st.allSteps === 0 ? ' disabled' : '') + '>清零</button>'
-              +       '<button class="text-btn archive" data-hact="archive">归档复盘</button>'
+              +       '<button class="text-btn archive" data-hact="archive">归档/微调</button>'
               +     '</div>'
               +   '</div>'
               + '</article>';
       });
       hypoGrid.innerHTML = html;
       lastPopId = null;
+      lastFxCardId = null;
+      lastFxKind = "";
     }
 
     archiveCountEl.textContent = archived.length;
@@ -1422,10 +1675,30 @@
       var statusKey = h.archiveStatus || "verified";
       var statusLabel = ARCHIVE_LABELS[statusKey] || "✅ 已归档";
       var liftTxt = st.lift !== null ? (" · 净增益 " + (st.lift > 0 ? "+" : "") + st.lift + "%") : "";
+      var tagBadge = h.tag ? '<span class="tag-pill" style="margin-right:6px">#' + esc(h.tag) + '</span>' : '';
+      var verBadge = h.version > 1 ? '<span class="ver-pill" style="margin-right:6px">v' + h.version + '</span>' : '';
+
+      var timelineHtml = "";
+      if (Array.isArray(h.archiveLogs) && h.archiveLogs.length){
+        timelineHtml = '<div class="arch-timeline">';
+        h.archiveLogs.forEach(function(lg, i){
+          var stLbl = ARCHIVE_LABELS[lg.status] || "归档记录";
+          timelineHtml += '<div class="arch-log-row ' + esc(lg.status || "") + '">'
+                        +   '<strong>第 ' + (i + 1) + ' 次归档（' + dateTimeOf(lg.ts) + ' · ' + esc(stLbl) + '）</strong>'
+                        +   (lg.snapshot ? ' <span style="color:var(--muted)">[' + esc(lg.snapshot) + ']</span>' : '')
+                        +   (lg.note ? '：' + esc(lg.note) : '')
+                        + '</div>';
+        });
+        timelineHtml += '</div>';
+      } else if (h.archiveNote){
+        timelineHtml = '<div class="arch-timeline"><div class="arch-log-row">📝 归档总结：' + esc(h.archiveNote) + '</div></div>';
+      }
+
       ahtml += '<div class="archive-item" data-hid="' + esc(h.id) + '">'
              +   '<div style="flex:1;min-width:220px">'
              +     '<div>'
              +       '<span class="arch-status-pill ' + esc(statusKey) + '">' + esc(statusLabel) + '</span>'
+             +       tagBadge + verBadge
              +       '<strong style="font-size:14.5px;color:#4E2707">【场景】' + esc(h.scene) + '</strong>'
              +     '</div>'
              +     '<div style="font-size:13px;color:var(--ink);margin-top:4px">做法：' + esc(h.actions.replace(/\n+/g, "；")) + '</div>'
@@ -1434,9 +1707,10 @@
              +       ' · 食言 ' + st.breakOk + '/' + st.breakTotal + (st.breakPct !== null ? ' (' + st.breakPct + '%)' : '')
              +       liftTxt
              +     '</div>'
-             +     (h.archiveNote ? '<div class="arch-note-box">📝 归档总结：' + esc(h.archiveNote) + '</div>' : '')
+             +     timelineHtml
              +   '</div>'
              +   '<div class="hypo-acts">'
+             +     '<button class="text-btn archive" data-hact="fork_from_arch">克隆微调</button>'
              +     '<button class="text-btn archive" data-hact="unarchive">恢复到主页</button>'
              +     '<button class="text-btn" data-hact="del">删除</button>'
              +   '</div>'
@@ -1445,9 +1719,12 @@
     archiveList.innerHTML = ahtml;
   }
 
-  // ---------- 新增/编辑场景假设弹窗（含历史场景池） ----------
+  // ---------- 新增 / 编辑 / 克隆微调 弹窗 ----------
   var hypoModal = document.getElementById("hypoModal");
   var hmTitle = document.getElementById("hmTitle");
+  var forkBanner = document.getElementById("forkBanner");
+  var hmTag = document.getElementById("hmTag");
+  var tagPoolEl = document.getElementById("tagPool");
   var hmScene = document.getElementById("hmScene");
   var scenePoolEl = document.getElementById("scenePool");
   var hmActions = document.getElementById("hmActions");
@@ -1459,6 +1736,7 @@
   var hmCancel = document.getElementById("hmCancel");
   var hmClose = document.getElementById("hmClose");
   var editingHypoId = null;
+  var forkMeta = null; // { version: number, parentId: string }
   var modalStars = 3;
   var modalRel = "有助于";
 
@@ -1485,19 +1763,43 @@
     if (btn) setModalRel(btn.getAttribute("data-rel"));
   });
 
-  function renderScenePool(){
-    var seen = {}, list = [];
+  function renderTagAndScenePools(){
+    var seenTags = {}, tags = [];
+    var seenScenes = {}, scenes = [];
     hypos.forEach(function(h){
+      var tg = (h.tag || "").trim();
+      if (tg && !seenTags[tg]){ seenTags[tg] = true; tags.push(tg); }
       var sc = (h.scene || "").trim();
-      if (sc && !seen[sc]){ seen[sc] = true; list.push(sc); }
+      if (sc && !seenScenes[sc]){ seenScenes[sc] = true; scenes.push(sc); }
     });
-    if (!list.length){ scenePoolEl.innerHTML = ""; return; }
-    var html = '<span style="font-size:11.5px;color:var(--muted);align-self:center">复用场景：</span>';
-    list.slice(0, 8).forEach(function(sc){
-      html += '<button type="button" class="scene-chip-pick" data-pick-scene="' + esc(sc) + '">' + esc(sc.slice(0, 16)) + (sc.length > 16 ? "…" : "") + '</button>';
-    });
-    scenePoolEl.innerHTML = html;
+
+    if (tags.length){
+      var th = '<span style="font-size:11.5px;color:var(--muted);align-self:center">已有标签：</span>';
+      tags.slice(0, 10).forEach(function(tg){
+        th += '<button type="button" class="scene-chip-pick tag-mode" data-pick-tag="' + esc(tg) + '">#' + esc(tg) + '</button>';
+      });
+      tagPoolEl.innerHTML = th;
+    } else {
+      tagPoolEl.innerHTML = "";
+    }
+
+    if (scenes.length){
+      var sh = '<span style="font-size:11.5px;color:var(--muted);align-self:center">复用场景：</span>';
+      scenes.slice(0, 6).forEach(function(sc){
+        sh += '<button type="button" class="scene-chip-pick" data-pick-scene="' + esc(sc) + '">' + esc(sc.slice(0, 15)) + (sc.length > 15 ? "…" : "") + '</button>';
+      });
+      scenePoolEl.innerHTML = sh;
+    } else {
+      scenePoolEl.innerHTML = "";
+    }
   }
+
+  tagPoolEl.addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-pick-tag]");
+    if (!btn) return;
+    hmTag.value = btn.getAttribute("data-pick-tag");
+    hmScene.focus();
+  });
   scenePoolEl.addEventListener("click", function(ev){
     var btn = ev.target.closest("[data-pick-scene]");
     if (!btn) return;
@@ -1506,23 +1808,50 @@
     hmActions.focus();
   });
 
-  function openHypoModal(h){
+  function openHypoModal(h, forkSource, forkNote){
     editingHypoId = h ? h.id : null;
-    hmTitle.textContent = h ? "编辑场景假设" : "新建场景假设";
-    hmScene.value = h ? (h.scene || "") : "";
-    hmActions.value = h ? (h.actions || "") : "";
-    hmEffect.value = h ? (h.effect || "") : "";
+    forkMeta = null;
+
+    if (forkSource){
+      var nextVer = (forkSource.version || 1) + 1;
+      forkMeta = { version: nextVer, parentId: forkSource.id };
+      hmTitle.textContent = "🚀 克隆微调 · 迭代 v" + nextVer + " 新方案";
+      forkBanner.hidden = false;
+      forkBanner.innerHTML = "🧬 <strong>继承自 v" + (forkSource.version || 1) + "</strong>"
+                           + (forkNote ? ("（上版复盘：" + esc(forkNote) + "）") : "")
+                           + " —— 直接修改下方做法参数，保存即开启干净计数！";
+      hmTag.value = forkSource.tag || "";
+      hmScene.value = forkSource.scene || "";
+      hmActions.value = forkSource.actions || "";
+      hmEffect.value = forkSource.effect || "";
+      setModalRel(forkSource.relation || "有助于");
+      setModalStars(forkSource.stars || 3);
+    } else {
+      forkBanner.hidden = true;
+      hmTitle.textContent = h ? "编辑场景假设" : "新建场景假设";
+      hmTag.value = h ? (h.tag || "") : "";
+      hmScene.value = h ? (h.scene || "") : "";
+      hmActions.value = h ? (h.actions || "") : "";
+      hmEffect.value = h ? (h.effect || "") : "";
+      setModalRel(h ? h.relation : "有助于");
+      setModalStars(h ? h.stars : 3);
+    }
+
     hmScene.classList.remove("bad");
     hmActions.classList.remove("bad");
-    setModalRel(h ? h.relation : "有助于");
-    setModalStars(h ? h.stars : 3);
-    renderScenePool();
+    renderTagAndScenePools();
     hypoModal.hidden = false;
-    setTimeout(function(){ try { hmScene.focus(); } catch(e){} }, 40);
+    setTimeout(function(){
+      try {
+        if (forkSource) hmActions.focus();
+        else hmScene.focus();
+      } catch(e){}
+    }, 40);
   }
-  function closeHypoModal(){ hypoModal.hidden = true; editingHypoId = null; }
+  function closeHypoModal(){ hypoModal.hidden = true; editingHypoId = null; forkMeta = null; }
 
   hmOk.addEventListener("click", function(){
+    var tagTxt = hmTag.value.replace(/^#+/, "").trim();
     var sceneTxt = hmScene.value.trim();
     var actTxt = hmActions.value.trim();
     var effTxt = hmEffect.value.trim();
@@ -1532,6 +1861,7 @@
     if (editingHypoId){
       var h = findHypo(editingHypoId);
       if (h){
+        h.tag = tagTxt;
         h.scene = sceneTxt;
         h.actions = actTxt;
         h.relation = modalRel;
@@ -1542,16 +1872,20 @@
     } else {
       hypos.unshift({
         id: "h_" + now.toString(36) + Math.floor(Math.random()*900+100),
+        tag: tagTxt,
         scene: sceneTxt,
         actions: actTxt,
         relation: modalRel,
         effect: effTxt,
         stars: modalStars,
+        version: forkMeta ? forkMeta.version : 1,
+        parentId: forkMeta ? forkMeta.parentId : "",
         createdAt: now,
         updatedAt: now,
         archived: false,
         archiveStatus: "",
         archiveNote: "",
+        archiveLogs: [],
         history: []
       });
     }
@@ -1564,16 +1898,17 @@
   addHypoBtn.addEventListener("click", function(){ openHypoModal(null); });
   document.getElementById("fabAddBtn").addEventListener("click", function(){ openHypoModal(null); });
 
-  // ---------- 归档复盘弹窗 ----------
+  // ---------- 归档复盘弹窗（追加归档时间线 + 一键归档并克隆微调） ----------
   var archiveModal = document.getElementById("archiveModal");
   var amScenePreview = document.getElementById("amScenePreview");
   var amStatusPills = document.getElementById("amStatusPills");
   var amNote = document.getElementById("amNote");
   var amOk = document.getElementById("amOk");
+  var amForkOk = document.getElementById("amForkOk");
   var amCancel = document.getElementById("amCancel");
   var amClose = document.getElementById("amClose");
   var archivingHypoId = null;
-  var selectedArchiveStatus = "verified";
+  var selectedArchiveStatus = "discarded";
 
   amStatusPills.addEventListener("click", function(ev){
     var btn = ev.target.closest("[data-status]");
@@ -1586,29 +1921,45 @@
 
   function openArchiveModal(h){
     archivingHypoId = h.id;
-    amScenePreview.textContent = "场景：" + h.scene;
-    selectedArchiveStatus = h.archiveStatus || "verified";
+    amScenePreview.textContent = "当前版本 v" + (h.version || 1) + " · 场景：" + h.scene;
+    selectedArchiveStatus = "discarded";
     amStatusPills.querySelectorAll("[data-status]").forEach(function(el){
       el.classList.toggle("active", el.getAttribute("data-status") === selectedArchiveStatus);
     });
-    amNote.value = h.archiveNote || "";
+    amNote.value = "";
     archiveModal.hidden = false;
     setTimeout(function(){ try { amNote.focus(); } catch(e){} }, 40);
   }
   function closeArchiveModal(){ archiveModal.hidden = true; archivingHypoId = null; }
 
-  amOk.addEventListener("click", function(){
+  function commitArchive(andFork){
     var h = findHypo(archivingHypoId);
-    if (h){
-      h.archived = true;
-      h.archiveStatus = selectedArchiveStatus;
-      h.archiveNote = amNote.value.trim();
-      h.updatedAt = Date.now();
-      saveHypos();
-      renderHypos();
-    }
+    if (!h){ closeArchiveModal(); return; }
+    var now = Date.now();
+    var noteTxt = amNote.value.trim();
+    var st = hypoStats(h);
+    var snap = "遵守 " + st.obeyOk + "/" + st.obeyTotal + "，食言 " + st.breakOk + "/" + st.breakTotal;
+    if (!Array.isArray(h.archiveLogs)) h.archiveLogs = [];
+    h.archiveLogs.push({
+      ts: now,
+      status: selectedArchiveStatus,
+      note: noteTxt,
+      snapshot: snap
+    });
+    h.archived = true;
+    h.archiveStatus = selectedArchiveStatus;
+    h.archiveNote = noteTxt || h.archiveNote;
+    h.updatedAt = now;
+    saveHypos();
+    renderHypos();
     closeArchiveModal();
-  });
+    if (andFork){
+      openHypoModal(null, h, noteTxt);
+    }
+  }
+
+  amOk.addEventListener("click", function(){ commitArchive(false); });
+  amForkOk.addEventListener("click", function(){ commitArchive(true); });
   amCancel.addEventListener("click", closeArchiveModal);
   amClose.addEventListener("click", closeArchiveModal);
 
@@ -1620,6 +1971,37 @@
     archiveDrawer.hidden = true;
     toggleArchiveBtn.classList.remove("active");
   });
+
+  // ---------- 版本进化链弹窗 ----------
+  var lineageModal = document.getElementById("lineageModal");
+  var lmBody = document.getElementById("lmBody");
+  function openLineageModal(h){
+    var chain = [];
+    var cur = h;
+    var guard = 0;
+    while (cur && guard < 20){
+      chain.unshift(cur);
+      cur = cur.parentId ? findHypo(cur.parentId) : null;
+      guard++;
+    }
+    var html = "";
+    chain.forEach(function(item){
+      var st = hypoStats(item);
+      var isCurrent = item.id === h.id;
+      html += '<div style="padding:11px 13px;border-radius:13px;border:1.5px solid ' + (isCurrent ? 'var(--sage)' : 'var(--line)') + ';background:' + (isCurrent ? 'var(--sage-soft)' : 'var(--card-soft)') + '">'
+            +   '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--ink-2)">'
+            +     '<span>版本 v' + (item.version || 1) + (isCurrent ? '（当前运行中）' : '（已归档）') + '</span>'
+            +     '<span>遵守 ' + st.obeyOk + '/' + st.obeyTotal + ' · 食言 ' + st.breakOk + '/' + st.breakTotal + '</span>'
+            +   '</div>'
+            +   '<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-top:5px">做法：' + esc(item.actions.replace(/\n+/g, "；")) + '</div>'
+            +   (item.archiveNote ? '<div style="font-size:12px;color:var(--err);margin-top:4px">复盘原因：' + esc(item.archiveNote) + '</div>' : '')
+            + '</div>';
+    });
+    lmBody.innerHTML = html;
+    lineageModal.hidden = false;
+  }
+  document.getElementById("lmClose").addEventListener("click", function(){ lineageModal.hidden = true; });
+  document.getElementById("lmOk").addEventListener("click", function(){ lineageModal.hidden = true; });
 
   function handleHypoAction(ev){
     var target = ev.target.closest("[data-hact]");
@@ -1644,6 +2026,18 @@
       h.history.push({ type: act, ts: ts });
       h.updatedAt = ts;
       lastPopId = h.id;
+      var stAfter = hypoStats(h);
+      if (act === "ok"){
+        lastFxCardId = h.id;
+        lastFxKind = "reward-glow";
+        spawnFxFeedback(target, "ok", "✨ +1 黄金经验 · 遵守有效第 " + stAfter.obeyOk + " 次！");
+      } else if (act === "ctrl_no"){
+        lastFxCardId = h.id;
+        lastFxKind = "loss-shake";
+        spawnFxFeedback(target, "loss", "💸 损失厌恶警报：第 " + stAfter.breakFail + " 次因食言踩坑！");
+      } else if (act === "ctrl_ok"){
+        spawnFxFeedback(target, "luck", "🎲 侥幸过关（不代表习惯安全）");
+      }
       saveHypos();
       renderHypos();
     } else if (act === "undo"){
@@ -1656,8 +2050,12 @@
       }
     } else if (act === "edit"){
       openHypoModal(h);
+    } else if (act === "lineage"){
+      openLineageModal(h);
     } else if (act === "archive"){
       openArchiveModal(h);
+    } else if (act === "fork_from_arch"){
+      openHypoModal(null, h, h.archiveNote || "");
     } else if (act === "unarchive"){
       h.archived = false;
       h.updatedAt = Date.now();
@@ -1682,13 +2080,17 @@
   archiveList.addEventListener("click", handleHypoAction);
 
   // =========================================================
-  // 3.5 场景优先级浮层搜索（同时检索进行中 + 已归档，场景 > 做法，严格去重）
+  // 4.5 三层导航式场景检索器（常搜高频 + 7年盲找标签目录树 + 关键词匹配）
   // =========================================================
   var searchModal = document.getElementById("searchModal");
   var hsInput = document.getElementById("hsInput");
   var hsClose = document.getElementById("hsClose");
   var hsCount = document.getElementById("hsCount");
   var hsResults = document.getElementById("hsResults");
+  var freqSec = document.getElementById("freqSec");
+  var freqPills = document.getElementById("freqPills");
+  var tagDirPills = document.getElementById("tagDirPills");
+  var selectedDirTag = "";
 
   function highlightMatch(text, kw){
     var raw = String(text || "");
@@ -1705,16 +2107,57 @@
     return out;
   }
 
+  function renderBlindNav(){
+    // 1. 常搜高频词
+    var freqKeys = Object.keys(searchFreqMap).sort(function(a, b){
+      return (searchFreqMap[b] || 0) - (searchFreqMap[a] || 0);
+    }).slice(0, 6);
+    if (freqKeys.length){
+      freqSec.hidden = false;
+      var fh = "";
+      freqKeys.forEach(function(k){
+        fh += '<button type="button" class="nav-pill freq" data-nav-kw="' + esc(k) + '">' + esc(k) + '</button>';
+      });
+      freqPills.innerHTML = fh;
+    } else {
+      freqSec.hidden = true;
+    }
+
+    // 2. 全部大类标签目录树（统计每个标签下有几条卡片）
+    var tagCounts = {};
+    var untaggedCount = 0;
+    hypos.forEach(function(h){
+      var tg = (h.tag || "").trim();
+      if (tg) tagCounts[tg] = (tagCounts[tg] || 0) + 1;
+      else untaggedCount++;
+    });
+    var tagNames = Object.keys(tagCounts).sort(function(a, b){ return tagCounts[b] - tagCounts[a]; });
+    var th = '<button type="button" class="nav-pill tag-dir' + (selectedDirTag === "" ? " active" : "") + '" data-nav-tag="">全部 (' + hypos.length + ')</button>';
+    tagNames.forEach(function(tg){
+      th += '<button type="button" class="nav-pill tag-dir' + (selectedDirTag === tg ? " active" : "") + '" data-nav-tag="' + esc(tg) + '">#' + esc(tg) + ' (' + tagCounts[tg] + ')</button>';
+    });
+    if (untaggedCount > 0){
+      th += '<button type="button" class="nav-pill tag-dir' + (selectedDirTag === "__none__" ? " active" : "") + '" data-nav-tag="__none__">未分类 (' + untaggedCount + ')</button>';
+    }
+    tagDirPills.innerHTML = th;
+  }
+
   function renderSearchResults(){
     var kw = hsInput.value.trim();
     var lowerKw = kw.toLowerCase();
     var sceneHits = [];
     var actionHits = [];
+    var tagHits = [];
     var seenIds = {};
 
     var sortedAll = hypos.slice().sort(compareHypos);
     sortedAll.forEach(function(h){
       if (seenIds[h.id]) return;
+      // 先按所选标签目录过滤
+      if (selectedDirTag === "__none__" && (h.tag || "").trim() !== "") return;
+      if (selectedDirTag && selectedDirTag !== "__none__" && (h.tag || "").trim() !== selectedDirTag) return;
+
+      var tg = String(h.tag || "");
       var sc = String(h.scene || "");
       var ac = String(h.actions || "");
       if (!kw){
@@ -1728,14 +2171,17 @@
       } else if (ac.toLowerCase().indexOf(lowerKw) !== -1){
         seenIds[h.id] = true;
         actionHits.push({ h: h, matchType: "action" });
+      } else if (tg.toLowerCase().indexOf(lowerKw) !== -1){
+        seenIds[h.id] = true;
+        tagHits.push({ h: h, matchType: "tag" });
       }
     });
 
-    var combined = sceneHits.concat(actionHits);
-    hsCount.textContent = kw ? ("命中 " + combined.length + " 条（已去重）") : ("共 " + combined.length + " 条场景卡片");
+    var combined = sceneHits.concat(actionHits).concat(tagHits);
+    hsCount.textContent = kw ? ("命中 " + combined.length + " 条（已去重）") : ("显示 " + combined.length + " 条场景卡片");
 
     if (!combined.length){
-      hsResults.innerHTML = '<div class="search-empty">没有在「场景」或「应对做法」中找到包含“<b>' + esc(kw) + '</b>”的记录。</div>';
+      hsResults.innerHTML = '<div class="search-empty">没有找到匹配的场景或做法记录。</div>';
       return;
     }
 
@@ -1748,14 +2194,16 @@
       var matchBadge = "";
       if (entry.matchType === "scene") matchBadge = '<span class="search-match-tag">场景命中</span>';
       else if (entry.matchType === "action") matchBadge = '<span class="search-match-tag act-match">做法命中</span>';
+      else if (entry.matchType === "tag") matchBadge = '<span class="search-match-tag tag-match">标签命中</span>';
 
+      var tagPill = h.tag ? '<span class="tag-pill">#' + highlightMatch(h.tag, kw) + '</span>' : '';
       var statLine = "遵守 " + st.obeyOk + "/" + st.obeyTotal + (st.obeyPct !== null ? " (" + st.obeyPct + "%)" : "")
                    + " · 食言 " + st.breakOk + "/" + st.breakTotal + (st.breakPct !== null ? " (" + st.breakPct + "%)" : "");
 
       html += '<div class="search-item' + (h.archived ? ' is-archived' : '') + '" data-jump-hid="' + esc(h.id) + '" data-is-arch="' + (h.archived ? '1' : '0') + '">'
             +   '<div class="search-item-top">'
-            +     '<div style="display:flex;align-items:center;gap:6px">'
-            +       matchBadge
+            +     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
+            +       matchBadge + tagPill
             +       '<span style="font-size:12px;color:var(--gold)">' + starsTxt + '</span>'
             +     '</div>'
             +     '<span style="font-size:11.5px;font-weight:700;color:var(--sage-hi)">' + statLine + '</span>'
@@ -1777,16 +2225,21 @@
 
   function openSearchModal(){
     hsInput.value = "";
+    selectedDirTag = "";
+    renderBlindNav();
     renderSearchResults();
     searchModal.hidden = false;
     setTimeout(function(){ try { hsInput.focus(); } catch(e){} }, 30);
   }
   function closeSearchModal(){
+    if (hsInput.value.trim()) recordSearchHit(hsInput.value.trim());
     searchModal.hidden = true;
     hsInput.value = "";
   }
 
   function jumpToHypoCard(id){
+    var h = findHypo(id);
+    if (h) recordSearchHit(hsInput.value.trim() || h.scene.slice(0, 12));
     closeSearchModal();
     if (starFilter !== 0){
       starFilter = 0;
@@ -1809,15 +2262,21 @@
     if (ev.target === searchModal) closeSearchModal();
   });
   hsInput.addEventListener("input", renderSearchResults);
-  hsInput.addEventListener("keydown", function(ev){
-    if (ev.key === "Enter"){
-      var first = hsResults.querySelector('[data-is-arch="0"]');
-      if (first){
-        ev.preventDefault();
-        jumpToHypoCard(first.getAttribute("data-jump-hid"));
-      }
-    }
+
+  freqPills.addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-nav-kw]");
+    if (!btn) return;
+    hsInput.value = btn.getAttribute("data-nav-kw");
+    renderSearchResults();
   });
+  tagDirPills.addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-nav-tag]");
+    if (!btn) return;
+    selectedDirTag = btn.getAttribute("data-nav-tag");
+    renderBlindNav();
+    renderSearchResults();
+  });
+
   hsResults.addEventListener("click", function(ev){
     var restoreBtn = ev.target.closest("[data-restore-hid]");
     if (restoreBtn){
@@ -1835,30 +2294,33 @@
     }
     var item = ev.target.closest("[data-jump-hid]");
     if (!item) return;
+    var jid = item.getAttribute("data-jump-hid");
+    var jh = findHypo(jid);
+    if (jh) recordSearchHit(hsInput.value.trim() || jh.scene.slice(0, 12));
     if (item.getAttribute("data-is-arch") === "1"){
-      // 已归档卡片直接在浮层内展示完整做法与总结，不撑开顶部归档抽屉，点关闭即可返回原位
       return;
     }
-    jumpToHypoCard(item.getAttribute("data-jump-hid"));
+    jumpToHypoCard(jid);
   });
 
   // =========================================================
-  // 4. 专为 AI 打造的「一键复制假设」&「导出假设报告」
+  // 5. 专为 AI 打造的「一键复制假设」&「导出假设报告」
   // =========================================================
   function buildHypoAiReport(){
     var activeList = hypos.filter(function(h){ return !h.archived; }).slice().sort(compareHypos);
     var archList = hypos.filter(function(h){ return h.archived; }).slice().sort(compareHypos);
 
     var lines = [
-      "# 个人「场景-应对行动」对照实验数据报告（供 AI 深度分析与头脑风暴）",
+      "# 个人「场景-应对行动」对照实验与迭代进化报告（供 AI 深度分析）",
       "",
       "## 0. 数据指标说明（请 AI 严格按以下定义解读，切勿误读）",
+      "- **所属标签 (Tag)**：对同类细碎场景的抽象归类（如：身体难受、恋爱、人情世故、睡眠）。",
       "- **触发场景 (Scene)**：用户所处的特定情绪、生理或行为困境。",
-      "- **应对做法 (Actions)**：用户为应对该场景设定的具体行动方案。",
-      "- **遵守有效率 (Obey Rate)**：处于该场景且【执行了应对做法】时，达到理想效果的比例（有效次数 / 遵守总次数）。",
-      "- **食言有效率 (Break/Control Rate)**：处于该场景但【未执行应对做法（食言/按旧习惯走）】时，依然达到理想效果的比例（有效次数 / 食言总次数）。",
-      "- **净增益 (Net Lift = 遵守有效率 - 食言有效率)**：排除自然恢复和安慰剂效应后，该应对做法带来的纯收益。例如遵守 80% vs 食言 20%，净增益为 +60%，说明该动作极其有效；若两者接近，说明该动作可能是心理安慰。",
-      "- **时间戳规律**：每次打卡均带有精确时间戳，可用于分析用户的时段薄弱点与行为周期。",
+      "- **应对做法 (Actions)**：用户为应对该场景设定的标准动作清单。",
+      "- **遵守有效率 (Obey Rate)**：处于该场景且【执行了应对做法】时，达到理想效果的比例。",
+      "- **食言有效率 (Break/Control Rate)**：处于该场景但【未执行应对做法（食言）】时，依然达到理想效果的比例。",
+      "- **净增益 (Net Lift = 遵守有效率 - 食言有效率)**：排除自然恢复后该动作的纯含金量。例如遵守 80% vs 食言 20%，净增益 +60%，说明该动作极有效；若食言失败次数高，说明违反规则代价惨重。",
+      "- **版本迭代链 (v1 → v2)**：用户对失败方案快速克隆微调参数后的演进轨迹。",
       "",
       "## 1. 进行中的场景实验（共 " + activeList.length + " 条）",
       ""
@@ -1869,38 +2331,40 @@
       var obeyStr = st.obeyTotal > 0 ? (st.obeyOk + "/" + st.obeyTotal + " (" + st.obeyPct + "%)") : "暂无记录";
       var breakStr = st.breakTotal > 0 ? (st.breakOk + "/" + st.breakTotal + " (" + st.breakPct + "%)") : "暂无对照";
       var liftStr = st.lift !== null ? ((st.lift > 0 ? "+" : "") + st.lift + "%") : "待形成对照";
-      var recentTimes = h.history.slice(-8).map(function(rec){
-        var d = new Date(rec.ts);
-        var tag = rec.type === "ok" ? "遵守✓" : (rec.type === "no" ? "遵守✕" : (rec.type === "ctrl_ok" ? "食言✓" : "食言✕"));
-        return pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + "(" + tag + ")";
-      }).join(", ");
+      var tagPrefix = h.tag ? ("[#" + h.tag + "] ") : "";
+      var verSuffix = h.version > 1 ? (" (迭代版本 v" + h.version + ")") : "";
 
-      lines.push("### " + (idx + 1) + ". [" + "★★★★★".slice(0, clampStars(h.stars)) + "] 场景：" + h.scene);
+      lines.push("### " + (idx + 1) + ". " + tagPrefix + "[" + "★★★★★".slice(0, clampStars(h.stars)) + "] 场景：" + h.scene + verSuffix);
       lines.push("- **应对做法**：" + h.actions.replace(/\n+/g, "；"));
       if (h.effect) lines.push("- **预期效果**：" + (h.relation || "有助于") + " " + h.effect);
-      lines.push("- **实验数据**：遵守有效率 = **" + obeyStr + "** | 食言有效率 = **" + breakStr + "** | 动作净增益 = **" + liftStr + "**");
-      if (recentTimes) lines.push("- **近期打卡时间序列**：" + recentTimes);
+      lines.push("- **实验数据**：遵守有效率 = **" + obeyStr + "** | 食言有效率 = **" + breakStr + "**（踩坑 " + st.breakFail + " 次） | 净增益 = **" + liftStr + "**");
       lines.push("");
     });
 
     if (archList.length){
-      lines.push("## 2. 已归档的假设与复盘总结（共 " + archList.length + " 条，包含已成习惯的成功经验与已证伪作废的踩坑记录）");
+      lines.push("## 2. 已归档的假设与复盘时间线（共 " + archList.length + " 条）");
       lines.push("");
       archList.forEach(function(h, idx){
         var st = hypoStats(h);
         var statusLabel = ARCHIVE_LABELS[h.archiveStatus || "verified"] || "已归档";
         var obeyStr = st.obeyTotal > 0 ? (st.obeyOk + "/" + st.obeyTotal + " (" + st.obeyPct + "%)") : "0次";
         var breakStr = st.breakTotal > 0 ? (st.breakOk + "/" + st.breakTotal + " (" + st.breakPct + "%)") : "0次";
-        lines.push("### 归档 " + (idx + 1) + ". 【" + statusLabel + "】场景：" + h.scene);
+        lines.push("### 归档 " + (idx + 1) + ". 【" + statusLabel + "】" + (h.tag ? "[#" + h.tag + "] " : "") + "场景：" + h.scene + " (v" + (h.version || 1) + ")");
         lines.push("- **当时做法**：" + h.actions.replace(/\n+/g, "；"));
         lines.push("- **最终数据**：遵守 " + obeyStr + " vs 食言 " + breakStr);
-        if (h.archiveNote) lines.push("- **复盘总结**：" + h.archiveNote);
+        if (Array.isArray(h.archiveLogs) && h.archiveLogs.length){
+          h.archiveLogs.forEach(function(lg, li){
+            lines.push("- **第 " + (li + 1) + " 次复盘 (" + dateTimeOf(lg.ts) + ")**：" + (lg.note || "无补充说明"));
+          });
+        } else if (h.archiveNote){
+          lines.push("- **复盘总结**：" + h.archiveNote);
+        }
         lines.push("");
       });
     }
 
     lines.push("---");
-    lines.push("请基于以上数据，帮我分析：1）哪些动作是真有效的高净增益杠杆？2）哪些场景我最容易“食言”或效果不佳，可能是什么底层原因？3）帮我脑暴优化现有的应对做法或补充新的触发场景。");
+    lines.push("请基于以上数据，帮我分析：1）哪些动作是高净增益的黄金杠杆？2）哪些场景我踩坑最多、执行阻力最大？3）结合我的 v1→v2 微调记录，帮我优化现有应对做法或补充新的触发场景。");
     return lines.join("\n");
   }
 
@@ -1948,7 +2412,7 @@
   });
 
   // =========================================================
-  // 5. 智能笔记本模块（仿 Typora 实时渲染 + 语音防卡死锁 + Star Note 四角高清图片缩放）
+  // 6. 智能笔记本模块（仿 Typora 实时渲染 + 语音隔离锁 + Star Note 四角高清图片缩放）
   // =========================================================
   var FOLDERS_KEY = "jibengong.folders.v1";
   var NOTES_KEY   = "jibengong.notes.v1";
@@ -2043,7 +2507,6 @@
   var fmClose = document.getElementById("fmClose");
   var editingFolderId = null;
 
-  // 字号调节（标准 / 大号 / 超大号）
   var fontLevels = [
     { cls: "", label: "字号: 标准" },
     { cls: "font-lg", label: "字号: 大号" },
@@ -2090,7 +2553,6 @@
     }
   }
 
-  // 把旧版纯文本 Markdown 转成富文本 HTML（无缝继承所有旧笔记）
   function markdownToHtml(md){
     var lines = String(md || "").split(/\r?\n/);
     var html = "", inList = false;
@@ -2122,7 +2584,6 @@
     return html;
   }
 
-  // 从富文本 DOM 中提取干净的纯文本（用于搜索与导出 Markdown）
   function extractPlainTextFromHtml(htmlStr){
     var tmp = document.createElement("div");
     tmp.innerHTML = htmlStr || "";
@@ -2136,7 +2597,6 @@
     return (tmp.innerText || tmp.textContent || "").trim();
   }
 
-  // 序列化编辑器 HTML 时，移除临时的选中态和搜索高亮标签，保留图片的宽度百分比
   function getCleanEditorHtml(){
     var clone = typoraEditor.cloneNode(true);
     clone.querySelectorAll(".sn-img-wrap").forEach(function(w){
@@ -2149,7 +2609,6 @@
     return clone.innerHTML;
   }
 
-  // 为笔记本中的所有图片包装器补全 Star Note 四角控制点
   function hydrateImageWrappers(){
     typoraEditor.querySelectorAll(".sn-img-wrap").forEach(function(wrap){
       wrap.setAttribute("contenteditable", "false");
@@ -2167,8 +2626,7 @@
         badge.className = "sn-size-badge";
         wrap.appendChild(badge);
       }
-      var wPct = wrap.style.width || "70%";
-      badge.textContent = wPct;
+      badge.textContent = wrap.style.width || "72%";
     });
   }
 
@@ -2246,9 +2704,7 @@
     }
   }
 
-  // =========================================================
-  // 5.1 语音输入法零卡死隔离锁（compositionstart/end）+ 本地防抖保存
-  // =========================================================
+  // 语音输入法隔离锁 + 本地防抖保存
   var isComposing = false;
   var localNoteSaveTimer = null;
 
@@ -2267,7 +2723,7 @@
   }
 
   function scheduleLocalNoteSave(){
-    if (isComposing) return; // 语音输入法正在拼字期间，绝对不打断、不序列化、不发请求！
+    if (isComposing) return;
     posHint.textContent = "输入中…";
     if (localNoteSaveTimer) clearTimeout(localNoteSaveTimer);
     localNoteSaveTimer = setTimeout(function(){
@@ -2284,7 +2740,6 @@
     scheduleLocalNoteSave();
   });
 
-  // 仿 Typora 行首输入 "# "、"## "、"### "、"> "、"- " 自动即时转换样式
   typoraEditor.addEventListener("keyup", function(ev){
     if (isComposing) return;
     if (ev.key === " " || ev.key === "Spacebar"){
@@ -2319,9 +2774,6 @@
   typoraEditor.addEventListener("input", scheduleLocalNoteSave);
   typoraEditor.addEventListener("scroll", savePosState);
 
-  // =========================================================
-  // 5.2 笔记本全局关键词搜索 + 单篇内定位高亮
-  // =========================================================
   function highlightAndScrollInEditor(kw){
     if (!kw) return;
     var walker = document.createTreeWalker(typoraEditor, NodeFilter.SHOW_TEXT, null, false);
@@ -2421,15 +2873,12 @@
     renderActiveNote(noteSearchInput.value.trim());
   });
 
-  // =========================================================
-  // 5.3 超清轻量化图片压缩 + Star Note 四角圆点等比例自由缩放
-  // =========================================================
+  // 超清轻量化图片压缩 + Star Note 四角等比例缩放
   function compressImageToWebP(file, cb){
     var reader = new FileReader();
     reader.onload = function(e){
       var img = new Image();
       img.onload = function(){
-        // 保留最大 1600px 超清分辨率，放大 200% 小字依然锐利，同时用 0.85 WebP 压缩 90% 冗余体积
         var maxW = 1600;
         var w = img.width, h = img.height;
         if (w > maxW){
@@ -2505,7 +2954,6 @@
     }
   });
 
-  // 支持直接 Ctrl+V / 手机剪贴板粘贴图片
   typoraEditor.addEventListener("paste", function(ev){
     var items = (ev.clipboardData || window.clipboardData || {}).items;
     if (!items) return;
@@ -2519,7 +2967,6 @@
     }
   });
 
-  // Star Note 交互：点击图片选中显示四角圆点，拖拽任意一角等比例放大缩小
   var activeResizeWrap = null;
   var resizeDir = "";
   var startX = 0;
@@ -2531,9 +2978,7 @@
     typoraEditor.querySelectorAll(".sn-img-wrap.selected").forEach(function(el){
       if (el !== wrap) el.classList.remove("selected");
     });
-    if (wrap){
-      wrap.classList.add("selected");
-    }
+    if (wrap) wrap.classList.add("selected");
   });
 
   function startCornerResize(ev){
@@ -2554,11 +2999,9 @@
     ev.preventDefault();
     var pt = ev.touches ? ev.touches[0] : ev;
     var dx = pt.clientX - startX;
-    // 左侧角（nw/sw）向左拖为放大，右侧角（ne/se）向右拖为放大
     var delta = (resizeDir === "nw" || resizeDir === "sw") ? -dx : dx;
     var newPx = Math.max(80, Math.min(editorInnerWidthPx, startWidthPx + delta));
-    var pct = Math.round((newPx / editorInnerWidthPx) * 100);
-    pct = Math.max(15, Math.min(100, pct));
+    var pct = Math.max(15, Math.min(100, Math.round((newPx / editorInnerWidthPx) * 100)));
     activeResizeWrap.style.width = pct + "%";
     var badge = activeResizeWrap.querySelector(".sn-size-badge");
     if (badge) badge.textContent = pct + "%";
@@ -2578,7 +3021,6 @@
   window.addEventListener("touchmove", moveCornerResize, { passive: false });
   window.addEventListener("touchend", endCornerResize);
 
-  // 文件夹与笔记侧边栏操作
   folderListEl.addEventListener("click", function(ev){
     var itemBtn = ev.target.closest(".note-item");
     if (itemBtn){
@@ -2759,7 +3201,7 @@
   });
 
   // =========================================================
-  // 6. 防爆级条目级双向合并同步（杜绝丢数据 + 杜绝 Rate Limit 封号）
+  // 7. 分体式增量云同步引擎（自动迁移旧 Gist + 独立同步假设/笔记文字/图片）
   // =========================================================
   var vaultStatEl = document.getElementById("vaultStat");
   function updateVaultStat(){
@@ -2768,9 +3210,46 @@
     vaultStatEl.textContent = "当前已累计：" + hypos.length + " 条场景假设 · " + clicks + " 次实验记录 · " + notes.length + " 篇笔记";
   }
 
+  // 把笔记中的 base64 图片剥离成独立字典，实现“日常写字/打勾绝不重复上传图片”
+  function splitNotesAndImages(){
+    var imageMap = {};
+    var textNotes = notes.map(function(n){
+      var clone = Object.assign({}, n);
+      if (clone.htmlContent){
+        var tmp = document.createElement("div");
+        tmp.innerHTML = clone.htmlContent;
+        tmp.querySelectorAll("img").forEach(function(img){
+          var src = img.getAttribute("src") || "";
+          if (src.indexOf("data:image/") === 0){
+            var imgId = "img_" + hashStr(src);
+            imageMap[imgId] = src;
+            img.setAttribute("src", "gist-img://" + imgId);
+          }
+        });
+        clone.htmlContent = tmp.innerHTML;
+      }
+      return clone;
+    });
+    return { textNotes: textNotes, imageMap: imageMap };
+  }
+
+  function hydrateNotesWithImages(textNotes, imageMap){
+    if (!Array.isArray(textNotes)) return [];
+    var imgs = imageMap || {};
+    return textNotes.map(function(n){
+      var clone = Object.assign({}, n);
+      if (clone.htmlContent && clone.htmlContent.indexOf("gist-img://") !== -1){
+        clone.htmlContent = clone.htmlContent.replace(/gist-img:\/\/(img_[a-zA-Z0-9]+)/g, function(m, id){
+          return imgs[id] || m;
+        });
+      }
+      return clone;
+    });
+  }
+
   function buildPayload(){
     return {
-      version: 3,
+      version: 4,
       updatedAt: Date.now(),
       exportedAt: new Date().toISOString(),
       items: legacyItems,
@@ -2781,7 +3260,6 @@
     };
   }
 
-  // 【核心安全保障】按 ID 逐条智能合并，手机和电脑两边新建的内容全部保留，永不互相覆盖！
   function mergeHypothesesById(localArr, cloudArr){
     var map = {};
     localArr.forEach(function(h){ map[h.id] = h; });
@@ -2790,7 +3268,6 @@
       if (!lh){
         map[ch.id] = ch;
       } else {
-        // 合并历史打卡记录（按时间戳 + 类型去重）
         var seenTs = {};
         var mergedHist = [];
         lh.history.concat(ch.history).forEach(function(rec){
@@ -2857,7 +3334,7 @@
     return changed;
   }
 
-  // 下载备份 HTML 与 导出全部笔记 .md
+  // 下载全量备份 HTML 与 导出全部笔记 .md
   document.getElementById("exportHtmlBtn").addEventListener("click", function(){
     if (localNoteSaveTimer){ clearTimeout(localNoteSaveTimer); persistCurrentNoteNow(); }
     var payload = buildPayload();
@@ -2943,11 +3420,14 @@
   });
 
   // =========================================================
-  // 6.1 GitHub 私有 Gist 云同步（安静期节流阀 + 切后台必同步，绝不触发 Rate Limit）
+  // 7.1 GitHub Gist 分体增量云同步（自动迁移旧版文件 + 哈希指纹增量推送）
   // =========================================================
   var SYNC_KEY = "jibengong.sync.v1";
-  var GIST_FILE = "jibengong-cloud-data.json";
-  var GIST_DESC = "场景行动假设与智能笔记本 · 云同步数据";
+  var LEGACY_GIST_FILE = "jibengong-cloud-data.json";
+  var FILE_HYPOS = "hypotheses.json";
+  var FILE_NOTES = "notes_text.json";
+  var FILE_IMAGES = "images_store.json";
+  var GIST_DESC = "场景行动假设与智能笔记本 · 分体增量云同步";
 
   var syncPill = document.getElementById("syncPill");
   var syncText = document.getElementById("syncText");
@@ -2978,6 +3458,7 @@
   var hasPendingChanges = false;
   var isSyncingNow = false;
   var lastPushTimestamp = 0;
+  var lastSyncedHashes = { hypos: "", notes: "", images: "" };
 
   function setSyncUI(state, label){
     syncPill.className = "sync-pill" + (state ? " " + state : "");
@@ -3013,14 +3494,18 @@
     if (syncCfg.gistId) return Promise.resolve(syncCfg.gistId);
     return ghFetch("https://api.github.com/gists?per_page=100").then(function(list){
       for (var i = 0; i < list.length; i++){
-        if (list[i].files && list[i].files[GIST_FILE]){
+        var fs = list[i].files || {};
+        if (fs[FILE_HYPOS] || fs[LEGACY_GIST_FILE]){
           syncCfg.gistId = list[i].id;
           saveSyncCfg(syncCfg);
           return syncCfg.gistId;
         }
       }
+      var split = splitNotesAndImages();
       var files = {};
-      files[GIST_FILE] = { content: JSON.stringify(buildPayload(), null, 2) };
+      files[FILE_HYPOS] = { content: JSON.stringify({ hypotheses: hypos, dailyRecords: legacyStore, items: legacyItems }, null, 2) };
+      files[FILE_NOTES] = { content: JSON.stringify({ folders: folders, notes: split.textNotes }, null, 2) };
+      files[FILE_IMAGES] = { content: JSON.stringify(split.imageMap) };
       return ghFetch("https://api.github.com/gists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3033,42 +3518,89 @@
     });
   }
 
-  // 先拉取云端并与本地按条目合并，再把合并后的完整结果推回云端（双端永不丢数据）
+  // 分体式增量合并：先拉取并无损迁移旧文件 + 合并新分体文件，再仅上传发生变化的分体文件
   function smartSyncWithCloud(quiet){
     if (!syncCfg.token || isSyncingNow) return Promise.resolve(false);
     isSyncingNow = true;
     if (localNoteSaveTimer){ clearTimeout(localNoteSaveTimer); persistCurrentNoteNow(); }
-    setSyncUI("busy", "云同步：智能合并中…");
+    setSyncUI("busy", "云同步：增量合并中…");
 
     return findOrCreateGist().then(function(gid){
       return ghFetch("https://api.github.com/gists/" + gid);
     }).then(function(gist){
-      var f = gist.files && gist.files[GIST_FILE];
-      if (f && f.content){
-        var cloud = JSON.parse(f.content);
-        if (cloud && typeof cloud === "object"){
-          applySmartMerge(cloud);
-          renderHypos();
-          if (document.activeElement !== typoraEditor && document.activeElement !== noteTitleInput){
-            renderActiveNote();
-          } else {
-            renderNotesSidebar();
-          }
-        }
+      var fs = gist.files || {};
+      var cloudImageMap = {};
+
+      // 1. 兼容读取原有旧版大文件（确保你以前的云端数据 100% 自动继承过来）
+      if (fs[LEGACY_GIST_FILE] && fs[LEGACY_GIST_FILE].content){
+        try {
+          var legacyCloud = JSON.parse(fs[LEGACY_GIST_FILE].content);
+          applySmartMerge(legacyCloud);
+        } catch(e){}
       }
-      var files = {};
-      files[GIST_FILE] = { content: JSON.stringify(buildPayload(), null, 2) };
+
+      // 2. 读取新版独立分体文件
+      if (fs[FILE_IMAGES] && fs[FILE_IMAGES].content){
+        try { cloudImageMap = JSON.parse(fs[FILE_IMAGES].content) || {}; } catch(e){}
+      }
+      if (fs[FILE_HYPOS] && fs[FILE_HYPOS].content){
+        try {
+          var hData = JSON.parse(fs[FILE_HYPOS].content);
+          applySmartMerge(hData);
+        } catch(e){}
+      }
+      if (fs[FILE_NOTES] && fs[FILE_NOTES].content){
+        try {
+          var nData = JSON.parse(fs[FILE_NOTES].content);
+          if (nData && Array.isArray(nData.notes)){
+            nData.notes = hydrateNotesWithImages(nData.notes, cloudImageMap);
+          }
+          applySmartMerge(nData);
+        } catch(e){}
+      }
+
+      renderHypos();
+      if (document.activeElement !== typoraEditor && document.activeElement !== noteTitleInput){
+        renderActiveNote();
+      } else {
+        renderNotesSidebar();
+      }
+
+      // 3. 计算指纹，仅推送真正发生改动的文件（写字/打勾绝不重复传图片！）
+      var split = splitNotesAndImages();
+      var mergedImgMap = Object.assign({}, cloudImageMap, split.imageMap);
+      var hyposStr = JSON.stringify({ hypotheses: hypos, dailyRecords: legacyStore, items: legacyItems }, null, 2);
+      var notesStr = JSON.stringify({ folders: folders, notes: split.textNotes }, null, 2);
+      var imgsStr = JSON.stringify(mergedImgMap);
+
+      var hHash = hashStr(hyposStr);
+      var nHash = hashStr(notesStr);
+      var iHash = hashStr(imgsStr);
+
+      var patchFiles = {};
+      if (!fs[FILE_HYPOS] || hHash !== lastSyncedHashes.hypos) patchFiles[FILE_HYPOS] = { content: hyposStr };
+      if (!fs[FILE_NOTES] || nHash !== lastSyncedHashes.notes) patchFiles[FILE_NOTES] = { content: notesStr };
+      if (!fs[FILE_IMAGES] || iHash !== lastSyncedHashes.images) patchFiles[FILE_IMAGES] = { content: imgsStr };
+
+      if (Object.keys(patchFiles).length === 0){
+        lastSyncedHashes = { hypos: hHash, notes: nHash, images: iHash };
+        return true;
+      }
+
       return ghFetch("https://api.github.com/gists/" + syncCfg.gistId, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: files })
+        body: JSON.stringify({ files: patchFiles })
+      }).then(function(){
+        lastSyncedHashes = { hypos: hHash, notes: nHash, images: iHash };
+        return true;
       });
     }).then(function(){
       isSyncingNow = false;
       hasPendingChanges = false;
       lastPushTimestamp = Date.now();
       setSyncUI("ok", "云同步：已安全同步 ✓");
-      if (!quiet) showSmMsg("ok", "双端数据已智能合并并安全同步到私有 Gist！");
+      if (!quiet) showSmMsg("ok", "已自动迁移旧数据并完成分体式增量合并同步！");
       return true;
     }).catch(function(err){
       isSyncingNow = false;
@@ -3084,7 +3616,6 @@
     });
   }
 
-  // 安静期节流阀：停笔/操作结束 12 秒后才合并发 1 次云请求，彻底告别 Rate Limit
   function schedulePush(){
     if (!syncCfg.token) return;
     hasPendingChanges = true;
@@ -3099,7 +3630,6 @@
     }, 12000);
   }
 
-  // 切后台 / 切页面时，若有未同步改动立即合并推送 1 次
   document.addEventListener("visibilitychange", function(){
     if (document.visibilityState === "hidden" && syncCfg.token && hasPendingChanges){
       if (pushTimer) clearTimeout(pushTimer);
@@ -3184,6 +3714,7 @@
     if (ev.key !== "Escape") return;
     if (!hypoModal.hidden) closeHypoModal();
     if (!archiveModal.hidden) closeArchiveModal();
+    if (!lineageModal.hidden) lineageModal.hidden = true;
     if (!confirmBox.hidden) closeConfirm();
     if (!syncModal.hidden) closeSyncModal();
     if (!importModal.hidden) closeImport();
