@@ -1383,6 +1383,17 @@
     animation:rise .24s cubic-bezier(.2,.7,.3,1) both;
   }
   .mhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:13px;border-bottom:1px solid var(--line);font-size:16.5px;font-weight:750;color:var(--ink)}
+  .mhead-actions{display:flex;align-items:center;gap:6px}
+  .mhead-icon-btn{
+    width:30px;height:30px;border-radius:999px;padding:0;
+    display:grid;place-items:center;cursor:pointer;font-size:14px;
+    border:1px solid var(--line);background:var(--card-soft);color:var(--ink-2);
+    transition:transform .12s ease, background .15s ease, border-color .15s ease;
+  }
+  .mhead-icon-btn:hover{transform:scale(1.06);background:#FFF}
+  .mhead-icon-btn.arch:hover{border-color:var(--indigo-line);background:var(--indigo-soft)}
+  .mhead-icon-btn.del:hover{border-color:#FECACA;background:#FEE2E2;color:#DC2626}
+  .mhead-icon-btn[hidden]{display:none}
   .mhead button{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:transparent;border:0;color:var(--muted);font-size:15px;cursor:pointer}
   .mhead button:hover{background:var(--card-soft);color:var(--ink)}
   .sheet label.fl{display:block;margin-top:14px;font-size:13px;font-weight:700;color:var(--ink-2)}
@@ -1828,7 +1839,14 @@
 <!-- 新增 / 编辑 / 克隆微调 场景假设弹窗 -->
 <div class="modal" id="hypoModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
-    <div class="mhead"><span id="hmTitle">新建场景假设</span><button id="hmClose" aria-label="关闭">✕</button></div>
+    <div class="mhead">
+      <span id="hmTitle">新建场景假设</span>
+      <div class="mhead-actions">
+        <button type="button" class="mhead-icon-btn arch" id="hmArchiveBtn" title="归档此卡" aria-label="归档此卡" hidden>📦</button>
+        <button type="button" class="mhead-icon-btn del" id="hmDeleteBtn" title="永久删除此卡" aria-label="永久删除此卡" hidden>🗑️</button>
+        <button id="hmClose" aria-label="关闭">✕</button>
+      </div>
+    </div>
 
     <div class="fork-banner" id="forkBanner" hidden></div>
 
@@ -4250,9 +4268,14 @@
     return { raw: clean, aligned: clean, changed: false };
   }
 
-  function findSimilarHypos(sceneText, excludeId){
-    var q = String(sceneText || "").trim();
-    if (q.length < 2) return [];
+  function findSimilarHypos(queryInput, excludeId){
+    var isObj = queryInput && typeof queryInput === "object";
+    var qTag = isObj ? String(queryInput.tag || "").replace(/^#+/, "").trim() : "";
+    var qScene = isObj ? String(queryInput.scene || "").trim() : String(queryInput || "").trim();
+    var qActions = isObj ? String(queryInput.actions || "").trim() : "";
+    var qEffect = isObj ? String(queryInput.effect || "").trim() : "";
+    if (qScene.length < 2 && qActions.length < 4) return [];
+
     var excludeIds = {};
     if (Array.isArray(excludeId)){
       excludeId.forEach(function(id){ if (id) excludeIds[id] = true; });
@@ -4262,11 +4285,21 @@
     var scored = [];
     hypos.forEach(function(h){
       if (excludeIds[h.id]) return;
-      var scScore = calcFuzzyScore(q, h.scene);
-      var actScore = calcFuzzyScore(q, h.actions) * 0.72;
-      var best = Math.max(scScore, actScore);
-      if (best >= 0.45){
-        scored.push({ h: h, score: best });
+      var scScore = qScene.length >= 2 ? calcFuzzyScore(qScene, h.scene || "") : 0;
+      var actScore = qActions.length >= 3 ? calcFuzzyScore(qActions, h.actions || "") : (qScene.length >= 2 ? calcFuzzyScore(qScene, h.actions || "") * 0.65 : 0);
+      var effScore = (qEffect.length >= 3 && h.effect) ? calcFuzzyScore(qEffect, h.effect || "") : 0;
+      var tagScore = (qTag && h.tag) ? calcFuzzyScore(qTag, h.tag || "") : 0;
+
+      var wSum = 0, wTotal = 0;
+      if (qScene.length >= 2){ wSum += scScore * 0.50; wTotal += 0.50; }
+      if (qActions.length >= 3){ wSum += actScore * 0.28; wTotal += 0.28; }
+      if (qEffect.length >= 3 && h.effect){ wSum += effScore * 0.14; wTotal += 0.14; }
+      if (qTag && h.tag){ wSum += tagScore * 0.08; wTotal += 0.08; }
+
+      var weighted = wTotal > 0 ? (wSum / wTotal) : 0;
+      var best = Math.max(weighted, scScore * 0.92, actScore * 0.85);
+      if (best >= 0.48){
+        scored.push({ h: h, score: Math.min(0.99, best) });
       }
     });
     scored.sort(function(a, b){ return b.score - a.score; });
@@ -4955,13 +4988,21 @@
     });
   }
 
+  var hmArchiveBtn = document.getElementById("hmArchiveBtn");
+  var hmDeleteBtn = document.getElementById("hmDeleteBtn");
+
   function renderDupRadar(){
     if (!hmDupRadar || !hmDupList || !hmScene) return;
-    var val = hmScene.value.trim();
+    var queryObj = {
+      tag: hmTag ? hmTag.value.trim() : "",
+      scene: hmScene.value.trim(),
+      actions: hmActions ? hmActions.value.trim() : "",
+      effect: hmEffect ? hmEffect.value.trim() : ""
+    };
     var ignoreIds = [];
     if (editingHypoId) ignoreIds = collectLineageIds(editingHypoId);
     else if (forkMeta && forkMeta.parentId) ignoreIds = collectLineageIds(forkMeta.parentId);
-    var hits = findSimilarHypos(val, ignoreIds);
+    var hits = findSimilarHypos(queryObj, ignoreIds);
     if (!hits.length){
       hmDupRadar.hidden = true;
       hmDupList.innerHTML = "";
@@ -4977,7 +5018,10 @@
             +     '<div><span class="dup-sim-badge">相似度 ' + pct + '%</span> '
             +     (h.archived ? '<span style="color:var(--muted);font-size:11px">[已归档]</span> ' : '')
             +     '<strong>' + esc(h.scene) + '</strong></div>'
-            +     '<button type="button" class="dup-use-btn" data-dup-jump="' + esc(h.id) + '">改用旧卡 / 克隆微调 ↗</button>'
+            +     '<div style="display:flex;gap:5px;flex-wrap:wrap">'
+            +       '<button type="button" class="dup-use-btn" data-dup-edit="' + esc(h.id) + '">👁️ 查看/删旧卡</button>'
+            +       '<button type="button" class="dup-use-btn" data-dup-jump="' + esc(h.id) + '">↗ 定位</button>'
+            +     '</div>'
             +   '</div>'
             +   '<div style="color:var(--ink-2)">旧做法：' + esc(h.actions.replace(/\n+/g, "；")) + '</div>'
             + '</div>';
@@ -4985,16 +5029,22 @@
     hmDupList.innerHTML = html;
   }
 
-  if (hmScene){
-    hmScene.addEventListener("input", renderDupRadar);
-  }
+  [hmTag, hmScene, hmActions, hmEffect].forEach(function(el){
+    if (el) el.addEventListener("input", renderDupRadar);
+  });
   if (hmDupList){
     hmDupList.addEventListener("click", function(ev){
+      var editBtn = ev.target.closest("[data-dup-edit]");
+      if (editBtn){
+        var targetH = findHypo(editBtn.getAttribute("data-dup-edit"));
+        if (targetH) openHypoModal(targetH, null);
+        return;
+      }
       var btn = ev.target.closest("[data-dup-jump]");
       if (!btn) return;
       var targetId = btn.getAttribute("data-dup-jump");
       closeHypoModal();
-      jumpToHypoCard(targetId);
+      jumpToHypoCard(targetId, false);
     });
   }
 
@@ -5067,9 +5117,13 @@
         forkBanner.hidden = false;
         forkBanner.innerHTML = "继承自上一版 <strong>" + esc(forkMeta.parentScene) + " (v" + (forkMeta.nextVersion - 1) + ")</strong>。请直接微调做法参数，新卡将自动关联迭代进化链。";
       }
+      if (hmArchiveBtn) hmArchiveBtn.hidden = true;
+      if (hmDeleteBtn) hmDeleteBtn.hidden = true;
     } else {
       if (hmTitle) hmTitle.textContent = h ? "编辑场景行动假设" : "新建场景行动假设";
       if (forkBanner) forkBanner.hidden = true;
+      if (hmArchiveBtn) hmArchiveBtn.hidden = !(h && !h.archived);
+      if (hmDeleteBtn) hmDeleteBtn.hidden = !h;
     }
 
     if (hmTag){ hmTag.value = h ? (h.tag || "") : (activeTopicTag && activeTopicTag !== "__none__" ? activeTopicTag : ""); }
@@ -5152,6 +5206,34 @@
   if (addHypoBtn) addHypoBtn.addEventListener("click", function(){ openHypoModal(null, null); });
   if (hmOk) hmOk.addEventListener("click", saveHypoModal);
   if (hmCancel) hmCancel.addEventListener("click", closeHypoModal);
+  if (hmArchiveBtn){
+    hmArchiveBtn.addEventListener("click", function(){
+      if (!editingHypoId) return;
+      var target = findHypo(editingHypoId);
+      if (!target) return;
+      closeHypoModal();
+      openArchiveModal(target);
+    });
+  }
+  if (hmDeleteBtn){
+    hmDeleteBtn.addEventListener("click", function(){
+      if (!editingHypoId) return;
+      var target = findHypo(editingHypoId);
+      if (!target) return;
+      openConfirm("永久删除这条场景假设", "确定要永久删除「<b>" + esc(target.scene) + "</b>」吗？删除后卡片内容将被彻底清除且不再显示。", function(){
+        if (deletedHypoIds.indexOf(target.id) === -1) deletedHypoIds.push(target.id);
+        saveDeletedHypoIds();
+        hypos = hypos.filter(function(x){ return x.id !== target.id; });
+        if (lastFxCardId === target.id){ lastFxCardId = null; lastFxKind = ""; lastFxAnimPlayed = false; }
+        saveHypos();
+        closeHypoModal();
+        renderHypos();
+        if (batchModal && !batchModal.hidden && batchStepReview && !batchStepReview.hidden){
+          renderBatchReviewCards();
+        }
+      }, "永久删除");
+    });
+  }
   if (hmClose) hmClose.addEventListener("click", closeHypoModal);
   if (hypoModal) hypoModal.addEventListener("click", function(ev){ if (ev.target === hypoModal) closeHypoModal(); });
 
@@ -5509,11 +5591,12 @@
     var existingTags = getExistingTagsRanked();
     var html = "";
     parsedBatchDrafts.forEach(function(item, idx){
-      var dups = findSimilarHypos(item.scene, null);
+      var dups = findSimilarHypos({ tag: item.tag, scene: item.scene, actions: item.actions, effect: item.effect }, null);
       var dupWarnHtml = "";
       if (dups.length){
-        dupWarnHtml = '<div style="padding:7px 10px;border-radius:9px;background:var(--amber-soft);border:1px solid var(--amber-line);font-size:12px;color:var(--amber-hi)">'
-                    +   '⚠ <strong>撞车提醒：</strong>库里已有相似场景「' + esc(dups[0].h.scene) + '」（相似度 ' + Math.round(dups[0].score * 100) + '%），如属重复可点右上角剔除。'
+        dupWarnHtml = '<div style="padding:7px 10px;border-radius:9px;background:var(--amber-soft);border:1px solid var(--amber-line);font-size:12px;color:var(--amber-hi);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">'
+                    +   '<span>⚠ <strong>撞车提醒：</strong>' + (dups[0].h.archived ? '[已归档] ' : '') + '库里已有相似场景「' + esc(dups[0].h.scene) + '」（相似度 ' + Math.round(dups[0].score * 100) + '%）</span>'
+                    +   '<button type="button" class="dup-use-btn" data-b-inspect="' + esc(dups[0].h.id) + '">👁️ 查看/删旧卡</button>'
                     + '</div>';
       }
       var alignHtml = item.alignedFrom
@@ -5640,6 +5723,12 @@
         } else {
           renderBatchReviewCards();
         }
+        return;
+      }
+      var inspBtn = ev.target.closest("[data-b-inspect]");
+      if (inspBtn){
+        var targetH = findHypo(inspBtn.getAttribute("data-b-inspect"));
+        if (targetH) openHypoModal(targetH, null);
         return;
       }
       var tagBtn = ev.target.closest("[data-b-settag]");
@@ -6993,8 +7082,13 @@
     }
   }
 
+  var isGistSyncing = false;
+  var lastGistSyncAt = 0;
   function mergeAndSyncGist(isManual){
     if (!syncCfg.token) return Promise.resolve();
+    if (isGistSyncing) return Promise.resolve();
+    isGistSyncing = true;
+    lastGistSyncAt = Date.now();
     setSyncStatus("busy", "云同步：合并中...");
     var headers = {
       "Authorization": "token " + syncCfg.token,
@@ -7169,10 +7263,17 @@
           if (lastUploadDiff) lastUploadDiff.textContent = "✅ 最近一次双向增量合并完成于 " + nowStr;
         }
         renderHypos();
+        renderPromptShelf();
+        renderSoulHud(0);
+        updateVaultStat();
         renderFolderTree();
-        loadActiveNoteIntoEditor();
+        var activeEl = document.activeElement;
+        var editingNote = activeEl && (activeEl.id === "noteTitleInput" || activeEl.id === "noteBodyInput");
+        if (!editingNote) loadActiveNoteIntoEditor();
+        isGistSyncing = false;
       });
     }).catch(function(err){
+      isGistSyncing = false;
       setSyncStatus("err", "云同步：异常");
       if (isManual && smMsg){
         smMsg.className = "sync-msg err";
@@ -7342,6 +7443,21 @@
     var savedTab = localStorage.getItem(TAB_KEY);
     if (savedTab === "notes" || savedTab === "daily") switchTab(savedTab);
   } catch(e){}
+
+  function triggerAutoPullSync(){
+    if (!syncCfg.token || isGistSyncing) return;
+    if (Date.now() - lastGistSyncAt < 12000) return;
+    mergeAndSyncGist(false);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") triggerAutoPullSync();
+  });
+  window.addEventListener("focus", triggerAutoPullSync);
+  setInterval(function(){
+    if (syncCfg.token && document.visibilityState === "visible"){
+      triggerAutoPullSync();
+    }
+  }, 45000);
 
   if (syncCfg.token){
     setSyncStatus("ok", "云同步：已连接");
