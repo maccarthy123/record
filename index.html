@@ -39,9 +39,9 @@
     --sans:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;overflow-x:hidden;max-width:100%}
   body{
-    margin:0;min-height:100vh;overflow-x:hidden;
+    margin:0;min-height:100vh;overflow-x:hidden;max-width:100%;touch-action:manipulation;
     background:var(--bg);color:var(--ink);
     font-family:var(--sans);-webkit-font-smoothing:antialiased;
     background-image:
@@ -62,7 +62,7 @@
   }
 
   .page{
-    max-width:1100px;margin:0 auto;
+    max-width:1100px;margin:0 auto;overflow-x:hidden;
     padding:24px 22px 96px;
     animation:rise .45s cubic-bezier(.2,.7,.3,1) both;
   }
@@ -376,7 +376,8 @@
      全屏领域结界天幕 + 原著黑白反色冲击帧 + Canvas 60fps 舞台（零模糊卡顿）
      ================================================================= */
   #fxCanvas{
-    position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1002;
+    position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;
+    pointer-events:none;z-index:1002;mix-blend-mode:screen;
   }
   .epic-stage{
     position:fixed;inset:0;pointer-events:none;z-index:1000;
@@ -405,68 +406,68 @@
 
   .epic-backdrop.tier-ao{
     background:
-      radial-gradient(circle at 50% 48%, rgba(56,189,248,.18) 0%, rgba(3,105,161,.78) 44%, rgba(2,8,24,.95) 100%);
-    box-shadow:inset 0 0 120px rgba(56,189,248,.92);
+      radial-gradient(circle at 50% 50%, rgba(4,18,38,.86) 0%, rgba(3,55,95,.92) 52%, rgba(2,8,24,.97) 100%);
+    box-shadow:inset 0 0 120px rgba(56,189,248,.85);
     animation:epicFadeSlow 1.65s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-aka{
     background:
-      radial-gradient(circle at 50% 50%, rgba(220,38,38,.32) 0%, rgba(30,41,59,.88) 52%, rgba(2,6,23,.97) 100%);
-    box-shadow:inset 0 0 140px rgba(244,63,94,.92);
+      radial-gradient(circle at 50% 50%, rgba(24,4,10,.88) 0%, rgba(55,12,24,.93) 52%, rgba(2,6,23,.97) 100%);
+    box-shadow:inset 0 0 140px rgba(244,63,94,.85);
     animation:epicFadeSlow 1.75s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-murasaki{
     background:
-      radial-gradient(circle at 50% 48%, rgba(240,171,252,.28) 0%, rgba(107,33,168,.84) 44%, rgba(12,2,32,.97) 100%);
-    box-shadow:inset 0 0 150px rgba(217,70,239,.98);
+      radial-gradient(circle at 50% 50%, rgba(18,4,36,.88) 0%, rgba(58,14,96,.93) 50%, rgba(8,2,20,.98) 100%);
+    box-shadow:inset 0 0 150px rgba(217,70,239,.9);
     animation:epicSsrPulse 2.05s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-muryokusho{
     background:
-      radial-gradient(circle at 50% 48%, rgba(52,211,153,.28) 0%, rgba(15,23,42,.9) 52%, rgba(2,6,23,.97) 100%);
-    box-shadow:inset 0 0 150px rgba(52,211,153,.9);
+      radial-gradient(circle at 50% 50%, rgba(4,20,18,.86) 0%, rgba(10,32,42,.92) 52%, rgba(2,6,23,.97) 100%);
+    box-shadow:inset 0 0 150px rgba(52,211,153,.85);
     animation:epicSsrPulse 2.0s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-rct{
     background:
-      radial-gradient(circle at 50% 48%, rgba(254,240,138,.32) 0%, rgba(14,116,144,.78) 46%, rgba(6,12,24,.95) 100%);
-    box-shadow:inset 0 0 130px rgba(254,240,138,.95);
+      radial-gradient(circle at 50% 50%, rgba(10,24,36,.86) 0%, rgba(12,68,88,.92) 52%, rgba(4,10,20,.97) 100%);
+    box-shadow:inset 0 0 130px rgba(254,240,138,.88);
     animation:epicFadeSlow 1.75s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-grace{
     background:
-      linear-gradient(180deg, rgba(254,243,199,.28) 0%, rgba(180,83,9,.72) 48%, rgba(18,12,4,.94) 100%);
-    box-shadow:inset 0 0 150px rgba(251,191,36,.95);
+      radial-gradient(circle at 50% 50%, rgba(22,14,4,.88) 0%, rgba(72,40,6,.92) 52%, rgba(12,8,2,.97) 100%);
+    box-shadow:inset 0 0 150px rgba(251,191,36,.88);
     animation:epicSsrPulse 2.1s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-sun{
     background:
-      linear-gradient(180deg, rgba(254,215,170,.38) 0%, rgba(194,65,12,.76) 52%, rgba(24,10,4,.95) 100%);
-    box-shadow:inset 0 0 140px rgba(251,146,60,.95);
+      radial-gradient(circle at 50% 50%, rgba(26,8,4,.88) 0%, rgba(88,26,8,.92) 52%, rgba(16,6,2,.97) 100%);
+    box-shadow:inset 0 0 140px rgba(251,146,60,.88);
     animation:epicSsrPulse 2.05s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-deflect{
     background:
-      radial-gradient(circle at 50% 50%, rgba(251,191,36,.24) 0%, rgba(15,23,42,.92) 54%, rgba(2,4,10,.98) 100%);
-    box-shadow:inset 0 0 140px rgba(251,191,36,.92);
+      radial-gradient(circle at 50% 50%, rgba(10,14,24,.88) 0%, rgba(24,30,48,.93) 54%, rgba(2,4,10,.98) 100%);
+    box-shadow:inset 0 0 140px rgba(251,191,36,.85);
     animation:epicFadeSlow 1.85s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-sunblade{
     background:
-      radial-gradient(circle at 50% 60%, rgba(165,243,252,.26) 0%, rgba(14,116,144,.82) 48%, rgba(4,20,28,.96) 100%);
-    box-shadow:inset 0 0 145px rgba(34,211,238,.95);
+      radial-gradient(circle at 50% 50%, rgba(6,22,30,.88) 0%, rgba(12,58,74,.92) 52%, rgba(2,14,22,.97) 100%);
+    box-shadow:inset 0 0 145px rgba(34,211,238,.88);
     animation:epicSsrPulse 1.95s cubic-bezier(.16,.84,.44,1) forwards;
   }
   .epic-backdrop.tier-sukuna{
     background:
-      radial-gradient(circle at 50% 50%, rgba(220,38,38,.35) 0%, rgba(127,29,29,.88) 48%, rgba(4,0,0,.97) 100%);
-    box-shadow:inset 0 0 140px rgba(239,68,68,.95);
+      radial-gradient(circle at 50% 50%, rgba(18,2,4,.90) 0%, rgba(68,10,12,.94) 52%, rgba(4,0,0,.98) 100%);
+    box-shadow:inset 0 0 140px rgba(239,68,68,.9);
     animation:epicLossAlarm 1.7s ease-out forwards;
   }
   .epic-backdrop.tier-shrine{
     background:
-      radial-gradient(circle at 50% 50%, rgba(239,68,68,.42) 0%, rgba(136,19,19,.92) 45%, rgba(2,0,0,.98) 100%);
-    box-shadow:inset 0 0 170px rgba(239,68,68,.98);
+      radial-gradient(circle at 50% 50%, rgba(14,2,4,.92) 0%, rgba(74,10,12,.95) 50%, rgba(2,0,0,.98) 100%);
+    box-shadow:inset 0 0 170px rgba(239,68,68,.95);
     animation:epicLossAlarm 2.1s ease-out forwards;
   }
 
@@ -2311,9 +2312,11 @@
 
   function resizeFxCanvas(){
     if (!fxCanvas) return;
+    var cw = fxCanvas.clientWidth || window.innerWidth;
+    var ch = fxCanvas.clientHeight || window.innerHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    fxCanvas.width = Math.round(window.innerWidth * dpr);
-    fxCanvas.height = Math.round(window.innerHeight * dpr);
+    fxCanvas.width = Math.round(cw * dpr);
+    fxCanvas.height = Math.round(ch * dpr);
     if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resizeFxCanvas();
@@ -2503,8 +2506,14 @@
       try {
         var dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-        var W = window.innerWidth;
-        var H = window.innerHeight;
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        var W = fxCanvas.clientWidth || window.innerWidth;
+        var H = fxCanvas.clientHeight || window.innerHeight;
+        if (Math.abs(fxCanvas.width - Math.round(W * dpr)) > 2 || Math.abs(fxCanvas.height - Math.round(H * dpr)) > 2){
+          fxCanvas.width = Math.round(W * dpr);
+          fxCanvas.height = Math.round(H * dpr);
+        }
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         fxCtx.clearRect(0, 0, W, H);
 
         // -1. 高精离线法相图层（100% 离线 Base64 WebP + screen 混合去黑底 + 手机竖屏全高沉浸适配）
@@ -2535,21 +2544,16 @@
           var outStart = spL.fadeOut != null ? spL.fadeOut : 0.72;
           var spAlpha = spP < inDur ? (spP / Math.max(0.001, inDur)) : (spP > outStart ? Math.max(0, 1 - (spP - outStart) / Math.max(0.001, 1 - outStart)) : 1);
 
-          var scFrom = spL.scaleFrom != null ? spL.scaleFrom : 0.94;
-          var scTo = spL.scaleTo != null ? spL.scaleTo : 1.06;
+          var scFrom = spL.scaleFrom != null ? spL.scaleFrom : 0.93;
+          var scTo = spL.scaleTo != null ? spL.scaleTo : 1.07;
           var curSc = scFrom + (scTo - scFrom) * (1 - Math.pow(1 - spP, 2));
-          var dx = (spL.panX || 0) * spP;
-          var dy = (spL.panY || 0) * spP;
+          var dx = 0;
+          var dy = 0;
 
           var isPortrait = W < H;
-          var baseCover;
-          if (isPortrait){
-            baseCover = spL.portraitFullBleed
-              ? Math.max((W / srcW) * 1.38, (H / srcH) * (spL.portraitHeightScale || 0.96))
-              : (W / srcW) * (spL.portraitWidthScale || 1.32);
-          } else {
-            baseCover = Math.max(W / srcW, H / srcH) * (spL.fitScale || 0.95);
-          }
+          var baseCover = isPortrait
+            ? (W / srcW) * 1.24
+            : Math.max(W / srcW, H / srcH) * (spL.fitScale || 0.96);
           var drawW = srcW * baseCover * curSc;
           var drawH = srcH * baseCover * curSc;
           var mobilePanScale = isPortrait ? 0.35 : 1;
@@ -3545,7 +3549,7 @@
       return tech;
     }
 
-    // ---------------- 方案二 ③：《只狼》剑圣一心 · 苇名十字斩（手机竖屏全高沉浸） ----------------
+    // ---------------- 方案二 ③：《只狼》剑圣一心 · 苇名十字斩（居中动态居合） ----------------
     if (tech === "deflect"){
       armFxWatchdog(2150);
       fireHeavyHaptics([60, 100, 140, 30, 260]);
@@ -3558,8 +3562,8 @@
         triggerScreenQuake();
         canvasSpriteLayers.push({
           key: "sekiro",
-          scaleFrom: 0.90, scaleTo: 1.08, fitScale: 1.02,
-              anchorX: 0.5, anchorY: 0.5,
+          scaleFrom: 0.90, scaleTo: 1.08, fitScale: 1.0,
+          anchorX: 0.5, anchorY: 0.5,
           fadeIn: 0.08, fadeOut: 0.65,
           maxAlpha: 0.99, blend: "screen",
           age: 0, dur: 1.60
@@ -3574,25 +3578,24 @@
           fullLen: Math.hypot(W, H) * 1.15,
           maxThick: 34, delay: 0.09, age: 0, dur: 0.85
         });
-        for (var sp = 0; sp < 95; sp++){
+        for (var sp = 0; sp < 85; sp++){
           var sAng = Math.random() * Math.PI * 2;
-          var sSpd = 9 + Math.random() * 26;
+          var sSpd = 9 + Math.random() * 24;
           canvasParticles.push({
-            x: cx + (Math.random() - 0.5) * W * 0.25,
-            y: H * (0.2 + Math.random() * 0.6),
+            x: cx, y: H * 0.5,
             vx: Math.cos(sAng) * sSpd,
             vy: Math.sin(sAng) * sSpd,
             attractX: null, attractY: null,
             gravity: 0.24,
             rot: sAng, vrot: 0,
-            size: 4 + Math.random() * 9,
+            size: 4 + Math.random() * 8,
             color: sp % 3 === 0 ? "#FFFFFF" : "#FBBF24",
             shape: "streak",
             life: 1.0, decay: 0.015
           });
         }
         startFxLoop();
-      }, 160);
+      }, 150);
       return tech;
     }
 
@@ -3626,7 +3629,7 @@
       return tech;
     }
 
-    // ---------------- 方案一 ①：《只狼》樱龙「七支刀 · 巴之雷返」（贯穿天地雷弧 + 樱花瓣） ----------------
+    // ---------------- 方案一 ①：《只狼》樱龙「七支刀 · 巴之雷返」（居中动态雷霆 + 樱花瓣） ----------------
     if (tech === "muryokusho"){
       armFxWatchdog(2250);
       fireHeavyHaptics([90, 30, 180, 40, 280]);
@@ -3638,8 +3641,8 @@
 
       canvasSpriteLayers.push({
         key: "void_eclipse",
-        scaleFrom: 0.92, scaleTo: 1.08, fitScale: 1.02,
-          anchorX: 0.5, anchorY: 0.5,
+        scaleFrom: 0.90, scaleTo: 1.08, fitScale: 1.0,
+        anchorX: 0.5, anchorY: 0.5,
         fadeIn: 0.1, fadeOut: 0.68,
         maxAlpha: 0.99, blend: "screen",
         age: 0, dur: 1.85
@@ -3647,33 +3650,33 @@
       for (var lb = 0; lb < (W < H ? 4 : 3); lb++){
         var bx = W * (0.18 + lb * 0.22 + (Math.random() - 0.5) * 0.08);
         var bPts = [{ x: bx, y: 0 }];
-        var segs = 11;
+        var segs = 10;
         for (var sg = 1; sg < segs; sg++){
           bPts.push({
-            x: bx + (Math.random() - 0.5) * (W < H ? 68 : 90),
+            x: bx + (Math.random() - 0.5) * (W < H ? 64 : 86),
             y: H * (sg / segs)
           });
         }
-        bPts.push({ x: bx + (Math.random() - 0.5) * 40, y: H });
+        bPts.push({ x: bx + (Math.random() - 0.5) * 36, y: H });
         canvasLightningBolts.push({
           pts: bPts,
           glowColor: lb % 2 === 0 ? "#34D399" : "#6EE7B7",
-          width: lb === 1 ? 8 : 5,
+          width: lb === 1 ? 7 : 4.5,
           delay: lb * 0.06,
           age: 0, dur: 0.85
         });
       }
-      for (var ptIdx = 0; ptIdx < 78; ptIdx++){
+      for (var ptIdx = 0; ptIdx < 68; ptIdx++){
         canvasParticles.push({
           x: Math.random() * W,
           y: Math.random() * H,
-          vx: 1.5 + Math.random() * 3.5,
-          vy: 1.2 + Math.random() * 2.6,
+          vx: 1.5 + Math.random() * 3.2,
+          vy: 1.1 + Math.random() * 2.4,
           attractX: null, attractY: null,
           gravity: 0.02,
           rot: Math.random() * Math.PI * 2,
           vrot: (Math.random() - 0.5) * 0.1,
-          size: 4.5 + Math.random() * 5.5,
+          size: 4.5 + Math.random() * 5,
           color: ptIdx % 4 === 0 ? "#A7F3D0" : "#F9A8D4",
           shape: "petal",
           life: 1.0, decay: 0.011
@@ -3769,7 +3772,7 @@
       return tech;
     }
 
-    // ---------------- 方案一 ④：《只狼》不死斩「拜泪」（黑红水墨双连斩 · 手机竖屏全高沉浸） ----------------
+    // ---------------- 方案一 ④：《只狼》不死斩「拜泪」（居中动态双连斩） ----------------
     armFxWatchdog(2100);
     fireHeavyHaptics([90, 35, 150, 45, 240]);
     playGrandSynth("aka");
@@ -3780,9 +3783,9 @@
 
     canvasSpriteLayers.push({
       key: "aka",
-      scaleFrom: 0.96, scaleTo: 1.08, fitScale: 0.96,
+      scaleFrom: 0.94, scaleTo: 1.06, fitScale: 0.96,
       anchorX: 0.5, anchorY: 0.5,
-      rotDeg: W < H ? -24 : -14, flipX: false,
+      rotDeg: -14, flipX: false,
       clipReveal: 0.22, fadeIn: 0.05, fadeOut: 0.62,
       maxAlpha: 0.99, blend: "screen",
       age: 0, dur: 1.40
@@ -3790,38 +3793,27 @@
     canvasSpriteLayers.push({
       key: "aka",
       delay: 0.34,
-      scaleFrom: 0.96, scaleTo: 1.10, fitScale: 0.98,
+      scaleFrom: 0.94, scaleTo: 1.08, fitScale: 0.98,
       anchorX: 0.5, anchorY: 0.5,
-      rotDeg: W < H ? 26 : 16, flipX: true,
+      rotDeg: 16, flipX: true,
       clipReveal: 0.22, fadeIn: 0.05, fadeOut: 0.62,
       maxAlpha: 0.99, blend: "screen",
       age: 0, dur: 1.35
     });
-    canvasSlashes.push({
-      cx: cx, cy: H * 0.44, angle: W < H ? -0.62 : -0.32,
-      fullLen: Math.hypot(W, H) * 1.12,
-      maxThick: 32, delay: 0, age: 0, dur: 0.78
-    });
-    canvasSlashes.push({
-      cx: cx, cy: H * 0.56, angle: W < H ? 0.64 : 0.34,
-      fullLen: Math.hypot(W, H) * 1.12,
-      maxThick: 32, delay: 0.34, age: 0, dur: 0.78
-    });
-    for (var mk = 0; mk < 110; mk++){
-      var mDelay = mk < 55 ? 0 : 340;
-      var mAng = (mk < 55 ? -0.6 : 2.55) + (Math.random() - 0.5) * 0.85;
-      var mSpd = 10 + Math.random() * 26;
+    for (var mk = 0; mk < 95; mk++){
+      var mDelay = mk < 48 ? 0 : 340;
+      var mAng = (mk < 48 ? -0.6 : 2.55) + (Math.random() - 0.5) * 0.8;
+      var mSpd = 10 + Math.random() * 24;
       (function(ang, spd, idx, dly){
         var emitFn = function(){
           canvasParticles.push({
-            x: cx + (Math.random() - 0.5) * W * 0.2,
-            y: H * (0.25 + Math.random() * 0.5),
+            x: cx, y: H * 0.5,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
             attractX: null, attractY: null,
-            gravity: 0.28,
+            gravity: 0.26,
             rot: ang, vrot: 0,
-            size: 4 + Math.random() * 9,
+            size: 4 + Math.random() * 8,
             color: idx % 3 === 0 ? "#FFFFFF" : (idx % 2 === 0 ? "#FEF08A" : "#FB7185"),
             shape: "streak",
             life: 1.0, decay: 0.016
