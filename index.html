@@ -1041,6 +1041,17 @@
   }
   .fab-orb svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
   .fab-orb.open svg{transform:rotate(45deg)}
+  .fab-orb.search-orb{
+    background:linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
+    box-shadow:0 8px 22px -5px rgba(15,118,110,.45), 0 3px 8px -2px rgba(38,46,41,.16);
+  }
+  @media (min-width:641px){
+    .fab-drawer{display:flex !important}
+    .fab-orb{display:none !important}
+  }
+  @media (max-width:640px){
+    #fabSearchBtn{display:none}
+  }
 
   .io-hub-section{
     margin-top:14px;padding:14px 16px;border-radius:16px;
@@ -1675,7 +1686,10 @@
     <button type="button" class="fab-mini search" id="fabSearchBtn" title="模糊搜场景与标签目录">🔍搜场景</button>
     <button type="button" class="fab-mini top" id="fabTopBtn" title="一键回到顶部">↑顶部</button>
   </div>
-  <button type="button" class="fab-orb" id="fabOrbBtn" title="展开/收起快捷工具球" aria-label="快捷工具球" aria-expanded="false">
+  <button type="button" class="fab-orb search-orb" id="fabDirectSearchBtn" title="搜场景与标签目录" aria-label="搜场景">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+  </button>
+  <button type="button" class="fab-orb" id="fabOrbBtn" title="展开/收起快捷工具球（新建/导入导出/顶部）" aria-label="快捷工具球" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
   </button>
 </div>
@@ -3472,7 +3486,7 @@
       canvasSpriteLayers.push({
         key: "erdtree",
         scaleFrom: 0.94, scaleTo: 1.07, fitScale: 1.02,
-        anchorX: 0.5, anchorY: 0.5, panY: -12,
+        anchorX: 0.5, anchorY: 0.5, panY: 0,
         maxAlpha: 0.98, blend: "screen",
         age: 0, dur: 2.05
       });
@@ -3501,7 +3515,7 @@
       canvasSpriteLayers.push({
         key: "zanka",
         scaleFrom: 0.92, scaleTo: 1.12, fitScale: 1.04,
-        anchorX: 0.5, anchorY: 0.52, panY: -20,
+        anchorX: 0.5, anchorY: 0.5, panY: 0,
         maxAlpha: 0.99, blend: "screen",
         age: 0, dur: 2.0
       });
@@ -3577,7 +3591,7 @@
       canvasSpriteLayers.push({
         key: "hinokami",
         scaleFrom: 0.9, scaleTo: 1.1, fitScale: 1.04,
-        anchorX: 0.5, anchorY: 0.5, panX: 18, panY: -12,
+        anchorX: 0.5, anchorY: 0.5, panX: 0, panY: 0,
         maxAlpha: 0.98, blend: "screen",
         age: 0, dur: 1.95
       });
@@ -3672,7 +3686,7 @@
         canvasSpriteLayers.push({
           key: "murasaki",
           scaleFrom: 0.84, scaleTo: 1.12, fitScale: 1.05,
-          anchorX: 0.5, anchorY: 0.5, panX: 22, panY: -14,
+          anchorX: 0.5, anchorY: 0.5, panX: 0, panY: 0,
           maxAlpha: 0.99, blend: "screen",
           age: 0, dur: 1.5
         });
@@ -3719,7 +3733,7 @@
       canvasSpriteLayers.push({
         key: "ao",
         scaleFrom: 1.08, scaleTo: 0.84, fitScale: 1.02,
-        anchorX: 0.5, anchorY: 0.48,
+        anchorX: 0.5, anchorY: 0.5,
         maxAlpha: 0.96, blend: "screen",
         age: 0, dur: 1.45
       });
@@ -3749,7 +3763,7 @@
     canvasSpriteLayers.push({
       key: "aka",
       scaleFrom: 0.96, scaleTo: 1.08, fitScale: 0.96,
-      anchorX: 0.5, anchorY: 0.46,
+      anchorX: 0.5, anchorY: 0.5,
       rotDeg: W < H ? -24 : -14, flipX: false,
       clipReveal: 0.22, fadeIn: 0.05, fadeOut: 0.62,
       maxAlpha: 0.99, blend: "screen",
@@ -3759,7 +3773,7 @@
       key: "aka",
       delay: 0.34,
       scaleFrom: 0.96, scaleTo: 1.10, fitScale: 0.98,
-      anchorX: 0.5, anchorY: 0.54,
+      anchorX: 0.5, anchorY: 0.5,
       rotDeg: W < H ? 26 : 16, flipX: true,
       clipReveal: 0.22, fadeIn: 0.05, fadeOut: 0.62,
       maxAlpha: 0.99, blend: "screen",
@@ -3844,7 +3858,7 @@
       scaleFrom: isShrine ? 0.88 : 0.82,
       scaleTo: isShrine ? 1.08 : 0.98,
       fitScale: isShrine ? 1.0 : 0.88,
-      anchorX: 0.5, anchorY: 0.48, panY: -8,
+      anchorX: 0.5, anchorY: 0.5, panY: 0,
       maxAlpha: 0.98, blend: "screen",
       age: 0,
       dur: isShrine ? 1.95 : 1.45
@@ -5104,9 +5118,14 @@
         item.stars = modalStars;
         item.updatedAt = Date.now();
       }
+      saveHypos();
+      closeHypoModal();
+      renderHypos();
+      return;
     } else {
+      var createdHypoId = "h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       hypos.unshift({
-        id: "h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        id: createdHypoId,
         tag: tag,
         scene: scene,
         actions: actions,
@@ -5123,10 +5142,11 @@
         archiveLogs: [],
         history: []
       });
+      saveHypos();
+      closeHypoModal();
+      switchTab("daily");
+      jumpToHypoCard(createdHypoId, false);
     }
-    saveHypos();
-    closeHypoModal();
-    renderHypos();
   }
 
   if (addHypoBtn) addHypoBtn.addEventListener("click", function(){ openHypoModal(null, null); });
@@ -5645,10 +5665,13 @@
     bmCommitBtn.addEventListener("click", function(){
       if (!parsedBatchDrafts.length) return;
       var now = Date.now();
+      var firstCreatedId = "";
       for (var i = parsedBatchDrafts.length - 1; i >= 0; i--){
         var d = parsedBatchDrafts[i];
+        var bid = "h_" + (now + i) + "_" + Math.random().toString(36).slice(2, 6);
+        if (i === 0) firstCreatedId = bid;
         hypos.unshift({
-          id: "h_" + (now + i) + "_" + Math.random().toString(36).slice(2, 6),
+          id: bid,
           tag: String(d.tag || "").replace(/^#+/, "").trim(),
           scene: String(d.scene || "未命名场景").trim(),
           actions: String(d.actions || "按既定做法执行").trim(),
@@ -5669,7 +5692,8 @@
       saveHypos();
       closeBatchModal();
       switchTab("daily");
-      renderHypos();
+      if (firstCreatedId) jumpToHypoCard(firstCreatedId, false);
+      else renderHypos();
     });
   }
   if (bmClose) bmClose.addEventListener("click", closeBatchModal);
@@ -5710,6 +5734,7 @@
     try { localStorage.setItem(PROMPTS_KEY, JSON.stringify(promptData)); } catch(e){}
     renderPromptShelf();
     if (!skipSync){
+      if (typeof dirtyFlags === "object" && dirtyFlags) dirtyFlags.notes = true;
       touchLocal();
       schedulePush();
     }
@@ -7211,6 +7236,7 @@
   // =========================================================
   // 9. 右下角迷你操作球、底部统计条与通用确认弹窗
   // =========================================================
+  var fabDirectSearchBtn = document.getElementById("fabDirectSearchBtn");
   var fabOrbBtn = document.getElementById("fabOrbBtn");
   var fabDrawer = document.getElementById("fabDrawer");
   var fabAddBtn = document.getElementById("fabAddBtn");
@@ -7242,6 +7268,9 @@
   }
   if (fabIoHubBtn){
     fabIoHubBtn.addEventListener("click", function(){ setFabOpen(false); openIoHub(); });
+  }
+  if (fabDirectSearchBtn){
+    fabDirectSearchBtn.addEventListener("click", function(){ setFabOpen(false); openSearchModal(); });
   }
   if (fabSearchBtn){
     fabSearchBtn.addEventListener("click", function(){ setFabOpen(false); openSearchModal(); });
