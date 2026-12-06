@@ -49,121 +49,445 @@
       radial-gradient(760px 520px at 8% 12%, rgba(252,232,210,.55), transparent 60%),
       radial-gradient(700px 500px at 50% 100%, rgba(226,238,230,.45), transparent 65%);
     background-attachment:fixed;
+    transition:box-shadow .4s ease;
+  }
+  body.low-hp-edge{
+    box-shadow:inset 0 0 46px rgba(185,28,28,.34);
+  }
+  body.zero-hp-edge{
+    box-shadow:inset 0 0 68px rgba(153,27,27,.55);
+  }
+  body.streak-aura-edge{
+    box-shadow:inset 0 0 44px rgba(245,158,11,.36);
   }
 
   .page{
     max-width:1100px;margin:0 auto;
-    padding:28px 22px 96px;
+    padding:24px 22px 96px;
     animation:rise .45s cubic-bezier(.2,.7,.3,1) both;
   }
+  /* 全屏震屏特效（宏大地震冲击） */
+  @keyframes pageEarthquake{
+    0%,100%{transform:translate3d(0,0,0)}
+    10%{transform:translate3d(-10px,-6px,0) rotate(-.5deg)}
+    22%{transform:translate3d(10px,5px,0) rotate(.5deg)}
+    34%{transform:translate3d(-8px,4px,0) rotate(-.35deg)}
+    46%{transform:translate3d(8px,-4px,0) rotate(.35deg)}
+    60%{transform:translate3d(-5px,3px,0)}
+    74%{transform:translate3d(5px,-2px,0)}
+    88%{transform:translate3d(-2px,1px,0)}
+  }
+  .page.screen-quake{
+    animation:pageEarthquake .55s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   @keyframes pop{0%{transform:scale(.93)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 
-  /* ---------- 本地零流量情绪反馈动画 ---------- */
+  /* ---------- 魂游硬核血量 HUD 状态栏（顶部主栏 + 下滑智能悬浮灵动胶囊） ---------- */
+  .soul-hud{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    margin-bottom:18px;padding:13px 18px;border-radius:18px;
+    background:linear-gradient(135deg, #191614 0%, #2B221E 55%, #1D1816 100%);
+    border:2px solid #6E563B;
+    box-shadow:0 14px 32px -10px rgba(20,16,14,.5), inset 0 1px 0 rgba(255,230,170,.16);
+    color:#F5EFE6;
+    transition:border-color .3s ease, box-shadow .3s ease;
+  }
+  .soul-hud.danger{
+    border-color:#DC2626;
+    box-shadow:0 14px 34px -8px rgba(220,38,38,.65), inset 0 0 24px rgba(220,38,38,.32);
+    animation:hudDangerPulse 1.5s infinite ease-in-out;
+  }
+  @keyframes hudDangerPulse{
+    0%,100%{border-color:#991B1B}
+    50%{border-color:#EF4444}
+  }
+  .soul-hp-main{display:flex;align-items:center;gap:13px;flex:1;min-width:240px}
+  .soul-emblem{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:40px;height:40px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(145deg, #991B1B, #450A0A);
+    border:2px solid #F59E0B;
+    color:#FEF08A;font-size:19px;font-weight:900;
+    box-shadow:0 4px 14px rgba(0,0,0,.5), inset 0 0 8px rgba(251,191,36,.3);
+  }
+  .soul-bar-col{display:flex;flex-direction:column;gap:6px;flex:1;min-width:160px}
+  .soul-bar-top{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:13px;font-weight:800;letter-spacing:.03em;
+  }
+  .soul-label{color:#F3E5CE;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .soul-streak-pill{
+    padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:850;
+    background:rgba(245,158,11,.25);border:1px solid rgba(251,191,36,.65);color:#FDE047;
+  }
+  .soul-streak-pill.loss{
+    background:rgba(220,38,38,.3);border-color:rgba(248,113,113,.7);color:#FCA5A5;
+  }
+  .soul-hp-num{
+    font-variant-numeric:tabular-nums;font-size:15.5px;font-weight:950;color:#FDE047;
+    text-shadow:0 1px 4px rgba(0,0,0,.6);
+  }
+  .soul-hud.danger .soul-hp-num{color:#FCA5A5}
+  .soul-track{
+    position:relative;height:15px;border-radius:999px;overflow:hidden;
+    background:#0F0D0B;border:1.5px solid #8A6D4B;
+    box-shadow:inset 0 3px 6px rgba(0,0,0,.9);
+  }
+  .soul-ghost{
+    position:absolute;top:0;left:0;bottom:0;width:100%;
+    background:linear-gradient(90deg, #F59E0B, #FEF08A);
+    transition:width .75s cubic-bezier(.22,1,.36,1) .24s;
+  }
+  .soul-fill{
+    position:absolute;top:0;left:0;bottom:0;width:100%;
+    background:linear-gradient(90deg, #7F1D1D 0%, #DC2626 55%, #F87171 100%);
+    box-shadow:0 0 14px rgba(239,68,68,.75);
+    transition:width .26s cubic-bezier(.16,.84,.44,1);
+  }
+  .soul-ticks{
+    position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);pointer-events:none;
+  }
+  .soul-ticks span{border-right:1px solid rgba(15,13,11,.65)}
+  .soul-ticks span:last-child{border-right:0}
+  .soul-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .soul-btn{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:6px 11px;border-radius:10px;cursor:pointer;
+    border:1px solid #6E563B;background:rgba(255,255,255,.08);
+    color:#F3E8D6;font-family:inherit;font-size:12px;font-weight:750;
+    transition:.15s ease;
+  }
+  .soul-btn:hover{background:rgba(255,255,255,.16);border-color:#F59E0B;color:#FFF}
+  .soul-btn:active{transform:scale(.94)}
+
+  /* ---------- 下滑自动浮现：悬浮灵动血条胶囊（打勾打叉实时可见！） ---------- */
+  .floating-soul-pill{
+    position:fixed;top:10px;left:50%;transform:translate(-50%, -140%);
+    z-index:950;
+    display:flex;align-items:center;gap:10px;
+    padding:7px 14px;border-radius:999px;
+    background:rgba(24,20,18,.94);backdrop-filter:blur(10px);
+    border:1.5px solid #8A6D4B;
+    box-shadow:0 10px 26px -4px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+    color:#F5EFE6;
+    opacity:0;pointer-events:none;
+    transition:transform .28s cubic-bezier(.16,.84,.44,1), opacity .24s ease, border-color .24s ease;
+  }
+  .floating-soul-pill.visible{
+    transform:translate(-50%, 0);
+    opacity:1;pointer-events:auto;
+  }
+  .floating-soul-pill.danger{
+    border-color:#EF4444;
+    box-shadow:0 10px 28px -4px rgba(220,38,38,.65);
+  }
+  .floating-soul-pill.pulse-ok{
+    border-color:#22C55E;
+    box-shadow:0 10px 30px -2px rgba(34,197,94,.75);
+  }
+  .floating-soul-pill.pulse-loss{
+    border-color:#EF4444;
+    box-shadow:0 10px 30px -2px rgba(239,68,68,.85);
+  }
+  .fsp-icon{font-size:13px;color:#FDE047;font-weight:900}
+  .fsp-track{
+    position:relative;width:118px;height:9px;border-radius:999px;overflow:hidden;
+    background:#0F0D0B;border:1px solid #6E563B;
+  }
+  .fsp-ghost{
+    position:absolute;top:0;left:0;bottom:0;width:100%;
+    background:#FBBF24;transition:width .7s ease .2s;
+  }
+  .fsp-fill{
+    position:absolute;top:0;left:0;bottom:0;width:100%;
+    background:linear-gradient(90deg, #991B1B, #EF4444);
+    transition:width .24s ease;
+  }
+  .fsp-num{
+    font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:900;color:#FDE047;white-space:nowrap;
+  }
+  .fsp-delta{
+    font-size:12px;font-weight:950;padding:1px 6px;border-radius:999px;
+    animation:pop .28s ease;
+  }
+  .fsp-delta[hidden]{display:none}
+  .fsp-delta.up{background:#16A34A;color:#FFF}
+  .fsp-delta.down{background:#DC2626;color:#FFF}
+
+  /* ---------- 卡片受击与典藏级高光反馈 ---------- */
   @keyframes cardShake{
     0%,100%{transform:translateX(0)}
-    12%{transform:translateX(-11px) rotate(-1.2deg)}
-    24%{transform:translateX(11px) rotate(1.2deg)}
-    36%{transform:translateX(-9px) rotate(-.9deg)}
-    48%{transform:translateX(9px) rotate(.9deg)}
-    62%{transform:translateX(-6px)}
-    76%{transform:translateX(6px)}
+    10%{transform:translateX(-14px) rotate(-1.6deg)}
+    22%{transform:translateX(14px) rotate(1.6deg)}
+    34%{transform:translateX(-11px) rotate(-1.1deg)}
+    46%{transform:translateX(11px) rotate(1.1deg)}
+    60%{transform:translateX(-8px)}
+    74%{transform:translateX(8px)}
     88%{transform:translateX(-3px)}
   }
   .hypo-card.loss-shake{
-    animation:cardShake .58s cubic-bezier(.36,.07,.19,.97) both;
-    border-color:#C2593F !important;
-    background:linear-gradient(165deg,#FFF0EC 0%,#FFFFFF 60%) !important;
-    box-shadow:0 0 0 6px rgba(194,89,63,.28), 0 18px 38px -8px rgba(194,89,63,.35) !important;
+    animation:cardShake .65s cubic-bezier(.36,.07,.19,.97) both;
+    border-color:#DC2626 !important;
+    background:linear-gradient(165deg,#FFE4E4 0%,#FFFFFF 65%) !important;
+    box-shadow:0 0 0 7px rgba(220,38,38,.36), 0 20px 42px -8px rgba(185,28,28,.45) !important;
   }
   @keyframes cardGlow{
-    0%{transform:scale(1);box-shadow:0 0 0 0 rgba(61,139,104,.65);border-color:var(--sage)}
-    30%{transform:scale(1.022);box-shadow:0 0 0 12px rgba(229,154,36,.26), 0 20px 44px -8px rgba(61,139,104,.42);border-color:var(--gold)}
-    65%{transform:scale(1.006);box-shadow:0 0 0 6px rgba(61,139,104,.16);border-color:var(--sage)}
-    100%{transform:scale(1);box-shadow:var(--shadow)}
+    0%{transform:scale(1)}
+    28%{transform:scale(1.028)}
+    65%{transform:scale(1.008)}
+    100%{transform:scale(1)}
   }
   .hypo-card.reward-glow{
-    animation:cardGlow .88s cubic-bezier(.16,.84,.44,1);
-    background:linear-gradient(165deg,#FFFDF2 0%,#ECF9F2 55%,#FFFFFF 100%) !important;
+    animation:cardGlow 1.1s cubic-bezier(.16,.84,.44,1);
+    border-color:#22C55E !important;
+    background:linear-gradient(165deg,#FFFDF0 0%,#E2F9EC 55%,#FFFFFF 100%) !important;
+    box-shadow:0 0 0 10px rgba(34,197,94,.28), 0 22px 46px -8px rgba(22,163,74,.4) !important;
+  }
+  .hypo-card.sr-glow{
+    animation:cardGlow 1.25s cubic-bezier(.16,.84,.44,1);
+    border-color:#9333EA !important;
+    background:linear-gradient(165deg,#FAF5FF 0%,#E9D5FF 55%,#FFFFFF 100%) !important;
+    box-shadow:0 0 0 12px rgba(147,51,234,.32), 0 24px 50px -8px rgba(126,34,206,.48) !important;
+  }
+  .hypo-card.ssr-glow{
+    animation:cardGlow 1.45s cubic-bezier(.16,.84,.44,1);
+    border-color:#F59E0B !important;
+    background:linear-gradient(135deg,#FFFBEB 0%,#FDE68A 48%,#D1FAE5 100%) !important;
+    box-shadow:0 0 0 16px rgba(245,158,11,.42), 0 28px 60px -6px rgba(217,119,6,.58) !important;
   }
 
-  /* 全屏神经刺激闪屏层 + 冲击波 */
-  .screen-flash{
-    position:fixed;inset:0;pointer-events:none;z-index:998;opacity:0;
+  /* =================================================================
+     全屏宏大典藏级视听舞台（覆盖全屏 · 持续 1.4s ~ 2.2s · 绝不转瞬即逝）
+     ================================================================= */
+  .epic-stage{
+    position:fixed;inset:0;pointer-events:none;z-index:1000;overflow:hidden;
   }
-  .screen-flash.reward{
-    background:radial-gradient(circle at 50% 45%, rgba(255,215,90,.42) 0%, rgba(61,139,104,.22) 55%, transparent 85%);
-    animation:flashDopamine .68s cubic-bezier(.16,.84,.44,1) forwards;
+  #fxCanvas{
+    position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1001;
   }
-  .screen-flash.alarm{
-    background:radial-gradient(circle at 50% 50%, rgba(220,53,34,.34) 0%, rgba(168,32,20,.46) 80%, rgba(120,15,10,.62) 100%);
-    animation:flashAlarm .62s ease-out forwards;
+  /* 全屏气势光幕层 */
+  .epic-backdrop{
+    position:fixed;inset:0;opacity:0;pointer-events:none;
   }
-  @keyframes flashDopamine{
-    0%{opacity:0}
-    18%{opacity:1}
-    100%{opacity:0}
+  /* R 级：全屏翡翠黄金圣光幕（1.35秒） */
+  .epic-backdrop.tier-r{
+    background:
+      radial-gradient(circle at 50% 48%, rgba(250,204,21,.52) 0%, rgba(34,197,94,.36) 45%, rgba(16,185,129,.22) 78%, rgba(6,78,59,.35) 100%);
+    box-shadow:inset 0 0 90px rgba(250,204,21,.75);
+    animation:epicFadeSlow 1.35s cubic-bezier(.16,.84,.44,1) forwards;
   }
-  @keyframes flashAlarm{
-    0%{opacity:0}
-    14%{opacity:1}
-    32%{opacity:.35}
-    48%{opacity:.95}
-    100%{opacity:0}
+  /* SR 级：全屏暗夜紫晶雷霆天幕（1.65秒） */
+  .epic-backdrop.tier-sr{
+    background:
+      radial-gradient(circle at 50% 45%, rgba(216,180,254,.68) 0%, rgba(147,51,234,.52) 44%, rgba(88,28,135,.58) 78%, rgba(30,10,60,.75) 100%);
+    box-shadow:inset 0 0 120px rgba(192,132,252,.9);
+    animation:epicFadeSlow 1.65s cubic-bezier(.16,.84,.44,1) forwards;
   }
-  .fx-shockwave{
-    position:fixed;width:24px;height:24px;border-radius:50%;
-    transform:translate(-50%,-50%);pointer-events:none;
-    border:4px solid #F2B84B;
-    box-shadow:0 0 24px rgba(242,184,75,.85), inset 0 0 12px rgba(61,139,104,.6);
-    animation:shockExpand .65s cubic-bezier(.12,.8,.32,1) forwards;
+  /* SSR 级：荣耀典藏·九天金龙七彩日冕天幕（2.2秒） */
+  .epic-backdrop.tier-ssr{
+    background:
+      radial-gradient(circle at 50% 46%, rgba(255,255,255,.88) 0%, rgba(253,224,71,.72) 26%, rgba(245,158,11,.56) 52%, rgba(168,85,247,.46) 76%, rgba(16,185,129,.52) 100%);
+    box-shadow:inset 0 0 150px rgba(253,224,71,.95);
+    animation:epicSsrPulse 2.2s cubic-bezier(.16,.84,.44,1) forwards;
   }
-  .fx-shockwave.loss{
-    border-color:#DC3522;
-    box-shadow:0 0 26px rgba(220,53,34,.9);
+  /* 破冰逆转：冰蓝碎裂转烈日破晓（1.6秒） */
+  .epic-backdrop.tier-ice{
+    background:
+      radial-gradient(circle at 50% 45%, rgba(255,255,255,.92) 0%, rgba(56,189,248,.62) 38%, rgba(250,204,21,.48) 72%, rgba(14,116,144,.55) 100%);
+    box-shadow:inset 0 0 120px rgba(125,211,252,.95);
+    animation:epicFadeSlow 1.6s cubic-bezier(.16,.84,.44,1) forwards;
   }
-  @keyframes shockExpand{
-    0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}
-    100%{opacity:0;transform:translate(-50%,-50%) scale(8.5)}
+  /* 负反馈：猩红深渊重击（1.45秒） */
+  .epic-backdrop.tier-loss{
+    background:
+      radial-gradient(circle at 50% 50%, rgba(239,68,68,.55) 0%, rgba(185,28,28,.68) 55%, rgba(69,10,10,.88) 100%);
+    box-shadow:inset 0 0 130px rgba(220,38,38,.95);
+    animation:epicLossAlarm 1.45s ease-out forwards;
+  }
+  /* 负反馈 3连败以上：深渊狱火（1.8秒） */
+  .epic-backdrop.tier-abyss{
+    background:
+      radial-gradient(circle at 50% 50%, rgba(220,38,38,.68) 0%, rgba(127,29,29,.82) 52%, rgba(10,5,5,.95) 100%);
+    box-shadow:inset 0 0 160px rgba(239,68,68,1);
+    animation:epicLossAlarm 1.8s ease-out forwards;
   }
 
-  .fx-layer{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
-  .fx-toast{
-    position:fixed;transform:translate(-50%,-100%);
-    padding:8px 16px;border-radius:999px;
-    font-size:13.5px;font-weight:900;letter-spacing:.02em;white-space:nowrap;
-    box-shadow:0 10px 26px -4px rgba(0,0,0,.28);
-    animation:fxFloatUp 1.05s cubic-bezier(.16,.84,.44,1) forwards;
+  @keyframes epicFadeSlow{
+    0%{opacity:0}
+    12%{opacity:1}
+    68%{opacity:.82}
+    100%{opacity:0}
   }
-  .fx-toast.ok{
-    background:linear-gradient(135deg,#1F6E4B 0%,#3D8B68 50%,#E59A24 100%);
-    color:#FFF;border:1.5px solid #FFE29A;
+  @keyframes epicSsrPulse{
+    0%{opacity:0}
+    10%{opacity:1}
+    32%{opacity:.85}
+    46%{opacity:1}
+    75%{opacity:.86}
+    100%{opacity:0}
   }
-  .fx-toast.loss{
-    background:linear-gradient(135deg,#7A160C 0%,#C23824 100%);
-    color:#FFF;border:1.5px solid #FF9E8A;
+  @keyframes epicLossAlarm{
+    0%{opacity:0}
+    10%{opacity:1}
+    24%{opacity:.55}
+    38%{opacity:1}
+    72%{opacity:.78}
+    100%{opacity:0}
   }
-  .fx-toast.luck{background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold-hi)}
-  @keyframes fxFloatUp{
-    0%{opacity:0;transform:translate(-50%,-40%) scale(.75)}
-    18%{opacity:1;transform:translate(-50%,-118%) scale(1.08)}
-    82%{opacity:1;transform:translate(-50%,-168%) scale(1)}
-    100%{opacity:0;transform:translate(-50%,-200%) scale(.95)}
+
+  /* 全屏旋转神圣日冕光轮（SSR / 5连胜专用） */
+  .epic-sunburst{
+    position:fixed;left:50%;top:46%;width:150vmax;height:150vmax;
+    transform:translate(-50%,-50%);
+    background:repeating-conic-gradient(
+      from 0deg,
+      rgba(253,224,71,.38) 0deg 10deg,
+      transparent 10deg 20deg
+    );
+    border-radius:50%;
+    animation:sunburstSpin 2.2s linear forwards;
   }
-  .fx-particle{
-    position:fixed;width:9px;height:9px;border-radius:2px;
-    animation:fxBurst .88s cubic-bezier(.12,.8,.32,1) forwards;
+  @keyframes sunburstSpin{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(0deg)}
+    15%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(25deg)}
+    80%{opacity:.9;transform:translate(-50%,-50%) scale(1.08) rotate(115deg)}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotate(150deg)}
   }
-  @keyframes fxBurst{
-    0%{opacity:1;transform:translate(0,0) scale(1.15) rotate(0deg)}
-    100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.25) rotate(var(--rot))}
+
+  /* 全屏巨型一刀斩剑气（覆盖全屏对角线） */
+  .epic-slash{
+    position:fixed;left:50%;top:48%;width:165vmax;height:28px;
+    transform:translate(-50%,-50%) rotate(-28deg) scaleX(0);
+    background:linear-gradient(90deg, transparent 0%, #991B1B 12%, #EF4444 35%, #FFFFFF 50%, #EF4444 65%, #991B1B 88%, transparent 100%);
+    box-shadow:0 0 36px #EF4444, 0 0 72px #DC2626, 0 0 110px #7F1D1D;
+    border-radius:999px;
+    animation:epicSlashCut 1.15s cubic-bezier(.1,.9,.22,1) forwards;
+  }
+  .epic-slash.cross-2{
+    transform:translate(-50%,-50%) rotate(28deg) scaleX(0);
+    animation:epicSlashCut2 1.25s cubic-bezier(.1,.9,.22,1) .12s forwards;
+  }
+  @keyframes epicSlashCut{
+    0%{opacity:1;transform:translate(-50%,-50%) rotate(-28deg) scaleX(.05) scaleY(2.2)}
+    18%{opacity:1;transform:translate(-50%,-50%) rotate(-28deg) scaleX(1.05) scaleY(1.3)}
+    65%{opacity:.85;transform:translate(-50%,-50%) rotate(-28deg) scaleX(1.08) scaleY(.75)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(-28deg) scaleX(1.15) scaleY(.05)}
+  }
+  @keyframes epicSlashCut2{
+    0%{opacity:1;transform:translate(-50%,-50%) rotate(28deg) scaleX(.05) scaleY(2.2)}
+    18%{opacity:1;transform:translate(-50%,-50%) rotate(28deg) scaleX(1.05) scaleY(1.3)}
+    65%{opacity:.85;transform:translate(-50%,-50%) rotate(28deg) scaleX(1.08) scaleY(.75)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(28deg) scaleX(1.15) scaleY(.05)}
+  }
+
+  /* SR 级全屏三道紫晶雷霆闪电 */
+  .epic-lightning{
+    position:fixed;top:0;bottom:0;width:6px;
+    background:linear-gradient(180deg, transparent, #F3E8FF 20%, #FFFFFF 50%, #C084FC 80%, transparent);
+    box-shadow:0 0 28px #A855F7, 0 0 60px #7E22CE;
+    animation:lightningFlash 1.2s ease-out forwards;
+  }
+  @keyframes lightningFlash{
+    0%{opacity:0;transform:scaleY(.2)}
+    10%{opacity:1;transform:scaleY(1.05) skewX(-12deg)}
+    22%{opacity:.3}
+    34%{opacity:1;transform:scaleY(1) skewX(8deg)}
+    75%{opacity:.6}
+    100%{opacity:0}
+  }
+
+  /* 屏幕中央宏大典藏神圣印章（清晰停留 1.4s ~ 2.1s） */
+  .epic-emblem-banner{
+    position:fixed;left:50%;top:43%;transform:translate(-50%,-50%) scale(.5);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:18px 34px;border-radius:26px;
+    text-align:center;white-space:nowrap;
+    box-shadow:0 24px 64px -8px rgba(0,0,0,.55);
+    animation:emblemHeroShow 1.5s cubic-bezier(.16,.84,.44,1) forwards;
+  }
+  .epic-emblem-banner.ssr{
+    animation-duration:2.15s;
+    background:linear-gradient(135deg, #451A03 0%, #B45309 35%, #F59E0B 68%, #065F46 100%);
+    border:3px solid #FEF08A;
+    box-shadow:0 0 60px rgba(250,204,21,.95), 0 24px 70px rgba(0,0,0,.65);
+  }
+  .epic-emblem-banner.sr{
+    animation-duration:1.65s;
+    background:linear-gradient(135deg, #2E1065 0%, #6B21A8 50%, #A855F7 100%);
+    border:3px solid #F3E8FF;
+    box-shadow:0 0 50px rgba(168,85,247,.9), 0 20px 60px rgba(0,0,0,.6);
+  }
+  .epic-emblem-banner.r{
+    animation-duration:1.35s;
+    background:linear-gradient(135deg, #064E3B 0%, #15803D 55%, #22C55E 100%);
+    border:2.5px solid #FEF08A;
+    box-shadow:0 0 40px rgba(34,197,94,.8), 0 18px 50px rgba(0,0,0,.5);
+  }
+  .epic-emblem-banner.ice{
+    animation-duration:1.6s;
+    background:linear-gradient(135deg, #0C4A6E 0%, #0284C7 55%, #F59E0B 100%);
+    border:3px solid #E0F2FE;
+    box-shadow:0 0 52px rgba(56,189,248,.95), 0 20px 60px rgba(0,0,0,.55);
+  }
+  .epic-emblem-banner.loss{
+    animation-duration:1.45s;
+    background:linear-gradient(135deg, #1F0707 0%, #7F1D1D 55%, #DC2626 100%);
+    border:3px solid #FCA5A5;
+    box-shadow:0 0 55px rgba(220,38,38,.95), 0 20px 60px rgba(0,0,0,.7);
+  }
+  .epic-emblem-tier{
+    font-size:clamp(26px, 6.5vw, 44px);font-weight:950;letter-spacing:.12em;
+    color:#FFF;text-shadow:0 3px 12px rgba(0,0,0,.55);
+  }
+  .epic-emblem-banner.ssr .epic-emblem-tier{
+    background:linear-gradient(180deg, #FFFFFF 0%, #FEF08A 55%, #F59E0B 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.65));
+  }
+  .epic-emblem-hp{
+    font-size:clamp(18px, 4.5vw, 26px);font-weight:900;letter-spacing:.08em;
+    color:#FEF08A;
+  }
+  .epic-emblem-banner.loss .epic-emblem-hp{color:#FECACA}
+
+  @keyframes emblemHeroShow{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+    14%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+    24%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    78%{opacity:1;transform:translate(-50%,-52%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-62%) scale(.94)}
+  }
+
+  /* 魂游 0 血黑红全屏横幅 */
+  .soul-died-banner{
+    position:fixed;left:0;right:0;top:58%;transform:translateY(-50%);
+    padding:24px 16px;text-align:center;pointer-events:none;
+    background:linear-gradient(180deg, transparent 0%, rgba(10,8,8,.92) 20%, rgba(10,8,8,.96) 80%, transparent 100%);
+    border-top:1.5px solid rgba(220,38,38,.65);
+    border-bottom:1.5px solid rgba(220,38,38,.65);
+    animation:diedFade 1.85s ease-out forwards;
+  }
+  .soul-died-title{
+    font-size:clamp(32px,7.5vw,56px);font-weight:950;letter-spacing:.24em;
+    color:#EF4444;text-shadow:0 0 28px rgba(239,68,68,.95), 0 3px 6px #000;
+  }
+  .soul-died-sub{
+    margin-top:6px;font-size:14px;font-weight:850;letter-spacing:.16em;color:#F3E5CE;
+  }
+  @keyframes diedFade{
+    0%{opacity:0;transform:translateY(-50%) scale(.9)}
+    16%{opacity:1;transform:translateY(-50%) scale(1.02)}
+    80%{opacity:1;transform:translateY(-50%) scale(1)}
+    100%{opacity:0;transform:translateY(-50%) scale(1.04)}
   }
 
   /* ---------- 顶部欢迎与同步栏 ---------- */
   .topbar{
     display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
-    margin-bottom:16px;
+    margin-bottom:14px;
   }
   .brand{display:flex;flex-direction:column;gap:5px}
   .badge{
@@ -1180,7 +1504,8 @@
     .notes-sidebar.collapsed .note-search-hits{display:none}
   }
   @media (max-width:640px){
-    .page{padding:18px 14px 84px}
+    .page{padding:14px 14px 84px}
+    .soul-hud{padding:10px 12px;gap:10px}
     .sticky-nav-wrap{width:100%}
     .view-tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}
     .view-tab{text-align:center;padding:8px 10px}
@@ -1199,10 +1524,51 @@
 </head>
 <body>
 
-<div class="screen-flash" id="screenFlash" aria-hidden="true"></div>
-<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+<!-- 全屏典藏级视听特效舞台 -->
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<div class="epic-stage" id="epicStage" aria-hidden="true"></div>
 
-<div class="page">
+<!-- 下滑自动浮现：悬浮灵动血条胶囊（随时随地打勾打叉实时看见血条变化！） -->
+<div class="floating-soul-pill" id="floatingSoulPill" role="status" aria-label="悬浮生命值条">
+  <span class="fsp-icon">⚔</span>
+  <div class="fsp-track">
+    <div class="fsp-ghost" id="fspGhost" style="width:100%"></div>
+    <div class="fsp-fill" id="fspFill" style="width:100%"></div>
+  </div>
+  <span class="fsp-num" id="fspNum">10/10</span>
+  <span class="fsp-delta" id="fspDelta" hidden>+1</span>
+</div>
+
+<div class="page" id="mainPage">
+
+  <!-- 魂游硬核血量 HUD 状态栏（每日不重置 · 永久延续） -->
+  <section class="soul-hud" id="soulHud" aria-label="魂游生命值状态栏">
+    <div class="soul-hp-main">
+      <div class="soul-emblem" title="意志血条：遵守有效 +1 HP，食言踩坑 -2 HP，每日零点不重置">⚔</div>
+      <div class="soul-bar-col">
+        <div class="soul-bar-top">
+          <span class="soul-label">
+            <span>意志生命值</span>
+            <span class="soul-streak-pill" id="soulStreakPill" hidden>连胜 0</span>
+          </span>
+          <span class="soul-hp-num" id="soulHpNum">10 / 10 HP</span>
+        </div>
+        <div class="soul-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" id="soulTrack">
+          <div class="soul-ghost" id="soulGhost" style="width:100%"></div>
+          <div class="soul-fill" id="soulFill" style="width:100%"></div>
+          <div class="soul-ticks" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="soul-tools">
+      <button type="button" class="soul-btn" id="testVibOkBtn" title="预览典藏级正反馈特效与低音炮震感">✨ 试看典藏爽感</button>
+      <button type="button" class="soul-btn" id="testVibLossBtn" title="预览全屏一刀斩与重锤震感">⚔ 试看一刀斩</button>
+      <button type="button" class="soul-btn" id="vibHelpBtn" title="为什么本地HTML无法震动及开启指南">?</button>
+    </div>
+  </section>
 
   <header class="topbar">
     <div class="brand">
@@ -1417,7 +1783,7 @@
       <div class="io-hub-grid">
         <button type="button" class="io-hub-card primary" id="hubExportHtmlBtn">
           <span class="io-card-name">💾 下载全量备份 HTML</span>
-          <span class="io-card-desc">生成包含全部卡片、统计与笔记的独立 HTML 网页文件，最安全</span>
+          <span class="io-card-desc">生成包含全部卡片、血量状态、统计与笔记的独立 HTML 网页文件</span>
         </button>
         <button type="button" class="io-hub-card ai" id="hubCopyHypoAiBtn">
           <span class="io-card-name">✨ 一键复制假设给 AI</span>
@@ -1448,7 +1814,6 @@
       <button id="bmClose" aria-label="关闭">✕</button>
     </div>
 
-    <!-- 步骤 1：粘贴 AI 输出的 JSON -->
     <div class="batch-step" id="batchStepPaste">
       <div class="file-drop-zone">
         <div style="font-size:12.5px;color:var(--sage-hi);line-height:1.5;flex:1;min-width:200px">
@@ -1467,7 +1832,6 @@
       </div>
     </div>
 
-    <!-- 步骤 2：逐张验收、防重预警与微调 -->
     <div class="batch-step" id="batchStepReview" hidden>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px">
         <span style="font-size:13px;font-weight:750;color:var(--sage-hi)" id="bmReviewSummary">共解析出 0 张卡片，请验收微调后生成：</span>
@@ -1528,7 +1892,6 @@
     <label class="fl">2. 触发场景（越具体越好：你在什么情况下会用到它？）
       <input type="text" id="hmScene" placeholder="例：吃饺子防止肚子不舒服 / 女生问「你会想我吗？」" autocomplete="off">
     </label>
-    <!-- 实时相似历史场景防重雷达 -->
     <div class="dup-radar" id="hmDupRadar" hidden>
       <div class="dup-radar-head">
         <span>📡 防重雷达 · 发现相似历史场景（防止重复建卡）</span>
@@ -1608,7 +1971,7 @@
     <label class="fl">GitHub Token（只需勾选 gist 权限）
       <input type="password" id="smToken" placeholder="粘贴你的 ghp_... 密钥" autocomplete="off">
     </label>
-    <p class="mhint">首次连接会自动读取你原有 Gist 中的全部历史数据并升级为「分体增量存储」（假设、笔记文字、图片各自独立同步），手机与电脑条目级合并，永不丢数据、绝不封号。</p>
+    <p class="mhint">首次连接会自动读取你原有 Gist 中的全部历史数据并升级为「分体增量存储」（假设与血量、笔记文字、图片各自独立同步），手机与电脑按最新时间戳合并，永不丢数据、绝不封号。</p>
     <div id="splitMonitorBox" hidden style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card-soft);border:1px solid var(--line);font-size:12.5px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <strong style="color:var(--ink)">📊 云端分体文件实时体积监控</strong>
@@ -1670,7 +2033,7 @@
       <button type="button" class="btn-soft primary" id="imPickFileBtn">📂 选择本地文件 (.html / .json)</button>
     </div>
     <label class="fl">方式二：或把旧版导出的 JSON / 备份文本粘贴到下面：
-      <textarea id="imInput" placeholder='支持自动识别并合并旧版 hypotheses 与 notes 数据'></textarea>
+      <textarea id="imInput" placeholder='支持自动识别并合并旧版 hypotheses、血量状态与 notes 数据'></textarea>
     </label>
     <div class="sync-msg" id="imMsg" hidden></div>
     <div class="mfoot">
@@ -1774,138 +2137,542 @@
   } catch(e){}
 
   // =========================================================
-  // 2. 本地零流量情绪反馈特效引擎（强震动 + 合成音效 + 神经闪屏）
+  // 2. 魂游硬核血量系统（10/10 HP · 每日不重置 · 顶部主栏+下滑悬浮灵动胶囊）
   // =========================================================
-  var fxLayer = document.getElementById("fxLayer");
-  var screenFlash = document.getElementById("screenFlash");
+  var HP_KEY = "jibengong.hpState.v1";
+  var DEFAULT_MAX_HP = 10;
+
+  function loadHpState(){
+    try {
+      var raw = localStorage.getItem(HP_KEY);
+      if (raw){
+        var p = JSON.parse(raw);
+        if (p && typeof p.hp === "number"){
+          return {
+            hp: Math.max(0, Math.min(DEFAULT_MAX_HP, Math.round(p.hp))),
+            maxHp: DEFAULT_MAX_HP,
+            streak: Math.max(0, parseInt(p.streak, 10) || 0),
+            lossStreak: Math.max(0, parseInt(p.lossStreak, 10) || 0),
+            updatedAt: Number(p.updatedAt) || Date.now()
+          };
+        }
+      }
+    } catch(e){}
+    if (EMBEDDED && EMBEDDED.hpState && typeof EMBEDDED.hpState.hp === "number"){
+      var ep = EMBEDDED.hpState;
+      var restored = {
+        hp: Math.max(0, Math.min(DEFAULT_MAX_HP, Math.round(ep.hp))),
+        maxHp: DEFAULT_MAX_HP,
+        streak: Math.max(0, parseInt(ep.streak, 10) || 0),
+        lossStreak: Math.max(0, parseInt(ep.lossStreak, 10) || 0),
+        updatedAt: Number(ep.updatedAt) || Date.now()
+      };
+      try { localStorage.setItem(HP_KEY, JSON.stringify(restored)); } catch(e){}
+      return restored;
+    }
+    return { hp: DEFAULT_MAX_HP, maxHp: DEFAULT_MAX_HP, streak: 0, lossStreak: 0, updatedAt: 0 };
+  }
+
+  var hpState = loadHpState();
+
+  function saveHpState(skipSync, deltaHint){
+    try { localStorage.setItem(HP_KEY, JSON.stringify(hpState)); } catch(e){}
+    renderSoulHud(deltaHint);
+    if (!skipSync){
+      touchLocal();
+      schedulePush();
+    }
+  }
+
+  var soulHud = document.getElementById("soulHud");
+  var soulHpNum = document.getElementById("soulHpNum");
+  var soulGhost = document.getElementById("soulGhost");
+  var soulFill = document.getElementById("soulFill");
+  var soulTrack = document.getElementById("soulTrack");
+  var soulStreakPill = document.getElementById("soulStreakPill");
+
+  var floatingSoulPill = document.getElementById("floatingSoulPill");
+  var fspGhost = document.getElementById("fspGhost");
+  var fspFill = document.getElementById("fspFill");
+  var fspNum = document.getElementById("fspNum");
+  var fspDelta = document.getElementById("fspDelta");
+  var fspTempRevealTimer = null;
+
+  function updateFloatingPillVisibility(forcePulseClass){
+    if (!floatingSoulPill) return;
+    var hudBottom = soulHud ? soulHud.getBoundingClientRect().bottom : 0;
+    var isScrolledPast = hudBottom < 12;
+
+    if (forcePulseClass){
+      floatingSoulPill.classList.add("visible");
+      floatingSoulPill.classList.remove("pulse-ok", "pulse-loss");
+      void floatingSoulPill.offsetWidth;
+      floatingSoulPill.classList.add(forcePulseClass);
+      if (fspTempRevealTimer) clearTimeout(fspTempRevealTimer);
+      fspTempRevealTimer = setTimeout(function(){
+        floatingSoulPill.classList.remove("pulse-ok", "pulse-loss");
+        if (fspDelta) fspDelta.hidden = true;
+        var curBottom = soulHud ? soulHud.getBoundingClientRect().bottom : 0;
+        if (curBottom >= 12){
+          floatingSoulPill.classList.remove("visible");
+        }
+      }, 1900);
+    } else {
+      floatingSoulPill.classList.toggle("visible", isScrolledPast);
+    }
+  }
+
+  window.addEventListener("scroll", function(){
+    updateFloatingPillVisibility(null);
+  }, { passive: true });
+
+  function renderSoulHud(deltaHint){
+    var pct = Math.max(0, Math.min(100, (hpState.hp / hpState.maxHp) * 100));
+    if (soulHpNum) soulHpNum.textContent = hpState.hp + " / " + hpState.maxHp + " HP";
+    if (soulFill) soulFill.style.width = pct + "%";
+    if (soulGhost) soulGhost.style.width = pct + "%";
+    if (soulTrack) soulTrack.setAttribute("aria-valuenow", String(hpState.hp));
+
+    if (fspNum) fspNum.textContent = hpState.hp + "/" + hpState.maxHp;
+    if (fspFill) fspFill.style.width = pct + "%";
+    if (fspGhost) fspGhost.style.width = pct + "%";
+
+    var isDanger = hpState.hp <= 3;
+    if (soulHud) soulHud.classList.toggle("danger", isDanger);
+    if (floatingSoulPill) floatingSoulPill.classList.toggle("danger", isDanger);
+
+    document.body.classList.toggle("low-hp-edge", hpState.hp > 0 && hpState.hp <= 3);
+    document.body.classList.toggle("zero-hp-edge", hpState.hp === 0);
+    document.body.classList.toggle("streak-aura-edge", hpState.streak >= 3 && hpState.hp > 3);
+
+    if (soulStreakPill){
+      if (hpState.streak >= 2){
+        soulStreakPill.hidden = false;
+        soulStreakPill.className = "soul-streak-pill";
+        soulStreakPill.textContent = "🔥 连胜 " + hpState.streak;
+      } else if (hpState.lossStreak >= 2){
+        soulStreakPill.hidden = false;
+        soulStreakPill.className = "soul-streak-pill loss";
+        soulStreakPill.textContent = "💀 连挫 " + hpState.lossStreak;
+      } else {
+        soulStreakPill.hidden = true;
+      }
+    }
+
+    if (typeof deltaHint === "number" && deltaHint !== 0){
+      if (fspDelta){
+        fspDelta.hidden = false;
+        fspDelta.className = "fsp-delta " + (deltaHint > 0 ? "up" : "down");
+        fspDelta.textContent = (deltaHint > 0 ? "+" : "") + deltaHint + " HP";
+      }
+      updateFloatingPillVisibility(deltaHint > 0 ? "pulse-ok" : "pulse-loss");
+    }
+  }
+
+  // =========================================================
+  // 2.1 全屏典藏级宏大视听引擎（Canvas 满屏烟花粒子 + 全屏光幕 + 重低音震荡）
+  // =========================================================
+  var epicStage = document.getElementById("epicStage");
+  var fxCanvas = document.getElementById("fxCanvas");
+  var mainPage = document.getElementById("mainPage");
+  var fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
+  var canvasParticles = [];
+  var canvasAnimId = null;
   var audioCtx = null;
 
-  function playSynthFx(kind){
+  function resizeFxCanvas(){
+    if (!fxCanvas) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = window.innerWidth * dpr;
+    fxCanvas.height = window.innerHeight * dpr;
+    if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeFxCanvas();
+  window.addEventListener("resize", resizeFxCanvas);
+
+  function startParticleLoop(){
+    if (canvasAnimId || !fxCtx) return;
+    function tick(){
+      fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (var i = canvasParticles.length - 1; i >= 0; i--){
+        var p = canvasParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.985;
+        p.rot += p.vrot;
+        p.life -= p.decay;
+        if (p.life <= 0){
+          canvasParticles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        fxCtx.shadowColor = p.color;
+        fxCtx.shadowBlur = p.glow || 10;
+        if (p.shape === "star"){
+          fxCtx.beginPath();
+          for (var s = 0; s < 5; s++){
+            var a1 = (s * 72 - 90) * Math.PI / 180;
+            var a2 = (s * 72 - 54) * Math.PI / 180;
+            fxCtx.lineTo(Math.cos(a1) * p.size, Math.sin(a1) * p.size);
+            fxCtx.lineTo(Math.cos(a2) * (p.size * 0.45), Math.sin(a2) * (p.size * 0.45));
+          }
+          fxCtx.closePath();
+          fxCtx.fill();
+        } else if (p.shape === "ring"){
+          fxCtx.strokeStyle = p.color;
+          fxCtx.lineWidth = 3;
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+          fxCtx.stroke();
+        } else {
+          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        }
+        fxCtx.restore();
+      }
+      if (canvasParticles.length > 0){
+        canvasAnimId = requestAnimationFrame(tick);
+      } else {
+        canvasAnimId = null;
+        fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+    }
+    canvasAnimId = requestAnimationFrame(tick);
+  }
+
+  function emitEpicParticles(opts){
+    var cx = opts.cx != null ? opts.cx : window.innerWidth / 2;
+    var cy = opts.cy != null ? opts.cy : window.innerHeight * 0.46;
+    var count = opts.count || 60;
+    var colors = opts.colors || ["#FACC15", "#22C55E"];
+    var speedMax = opts.speed || 16;
+    var sizeMax = opts.size || 10;
+    var decay = opts.decay || 0.011;
+    var shapes = opts.shapes || ["star", "rect"];
+
+    for (var i = 0; i < count; i++){
+      var angle = Math.random() * Math.PI * 2;
+      var spd = 2.5 + Math.random() * speedMax;
+      canvasParticles.push({
+        x: cx + (Math.random() - 0.5) * 40,
+        y: cy + (Math.random() - 0.5) * 40,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - (opts.lift || 4.5),
+        gravity: opts.gravity != null ? opts.gravity : 0.22,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.22,
+        size: 5 + Math.random() * sizeMax,
+        color: colors[i % colors.length],
+        shape: shapes[i % shapes.length],
+        glow: opts.glow || 12,
+        life: 1.0 + Math.random() * 0.25,
+        decay: decay * (0.85 + Math.random() * 0.3)
+      });
+    }
+    startParticleLoop();
+  }
+
+  function ensureAudioCtx(){
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
+      if (!AC) return null;
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      var now = audioCtx.currentTime;
+      return audioCtx;
+    } catch(e){ return null; }
+  }
 
-      if (kind === "ok"){
-        var freqs = [523.25, 659.25, 783.99, 1046.5];
-        freqs.forEach(function(f, idx){
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = idx === 3 ? "triangle" : "sine";
-          var t0 = now + idx * 0.055;
-          osc.frequency.setValueAtTime(f, t0);
-          osc.frequency.exponentialRampToValueAtTime(f * 1.03, t0 + 0.16);
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(0.16, t0 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.26);
-        });
-      } else if (kind === "loss"){
-        [0, 0.16].forEach(function(offset){
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = "sawtooth";
-          var t0 = now + offset;
-          osc.frequency.setValueAtTime(165, t0);
-          osc.frequency.exponentialRampToValueAtTime(58, t0 + 0.14);
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(0.22, t0 + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.16);
-        });
+  function fireHeavyHaptics(pattern){
+    try {
+      if (navigator.vibrate){
+        navigator.vibrate(0);
+        navigator.vibrate(pattern);
       }
     } catch(e){}
   }
 
-  function triggerScreenFlash(type){
-    if (!screenFlash) return;
-    screenFlash.className = "screen-flash";
-    void screenFlash.offsetWidth;
-    screenFlash.className = "screen-flash " + type;
+  function playGrandSynth(mode){
+    var ctx = ensureAudioCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+
+    function subBassBoom(t0, f1, f2, dur, peak){
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f1, t0);
+      osc.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.linearRampToValueAtTime(peak, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    }
+
+    if (mode === "ssr"){
+      // 荣耀典藏交响号角 + 三重低音炮震荡
+      subBassBoom(now, 110, 42, 0.28, 0.55);
+      subBassBoom(now + 0.22, 130, 46, 0.32, 0.6);
+      subBassBoom(now + 0.46, 150, 50, 0.45, 0.68);
+      var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0, 2637.0];
+      notes.forEach(function(freq, idx){
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = idx % 2 === 0 ? "triangle" : "sine";
+        var t0 = now + idx * 0.065;
+        osc.frequency.setValueAtTime(freq, t0);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, t0 + 0.45);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.24, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.55);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.58);
+      });
+    } else if (mode === "sr" || mode === "ice"){
+      // SR 史诗雷霆 / 破冰重音
+      subBassBoom(now, 105, 44, 0.24, 0.5);
+      subBassBoom(now + 0.18, 125, 48, 0.3, 0.55);
+      var freqs = mode === "ice" ? [392.0, 523.25, 659.25, 1046.5, 1567.98] : [587.33, 739.99, 880.0, 1174.66, 1760.0];
+      freqs.forEach(function(freq, idx){
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = "triangle";
+        var t0 = now + idx * 0.06;
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.22, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.45);
+      });
+    } else if (mode === "r"){
+      // R 级饱满圣光和弦
+      subBassBoom(now, 96, 46, 0.22, 0.45);
+      [523.25, 659.25, 783.99, 1046.5].forEach(function(freq, idx){
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = "sine";
+        var t0 = now + idx * 0.055;
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.2, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.38);
+      });
+    } else if (mode === "loss"){
+      // 负反馈一刀斩 + 三连深渊重锤
+      [0, 0.16, 0.34].forEach(function(offset, idx){
+        var t0 = now + offset;
+        subBassBoom(t0, 120 - idx * 14, 38, 0.26, 0.65);
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(190 - idx * 25, t0);
+        osc.frequency.exponentialRampToValueAtTime(42, t0 + 0.22);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.28, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.26);
+      });
+    }
   }
 
-  function triggerVibrate(pattern){
-    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){}
+  function triggerScreenQuake(){
+    if (!mainPage) return;
+    mainPage.classList.remove("screen-quake");
+    void mainPage.offsetWidth;
+    mainPage.classList.add("screen-quake");
+    setTimeout(function(){ mainPage.classList.remove("screen-quake"); }, 600);
   }
 
-  function spawnFxFeedback(anchorEl, kind, text){
-    if (!anchorEl) return;
-    var rect = anchorEl.getBoundingClientRect();
+  function spawnStageNode(tag, cls, html, ttlMs){
+    if (!epicStage) return null;
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (html) el.innerHTML = html;
+    epicStage.appendChild(el);
+    setTimeout(function(){ if (el.parentNode) el.remove(); }, ttlMs);
+    return el;
+  }
+
+  // 触发典藏级全屏正反馈（高概率暴击 + 连胜递增 + 破冰逆转 · 持续 1.35s ~ 2.2s）
+  function triggerPositiveSensory(anchorEl, prevLossStreak, curStreak, forceTier){
+    var rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
     var cx = rect.left + rect.width / 2;
     var cy = rect.top + rect.height / 2;
 
-    var toast = document.createElement("div");
-    toast.className = "fx-toast " + kind;
-    toast.textContent = text;
-    toast.style.left = Math.max(110, Math.min(window.innerWidth - 110, cx)) + "px";
-    toast.style.top = Math.max(52, rect.top - 8) + "px";
-    fxLayer.appendChild(toast);
-    setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 1100);
+    // 高爆率设置：SSR 22%，SR 33%，R 45%（点两三下就能出典藏/史诗大奖）
+    var roll = Math.random();
+    var tier = forceTier || (roll < 0.22 ? "ssr" : (roll < 0.55 ? "sr" : "r"));
+    var isIceBreak = prevLossStreak >= 3 && !forceTier;
+    var streakSuffix = curStreak >= 2 ? (" · " + curStreak + " 连胜") : "";
 
-    if (kind === "ok"){
-      triggerVibrate([35, 30, 85]);
-      playSynthFx("ok");
-      triggerScreenFlash("reward");
-
-      var wave = document.createElement("span");
-      wave.className = "fx-shockwave";
-      wave.style.left = cx + "px";
-      wave.style.top = cy + "px";
-      fxLayer.appendChild(wave);
-      setTimeout(function(){ if (wave.parentNode) wave.remove(); }, 700);
-
-      var colors = ["#3D8B68", "#F2B84B", "#E59A24", "#2ECC71", "#FF9F43", "#FFD700"];
-      for (var i = 0; i < 22; i++){
-        var p = document.createElement("span");
-        p.className = "fx-particle";
-        var angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.35;
-        var dist = 48 + Math.random() * 78;
-        p.style.left = cx + "px";
-        p.style.top = cy + "px";
-        p.style.background = colors[i % colors.length];
-        p.style.borderRadius = (i % 2 === 0) ? "50%" : "2px";
-        p.style.setProperty("--tx", Math.round(Math.cos(angle) * dist) + "px");
-        p.style.setProperty("--ty", Math.round(Math.sin(angle) * dist - 30) + "px");
-        p.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 540) + "deg");
-        fxLayer.appendChild(p);
-        (function(el){ setTimeout(function(){ if (el.parentNode) el.remove(); }, 920); })(p);
-      }
-    } else if (kind === "loss"){
-      triggerVibrate([130, 55, 160, 55, 220]);
-      playSynthFx("loss");
-      triggerScreenFlash("alarm");
-
-      var lwave = document.createElement("span");
-      lwave.className = "fx-shockwave loss";
-      lwave.style.left = cx + "px";
-      lwave.style.top = cy + "px";
-      fxLayer.appendChild(lwave);
-      setTimeout(function(){ if (lwave.parentNode) lwave.remove(); }, 700);
-
-      var shards = ["#C23824", "#7A160C", "#E74C3C", "#2C1810"];
-      for (var j = 0; j < 14; j++){
-        var s = document.createElement("span");
-        s.className = "fx-particle";
-        var ang = (Math.PI * 2 * j) / 14 + (Math.random() - 0.5) * 0.4;
-        var dst = 36 + Math.random() * 55;
-        s.style.left = cx + "px";
-        s.style.top = cy + "px";
-        s.style.background = shards[j % shards.length];
-        s.style.setProperty("--tx", Math.round(Math.cos(ang) * dst) + "px");
-        s.style.setProperty("--ty", Math.round(Math.sin(ang) * dst + 24) + "px");
-        s.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 420) + "deg");
-        fxLayer.appendChild(s);
-        (function(el){ setTimeout(function(){ if (el.parentNode) el.remove(); }, 900); })(s);
-      }
+    if (tier === "ssr"){
+      // 【荣耀典藏 · SSR 传说降临】持续 2.2 秒，全屏日冕光轮 + 150颗七彩金星烟花 + 全屏震动
+      fireHeavyHaptics([120, 40, 160, 40, 220, 50, 380]);
+      playGrandSynth("ssr");
+      triggerScreenQuake();
+      spawnStageNode("div", "epic-backdrop tier-ssr", "", 2250);
+      spawnStageNode("div", "epic-sunburst", "", 2250);
+      spawnStageNode("div", "epic-emblem-banner ssr",
+        '<div class="epic-emblem-tier">👑 SSR 荣耀典藏</div>' +
+        '<div class="epic-emblem-hp">+1 HP' + esc(streakSuffix) + '</div>',
+        2200
+      );
+      emitEpicParticles({
+        cx: cx, cy: cy, count: 95,
+        colors: ["#FEF08A", "#F59E0B", "#10B981", "#A855F7", "#F43F5E", "#38BDF8"],
+        speed: 19, size: 13, decay: 0.0085, shapes: ["star", "ring", "rect"], glow: 18
+      });
+      setTimeout(function(){
+        emitEpicParticles({
+          cx: window.innerWidth / 2, cy: window.innerHeight * 0.38, count: 75,
+          colors: ["#FDE047", "#F59E0B", "#FFFFFF", "#34D399"],
+          speed: 22, size: 14, decay: 0.009, shapes: ["star"], glow: 20
+        });
+      }, 280);
+      return "ssr-glow";
     }
+
+    if (tier === "sr"){
+      // 【史诗紫晶 · SR 雷霆暴击】持续 1.65 秒，三道全屏紫电 + 95颗紫金闪电粒子
+      fireHeavyHaptics([110, 40, 180, 40, 260]);
+      playGrandSynth("sr");
+      spawnStageNode("div", "epic-backdrop tier-sr", "", 1700);
+      ["22%", "50%", "78%"].forEach(function(leftPos){
+        var bolt = spawnStageNode("div", "epic-lightning", "", 1250);
+        if (bolt) bolt.style.left = leftPos;
+      });
+      spawnStageNode("div", "epic-emblem-banner sr",
+        '<div class="epic-emblem-tier">⚡ SR 史诗暴击</div>' +
+        '<div class="epic-emblem-hp">+1 HP' + esc(streakSuffix) + '</div>',
+        1650
+      );
+      emitEpicParticles({
+        cx: cx, cy: cy, count: 95,
+        colors: ["#C084FC", "#A855F7", "#FACC15", "#F3E8FF", "#38BDF8"],
+        speed: 17, size: 12, decay: 0.01, shapes: ["star", "rect"], glow: 16
+      });
+      return "sr-glow";
+    }
+
+    if (isIceBreak){
+      // 【破冰逆转】连败 3 次以上打出的救赎一勾：1.6 秒全屏冰蓝破晓
+      fireHeavyHaptics([150, 45, 110, 35, 280]);
+      playGrandSynth("ice");
+      spawnStageNode("div", "epic-backdrop tier-ice", "", 1650);
+      spawnStageNode("div", "epic-emblem-banner ice",
+        '<div class="epic-emblem-tier">❄️ 破冰逆转！</div>' +
+        '<div class="epic-emblem-hp">+1 HP · 终结 ' + prevLossStreak + ' 连挫</div>',
+        1600
+      );
+      emitEpicParticles({
+        cx: cx, cy: cy, count: 90,
+        colors: ["#38BDF8", "#BAE6FD", "#FFFFFF", "#FDE047", "#22C55E"],
+        speed: 17, size: 12, decay: 0.01, shapes: ["star", "rect"], glow: 16
+      });
+      return "reward-glow";
+    }
+
+    // 【R 级 · 翡翠流金圣光】持续 1.35 秒（不再淡如水，全屏圣光+65颗飞星+连胜叠加）
+    var extraCount = curStreak >= 5 ? 95 : (curStreak >= 3 ? 75 : 58);
+    fireHeavyHaptics(curStreak >= 3 ? [90, 35, 150, 35, 220] : [85, 35, 180]);
+    playGrandSynth("r");
+    spawnStageNode("div", "epic-backdrop tier-r", "", 1400);
+    if (curStreak >= 5) spawnStageNode("div", "epic-sunburst", "", 1450);
+    spawnStageNode("div", "epic-emblem-banner r",
+      '<div class="epic-emblem-tier">' + (curStreak >= 5 ? '🔥 黄金霸体' : (curStreak >= 3 ? '✨ 连胜觉醒' : '✦ 行动达成')) + '</div>' +
+      '<div class="epic-emblem-hp">+1 HP' + esc(streakSuffix) + '</div>',
+      1350
+    );
+    emitEpicParticles({
+      cx: cx, cy: cy, count: extraCount,
+      colors: ["#22C55E", "#FACC15", "#4ADE80", "#FDE047", "#FFFFFF"],
+      speed: 15, size: 11, decay: 0.011, shapes: ["star", "rect"], glow: 14
+    });
+    return "reward-glow";
+  }
+
+  // 触发宏大负反馈（全屏巨刃一刀斩 + 连败深渊双斩 + 地震震屏 + 0血全屏烙印）
+  function triggerNegativeSensory(anchorEl, isZeroHp, curLossStreak){
+    var rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var isAbyss = (curLossStreak || 1) >= 3;
+
+    fireHeavyHaptics([180, 50, 220, 50, 320]);
+    playGrandSynth("loss");
+    triggerScreenQuake();
+
+    spawnStageNode("div", "epic-backdrop " + (isAbyss ? "tier-abyss" : "tier-loss"), "", isAbyss ? 1850 : 1500);
+    spawnStageNode("div", "epic-slash", "", 1250);
+    if (isAbyss){
+      // 3连败以上触发交叉双巨刃斩击！
+      spawnStageNode("div", "epic-slash cross-2", "", 1350);
+    }
+
+    spawnStageNode("div", "epic-emblem-banner loss",
+      '<div class="epic-emblem-tier">' + (isAbyss ? ('💀 深渊连挫 ×' + curLossStreak) : '⚔ 破戒重创') + '</div>' +
+      '<div class="epic-emblem-hp">-2 HP</div>',
+      isAbyss ? 1750 : 1450
+    );
+
+    emitEpicParticles({
+      cx: cx, cy: cy, count: isAbyss ? 85 : 55,
+      colors: ["#EF4444", "#DC2626", "#991B1B", "#FCA5A5", "#1F2937"],
+      speed: 16, size: 11, decay: 0.011, shapes: ["rect"], glow: 14
+    });
+
+    if (isZeroHp){
+      spawnStageNode("div", "soul-died-banner",
+        '<div class="soul-died-title">意志濒危 · 0 HP</div>' +
+        '<div class="soul-died-sub">血条已见底 · 稳住心神，打出下一勾赢回生机</div>',
+        1900
+      );
+    }
+  }
+
+  // 顶部 HUD 特效预览与手机震动说明按钮
+  var testVibOkBtn = document.getElementById("testVibOkBtn");
+  var testVibLossBtn = document.getElementById("testVibLossBtn");
+  var vibHelpBtn = document.getElementById("vibHelpBtn");
+  if (testVibOkBtn){
+    testVibOkBtn.addEventListener("click", function(){
+      triggerPositiveSensory(testVibOkBtn, 0, Math.max(5, hpState.streak), "ssr");
+    });
+  }
+  if (testVibLossBtn){
+    testVibLossBtn.addEventListener("click", function(){
+      triggerNegativeSensory(testVibLossBtn, false, Math.max(3, hpState.lossStreak));
+    });
+  }
+  if (vibHelpBtn){
+    vibHelpBtn.addEventListener("click", function(){
+      openConfirm(
+        "📳 为什么本地 HTML 网页在手机上没有震动？",
+        "1. <b>浏览器安全沙盒限制（核心原因）</b>：无论是荣耀、华为还是小米的浏览器，只要你把 <code>.html</code> 文件存在手机本地直接打开（地址栏是 <code>file://</code> 或 <code>content://</code>），系统就会<b>默认一刀切拦截所有网页震动权限</b>（即使关闭省电模式也无效）；而 iPhone (iOS) 更是从系统底层完全禁用了网页震动接口。<br><br>"
+        + "2. <b>如何解锁手机马达震动？</b>只要把这个文件放到支持 <b>HTTPS 协议</b> 的网址（例如免费的 GitHub Pages）再打开，安卓 Chrome / Edge / 荣耀浏览器就会立刻放行马达震动！<br><br>"
+        + "3. <b>物理低音炮共振补偿</b>：本页面已内置 <b>40Hz 超低频重低音合成器</b>，打开手机媒体音量后，每次打勾/打叉发出的超低频声波会直接引起机身物理共振，握在手里同样有强烈的震感反馈！",
+        null,
+        null
+      );
+    });
   }
 
   // =========================================================
@@ -2042,22 +2809,18 @@
     return null;
   }
 
-  // 收集整条迭代母链家族的所有成员 ID（自身 + 向上追溯所有直系祖先 + 同祖宗分支）
   function collectLineageIds(seedId){
     var ids = [];
     if (!seedId) return ids;
     var visited = {};
     var cur = findHypo(seedId);
-    var rootId = seedId;
     var guard = 0;
     while (cur && guard < 30){
       visited[cur.id] = true;
       ids.push(cur.id);
-      rootId = cur.id;
       cur = cur.parentId ? findHypo(cur.parentId) : null;
       guard++;
     }
-    // 顺带纳入同一 rootId 衍生出的所有历史子代/分支（如 v1 -> v2 -> v3 整条家族链）
     var added = true;
     var loopGuard = 0;
     while (added && loopGuard < 20){
@@ -2375,8 +3138,8 @@
          +         obeyRateHtml
          +       '</div>'
          +       '<div class="exp-btns">'
-         +         '<button type="button" class="fb-btn ok" data-hact="ok" title="遵守做法且有效（+1）">✓</button>'
-         +         '<button type="button" class="fb-btn no" data-hact="no" title="遵守做法但无效（+1）">✕</button>'
+         +         '<button type="button" class="fb-btn ok" data-hact="ok" title="遵守做法且有效（+1 HP）">✓</button>'
+         +         '<button type="button" class="fb-btn no" data-hact="no" title="遵守做法但无效">✕</button>'
          +       '</div>'
          +     '</div>'
          +     '<div class="exp-row">'
@@ -2388,7 +3151,7 @@
          +       '</div>'
          +       '<div class="exp-btns">'
          +         '<button type="button" class="ctrl-btn ok" data-hact="ctrl_ok" title="没按做法做但也有效（侥幸）">✓</button>'
-         +         '<button type="button" class="ctrl-btn no" data-hact="ctrl_no" title="没按做法做且踩坑无效">✕</button>'
+         +         '<button type="button" class="ctrl-btn no" data-hact="ctrl_no" title="没按做法做且踩坑无效（-2 HP）">✕</button>'
          +       '</div>'
          +     '</div>'
          +     '<div class="lift-bar">' + liftHtml + '</div>'
@@ -2841,7 +3604,6 @@
   function renderHmDupRadar(){
     if (!hmDupRadar || !hmDupList || !hmScene) return;
     var ignoreList = [];
-    // 无论是编辑已有卡片（如 v3），还是从旧卡克隆微调（如 fork v3 -> v4），整条迭代母链家族成员一律不计算重复相似度
     if (editingHypoId){
       ignoreList = ignoreList.concat(collectLineageIds(editingHypoId));
     }
@@ -3497,26 +4259,51 @@
       }
     } else if (act === "ok" || act === "no" || act === "ctrl_ok" || act === "ctrl_no"){
       var ts = Date.now();
-      h.history.push({ type: act, ts: ts });
-      h.updatedAt = ts;
+      var hpDelta = 0;
       lastPopId = h.id;
-      var stAfter = hypoStats(h);
+
       if (act === "ok"){
+        var prevLoss = hpState.lossStreak;
+        hpDelta = Math.min(hpState.maxHp - hpState.hp, 1);
+        hpState.hp = Math.min(hpState.maxHp, hpState.hp + 1);
+        hpState.streak += 1;
+        hpState.lossStreak = 0;
+        hpState.updatedAt = ts;
+        saveHpState(true, 1);
+        var glowCls = triggerPositiveSensory(target, prevLoss, hpState.streak, null);
         lastFxCardId = h.id;
-        lastFxKind = "reward-glow";
-        spawnFxFeedback(target, "ok", "🔥 爽！知行合一稳拿正反馈 · 第 " + stAfter.obeyOk + " 次胜利！");
+        lastFxKind = glowCls;
       } else if (act === "ctrl_no"){
+        hpDelta = -Math.min(hpState.hp, 2);
+        hpState.hp = Math.max(0, hpState.hp - 2);
+        hpState.lossStreak += 1;
+        hpState.streak = 0;
+        hpState.updatedAt = ts;
+        saveHpState(true, -2);
+        triggerNegativeSensory(target, hpState.hp === 0, hpState.lossStreak);
         lastFxCardId = h.id;
         lastFxKind = "loss-shake";
-        spawnFxFeedback(target, "loss", "⚡ 警报！食言还踩坑血亏 · 累计自毁 " + stAfter.breakFail + " 次！");
       } else if (act === "ctrl_ok"){
-        spawnFxFeedback(target, "luck", "🎲 侥幸躲过一劫（切勿把运气当实力）");
+        fireHeavyHaptics([40, 30, 40]);
+      } else if (act === "no"){
+        fireHeavyHaptics([45]);
       }
+
+      h.history.push({ type: act, ts: ts, hpDelta: hpDelta });
+      h.updatedAt = ts;
       saveHypos();
       renderHypos();
     } else if (act === "undo"){
       if (h.history.length > 0){
-        h.history.pop();
+        var popped = h.history.pop();
+        var deltaToRevert = typeof popped.hpDelta === "number"
+          ? popped.hpDelta
+          : (popped.type === "ok" ? 1 : (popped.type === "ctrl_no" ? -2 : 0));
+        if (deltaToRevert !== 0){
+          hpState.hp = Math.max(0, Math.min(hpState.maxHp, hpState.hp - deltaToRevert));
+          hpState.updatedAt = Date.now();
+          saveHpState(true, -deltaToRevert);
+        }
         h.updatedAt = Date.now();
         lastPopId = h.id;
         saveHypos();
@@ -3536,7 +4323,7 @@
       saveHypos();
       renderHypos();
     } else if (act === "reset"){
-      openConfirm("重置计数", "确定把「<b>" + esc(h.scene) + "</b>」的遵守与食言记录全部清零吗？", "清零", function(){
+      openConfirm("重置计数", "确定把「<b>" + esc(h.scene) + "</b>」的遵守与食言记录全部清零吗？（不会重置全局意志血条）", "清零", function(){
         h.history = [];
         h.updatedAt = Date.now();
         saveHypos();
@@ -3561,7 +4348,7 @@
 
   function openIoHub(){
     if (ioHubStatHint){
-      ioHubStatHint.textContent = "共 " + hypos.length + " 张卡片 · " + notes.length + " 篇笔记";
+      ioHubStatHint.textContent = "共 " + hypos.length + " 张卡片 · " + notes.length + " 篇笔记 · " + hpState.hp + "/10 HP";
     }
     if (ioHubModal) ioHubModal.hidden = false;
   }
@@ -3640,7 +4427,6 @@
     });
   }
 
-  // 右下角极简 4 键圆形操作球
   var fabOrbBtn = document.getElementById("fabOrbBtn");
   var fabDrawer = document.getElementById("fabDrawer");
   var fabGroup = document.getElementById("fabGroup");
@@ -3712,7 +4498,8 @@
     var lines = [
       "# 个人「场景-应对行动」对照实验与迭代进化报告（供 AI 深度分析）",
       "",
-      "## 0. 数据指标说明（请 AI 严格按以下定义解读，切勿误读）",
+      "## 0. 数据指标与当前状态说明",
+      "- **当前全局意志生命值**：**" + hpState.hp + " / " + hpState.maxHp + " HP**（遵守有效 +1 HP，食言踩坑 -2 HP，每日零点不自动回满）",
       "- **所属标签 (Tag)**：对同类细碎场景的抽象归类（如：身体难受、恋爱升温、危机化解、人情世故、睡眠）。",
       "- **触发场景 (Scene)**：用户所处的特定情绪、生理或行为困境。",
       "- **应对做法 (Actions)**：用户为应对该场景设定的标准动作清单。",
@@ -4890,14 +5677,14 @@
   }
 
   // =========================================================
-  // 7. 分体式增量云同步引擎（纯净内容哈希比对 + 本地持久化指纹）
+  // 7. 分体式增量云同步引擎（含魂游血量与搜索记录跨设备最新时间戳合并）
   // =========================================================
   var vaultStatEl = document.getElementById("vaultStat");
   function updateVaultStat(){
     if (!vaultStatEl) return;
     var clicks = 0;
     hypos.forEach(function(h){ clicks += h.history.length; });
-    vaultStatEl.textContent = "当前已累计：" + hypos.length + " 条场景假设 · " + clicks + " 次实验记录 · " + notes.length + " 篇笔记";
+    vaultStatEl.textContent = "当前已累计：" + hypos.length + " 条场景假设 · " + clicks + " 次实验记录 · " + notes.length + " 篇笔记 · 意志生命 " + hpState.hp + "/10 HP";
   }
 
   function splitNotesAndImages(){
@@ -4938,9 +5725,10 @@
 
   function buildPayload(){
     return {
-      version: 4,
+      version: 5,
       updatedAt: Date.now(),
       exportedAt: new Date().toISOString(),
+      hpState: hpState,
       items: legacyItems,
       dailyRecords: legacyStore,
       hypotheses: hypos,
@@ -5003,6 +5791,21 @@
   function applySmartMerge(data){
     if (!data || typeof data !== "object") return false;
     var changed = false;
+    if (data.hpState && typeof data.hpState.hp === "number"){
+      var chp = data.hpState;
+      var cTs = Number(chp.updatedAt) || 0;
+      if (cTs > (hpState.updatedAt || 0)){
+        hpState = {
+          hp: Math.max(0, Math.min(DEFAULT_MAX_HP, Math.round(chp.hp))),
+          maxHp: DEFAULT_MAX_HP,
+          streak: Math.max(0, parseInt(chp.streak, 10) || 0),
+          lossStreak: Math.max(0, parseInt(chp.lossStreak, 10) || 0),
+          updatedAt: cTs
+        };
+        saveHpState(true, 0);
+        changed = true;
+      }
+    }
     if (data.dailyRecords && typeof data.dailyRecords === "object"){
       legacyStore = Object.assign({}, data.dailyRecords, legacyStore);
       try { localStorage.setItem(LEGACY_DAILY_KEY, JSON.stringify(legacyStore)); } catch(e){}
@@ -5043,6 +5846,7 @@
       renderNoteSearchHistory();
       changed = true;
     }
+    updateVaultStat();
     return changed;
   }
 
@@ -5107,6 +5911,7 @@
       try {
         var parsed = parsePayloadFromAnyText(ev.target.result);
         if (!applySmartMerge(parsed)) throw new Error("文件中未找到有效的场景假设或笔记数据");
+        renderSoulHud(0);
         renderHypos();
         renderActiveNote();
         schedulePush();
@@ -5114,7 +5919,7 @@
         var nCnt = Array.isArray(parsed.notes) ? parsed.notes.length : 0;
         openConfirm(
           "✅ 本地备份载入成功",
-          "已从「<b>" + esc(file.name) + "</b>」成功合并最新数据（含 <b>" + hCnt + "</b> 条场景假设、<b>" + nCnt + "</b> 篇笔记），所有标签与统计均已同步更新！",
+          "已从「<b>" + esc(file.name) + "</b>」成功合并最新数据（含 <b>" + hCnt + "</b> 条场景假设、<b>" + nCnt + "</b> 篇笔记），意志生命值（" + hpState.hp + "/10 HP）与全部标签均已同步更新！",
           null,
           null
         );
@@ -5156,6 +5961,7 @@
       try {
         var parsed = parsePayloadFromAnyText(imInput ? imInput.value : "");
         if (!applySmartMerge(parsed)) throw new Error("没有识别到有效记录");
+        renderSoulHud(0);
         renderHypos();
         renderActiveNote();
         schedulePush();
@@ -5267,7 +6073,7 @@
     }
     if (rowsEl){
       rowsEl.innerHTML =
-        '<div style="display:flex;justify-content:space-between"><span>1. 场景假设库 (<code>hypotheses.json</code>)</span><strong>' + fmtKB(lastFileBytes.hypos) + '</strong></div>' +
+        '<div style="display:flex;justify-content:space-between"><span>1. 场景假设与血量库 (<code>hypotheses.json</code>)</span><strong>' + fmtKB(lastFileBytes.hypos) + '</strong></div>' +
         '<div style="display:flex;justify-content:space-between"><span>2. 笔记纯文字 (<code>notes_text.json</code>)</span><strong>' + fmtKB(lastFileBytes.notes) + '</strong></div>' +
         '<div style="display:flex;justify-content:space-between"><span>3. 独立图片仓库 (<code>images_store.json</code>)</span><strong>' + fmtKB(lastFileBytes.images) + '</strong></div>';
     }
@@ -5324,11 +6130,12 @@
       readGistFileContent(files[FILE_IMAGES], token),
       readGistFileContent(files[LEGACY_GIST_FILE], token)
     ]).then(function(parts){
-      var mergedCloud = { hypotheses: [], folders: [], notes: [], promptMacros: [], searchHistory: [], noteSearchHistory: [], dailyRecords: {} };
+      var mergedCloud = { hpState: null, hypotheses: [], folders: [], notes: [], promptMacros: [], searchHistory: [], noteSearchHistory: [], dailyRecords: {} };
       if (parts[3]){
         try {
           var leg = JSON.parse(parts[3]);
           if (leg && typeof leg === "object"){
+            if (leg.hpState) mergedCloud.hpState = leg.hpState;
             if (Array.isArray(leg.hypotheses)) mergedCloud.hypotheses = mergedCloud.hypotheses.concat(leg.hypotheses);
             if (Array.isArray(leg.folders)) mergedCloud.folders = mergedCloud.folders.concat(leg.folders);
             if (Array.isArray(leg.notes)) mergedCloud.notes = mergedCloud.notes.concat(leg.notes);
@@ -5343,6 +6150,7 @@
         lastFileBytes.hypos = parts[0].length;
         try {
           var hObj = JSON.parse(parts[0]);
+          if (hObj.hpState) mergedCloud.hpState = hObj.hpState;
           if (Array.isArray(hObj.hypotheses)) mergedCloud.hypotheses = mergeHypothesesById(mergedCloud.hypotheses, hObj.hypotheses);
           if (Array.isArray(hObj.searchHistory)) mergedCloud.searchHistory = mergeStringLists(mergedCloud.searchHistory, hObj.searchHistory, 10);
           if (hObj.dailyRecords) Object.assign(mergedCloud.dailyRecords, hObj.dailyRecords);
@@ -5395,7 +6203,7 @@
   }
 
   function buildIncrementalFilesPayload(forceAll, removeLegacy){
-    var hyposCoreStr = JSON.stringify({ hypotheses: hypos, dailyRecords: legacyStore, searchHistory: searchHistory });
+    var hyposCoreStr = JSON.stringify({ hpState: hpState, hypotheses: hypos, dailyRecords: legacyStore, searchHistory: searchHistory });
     var split = splitNotesAndImages();
     var notesCoreStr = JSON.stringify({ folders: folders, notes: split.textNotes, promptMacros: promptMacros, noteSearchHistory: noteSearchHistory });
     var imagesJson = JSON.stringify(split.imageMap);
@@ -5405,15 +6213,16 @@
     var iHash = hashStr(imagesJson);
 
     var hyposJson = JSON.stringify({
-      version: 4,
+      version: 5,
       updatedAt: Date.now(),
+      hpState: hpState,
       hypotheses: hypos,
       dailyRecords: legacyStore,
       searchHistory: searchHistory
     }, null, 2);
 
     var notesJson = JSON.stringify({
-      version: 4,
+      version: 5,
       updatedAt: Date.now(),
       folders: folders,
       notes: split.textNotes,
@@ -5433,9 +6242,9 @@
     if (forceAll || hHash !== lastSyncedHashes.hypos){
       files[FILE_HYPOS] = { content: hyposJson };
       changedCount++;
-      uploadedNames.push("假设库(" + fmtKB(hyposJson.length) + ")");
+      uploadedNames.push("假设与血量(" + fmtKB(hyposJson.length) + ")");
     } else {
-      skippedNames.push("假设库");
+      skippedNames.push("假设与血量");
     }
 
     if (forceAll || nHash !== lastSyncedHashes.notes){
@@ -5491,6 +6300,7 @@
 
       return parseGistAllParts(gist, syncCfg.token).then(function(parsed){
         if (applySmartMerge(parsed.cloud)){
+          renderSoulHud(0);
           renderHypos();
           renderActiveNote();
         }
@@ -5561,7 +6371,7 @@
       fullMergeAndPush(false).then(function(){
         if (smPull) smPull.hidden = false;
         if (smDisconnect) smDisconnect.hidden = false;
-        showSyncMsg("分体增量同步成功！假设、笔记文字与图片已独立存储并完成合并。", "ok");
+        showSyncMsg("分体增量同步成功！假设、血量、笔记文字与图片已独立存储并完成合并。", "ok");
         setTimeout(closeSyncModal, 1100);
       }).catch(function(e){
         showSyncMsg("连接失败：" + e.message, "err");
@@ -5661,6 +6471,7 @@
   // =========================================================
   var savedTab = "daily";
   try { savedTab = localStorage.getItem(TAB_KEY) || "daily"; } catch(e){}
+  renderSoulHud(0);
   renderHypos();
   renderActiveNote();
   updateVaultStat();
