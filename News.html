@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Intel Reader (Aₙ₊₃) — Free Live &amp; Floating Compositional Reader</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8f7f4;
+      color: #18181b;
+    }
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .font-mono-math {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .word-token {
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+      padding: 0 1px;
+    }
+    .word-token:hover {
+      background-color: #fef08a;
+      color: #18181b;
+    }
+    .word-token.active-word {
+      background-color: #fde047;
+      color: #18181b;
+      box-shadow: 0 1px 0 #ca8a04;
+    }
+    ::selection {
+      background-color: #bfdbfe;
+      color: #0f172a;
+    }
+    .step-connector {
+      position: relative;
+    }
+    .step-connector::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 26px;
+      bottom: -10px;
+      width: 1.5px;
+      background: #e2e8f0;
+    }
+    .step-connector:last-child::before {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-zinc-900 text-amber-300 font-mono-math text-sm font-semibold shrink-0">Σ</span>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-zinc-900 truncate">Daily Intel Reader <span class="text-emerald-700 font-medium text-xs bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full ml-1">100% Free</span></h1>
+          <p class="text-[11px] text-zinc-500 hidden sm:block">Click any word or highlight any phrase → instant floating derivation</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="apiStatusPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-mono-math bg-stone-100 text-zinc-600 border border-stone-200">No Key</span>
+        <button id="fetchLiveBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs">
+          <span id="fetchSpinner" class="hidden animate-spin">↻</span>
+          <span>Fetch Live News</span>
+        </button>
+
+        <label for="jsonImportInput" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-zinc-700 transition">
+          <span>Load JSON</span>
+          <input id="jsonImportInput" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white transition">
+          <span>Setup</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter & Search Strip -->
+  <div class="bg-white border-b border-stone-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" data-cat="All" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-zinc-900 text-white transition">All</button>
+        <button type="button" data-cat="Weibo & Douyin Viral" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">Weibo &amp; Douyin Viral</button>
+        <button type="button" data-cat="Supply Chain & Policy" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">Supply Chain</button>
+        <button type="button" data-cat="Macro & Markets" class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">Macro &amp; Tech</button>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <input id="searchInput" type="search" placeholder="Filter headlines or keywords..." class="w-full sm:w-56 px-3 py-1.5 text-xs bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-900/15" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Tip Banner -->
+  <div class="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 px-4 py-2 text-xs text-amber-950">
+      <strong>Tip:</strong> Click any word or highlight any phrase/headline — analysis pops up cleanly in the bottom-right corner.
+    </div>
+  </div>
+
+  <!-- Main Single-Column Editorial Stream -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-5">
+    <section id="articlesContainer" class="space-y-6">
+      <!-- Populated by JS -->
+    </section>
+  </main>
+
+  <!-- Floating Popover Window (悬浮窗) anchored near cursor/selection -->
+  <div id="floatingPopover" style="width: 380px; max-width: calc(100% - 24px); box-sizing: border-box;" class="hidden fixed z-50 bg-white rounded-2xl border border-zinc-300 shadow-2xl overflow-hidden break-words">
+    <div id="popoverHeader" class="px-4 py-2.5 bg-zinc-900 text-white flex items-center justify-between gap-2 cursor-move select-none">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-mono-math text-xs text-amber-300 font-semibold">Σ</span>
+        <span id="popoverTitle" class="text-xs font-semibold truncate">Contextual Analysis</span>
+        <span id="popoverTag" class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono-math">Free Engine</span>
+      </div>
+      <button id="closePopoverBtn" type="button" aria-label="Close popover" class="w-6 h-6 rounded-md hover:bg-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center text-base leading-none">&times;</button>
+    </div>
+    <div id="popoverBody" class="p-4 max-h-[65vh] overflow-y-auto space-y-3 text-xs">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-900 text-white text-xs font-medium shadow-lg"></div>
+
+  <!-- Settings & Free Automation Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-stone-200 shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-zinc-900">100% Free Mode &amp; Optional Enhancements</h2>
+        <button id="closeSettingsBtn" type="button" class="text-zinc-400 hover:text-zinc-700 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-zinc-600 max-h-[75vh] overflow-y-auto">
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 space-y-1">
+          <p class="font-semibold text-emerald-900">Zero-Cost Default Mode Active</p>
+          <p class="text-emerald-800 leading-relaxed">
+            Word lookups use the built-in contextual bank + free public <span class="font-mono-math">dictionaryapi.dev</span>. Phrase derivations run locally in your browser using 4-step syntactic composition. Clicking <strong>Fetch Live News</strong> pulls free RSS/JSON feeds directly—no API key or payment required.
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="apiKeyInput" class="block font-semibold text-zinc-800">Optional: Free-Tier Google AI Studio Key (No Credit Card Needed)</label>
+          <p class="text-[11px] text-zinc-500">Only if you want live LLM nuance on arbitrary sentences. Stored locally in your browser.</p>
+          <div class="flex gap-2">
+            <input id="apiKeyInput" type="password" placeholder="Paste AIza... key here" class="flex-1 px-3 py-2 border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-zinc-900/20" />
+            <button id="saveApiKeyBtn" type="button" class="px-3 py-2 rounded-lg bg-zinc-900 text-white font-medium hover:bg-zinc-800 transition">Save</button>
+            <button id="clearApiKeyBtn" type="button" class="px-3 py-2 rounded-lg bg-stone-100 text-zinc-700 font-medium hover:bg-stone-200 transition">Clear</button>
+          </div>
+          <div class="pt-2 flex items-center justify-between gap-2">
+            <label for="modelSelect" class="font-medium text-zinc-700">Model:</label>
+            <select id="modelSelect" class="px-2.5 py-1.5 border border-stone-300 rounded-lg text-xs bg-white focus:outline-none">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast · 500/day)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Fast Backup · 500/day)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash (Smart Flash)</option>
+              <option value="gemma-4-26b-a4b-it">gemma-4-26b-a4b-it (Fast · 14,400/day)</option>
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Hydrogen · 20/day)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="border-t border-stone-200 pt-4 space-y-2">
+          <p class="font-semibold text-zinc-800">7:00 AM Auto-Update (Also 100% Free on GitHub)</p>
+          <p class="leading-relaxed">The bundled <span class="font-mono-math bg-stone-100 px-1 rounded">daily_intel_kit.zip</span> runs on GitHub Actions free tier—even without an API key, it scrapes BBC, Sixth Tone, SCMP, and Hacker News RSS every morning at 7:00 AM into <span class="font-mono-math">daily.json</span>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Pure shell: articles start empty and auto-fetch fresh full-text stories on every page load
+    const DEFAULT_ARTICLES = [];
+
+    const WORD_BANK = {
+      "ai-generated": {
+        pos: "Compound Adjective",
+        meaning: "Created or produced by artificial intelligence algorithms rather than human filming, drawing, or writing.",
+        nuance: "Here it modifies 'historical short drama', highlighting how amateurs used generative video tools to build a 1,000-episode series without a studio crew."
+      },
+      "rideshare": {
+        pos: "Noun / Modifier",
+        meaning: "An app-based passenger transport service (such as Didi or Uber) where drivers use personal cars.",
+        nuance: "Paired with 'former rideshare driver' to emphasize that the hit show's creator had an ordinary working-class background, not film-school training."
+      },
+      "stay-at-home": {
+        pos: "Compound Adjective",
+        meaning: "Referring to a parent who stays home to care for children and the household instead of working an outside job.",
+        nuance: "Underscores the grassroots, amateur nature of the production team."
+      },
+      "historical": {
+        pos: "Adjective",
+        meaning: "Set in or based on real past eras and events.",
+        nuance: "Crucial here because Song Dynasty costumes, architecture, and etiquette are famously hard to get right—making an amateur AI hit surprising."
+      },
+      "microdrama": {
+        pos: "Noun (Industry Term)",
+        meaning: "Ultra-short vertical video episodes (typically 1–3 minutes each) designed for mobile scrolling on Douyin or Hongguo.",
+        nuance: "A booming Chinese entertainment format notorious for cliffhangers and fast-paced tropes."
+      },
+      "rein": {
+        pos: "Verb Phrase ('rein in')",
+        meaning: "To bring something under strict control or slow down excessive behavior (originally pulling a horse's reins).",
+        nuance: "Standard policy phrasing when regulators order platforms to curb low-quality or vulgar content."
+      },
+      "ai-slop": {
+        pos: "Noun (Internet Slang)",
+        meaning: "Low-effort, mass-produced AI content—text, images, or video—flooding feeds purely to farm clicks.",
+        nuance: "Contrasts sharply with the 'Armed Into the Song Dynasty' hit: platforms want to purge 'slop' while keeping quality AI storytelling."
+      },
+      "obsession": {
+        pos: "Noun",
+        meaning: "An intense, collective fixation on a trend or object that dominates public attention.",
+        nuance: "Describes how quickly Chinese social media jumps from one oversized food gimmick to the next."
+      },
+      "oversized": {
+        pos: "Adjective",
+        meaning: "Deliberately made much larger than the normal or practical size.",
+        nuance: "The core hook of the RedNote/Douyin stunt—size itself becomes the visual punchline."
+      },
+      "itemized": {
+        pos: "Adjective",
+        meaning: "Listed point by point as separate, specific entries rather than a vague general promise.",
+        nuance: "Shows how young couples are breaking marriage down into concrete clauses: who cooks, who cleans, and penalties for cheating."
+      },
+      "clauses": {
+        pos: "Noun (Legal)",
+        meaning: "Distinct numbered sections or rules inside a formal contract or agreement.",
+        nuance: "Lends a dry, legalistic tone to domestic chores, which is exactly why screenshots sparked debate on Weibo."
+      },
+      "netizens": {
+        pos: "Noun (Plural)",
+        meaning: "Active internet users who participate in online communities and public discussions.",
+        nuance: "Widely used in Asia-focused English journalism to refer to commenters on Weibo, Douyin, and RedNote."
+      },
+      "amateurs": {
+        pos: "Noun (Plural)",
+        meaning: "People who do something out of passion or curiosity rather than as paid professionals.",
+        nuance: "Highlights the shock factor: a former rideshare driver and a stay-at-home mom beat professional studios."
+      },
+      "racking": {
+        pos: "Verb (Participle, Idiomatic)",
+        meaning: "Accumulating or piling up a massive score, count, or total ('racking up views').",
+        nuance: "More energetic than 'getting'—conveys rapid, unstoppable momentum across Douyin and Bilibili."
+      },
+      "brainless": {
+        pos: "Adjective (Colloquial)",
+        meaning: "Mindless, formulaic, and requiring zero critical thought from the viewer.",
+        nuance: "Captures the widespread criticism of mass-produced vertical microdramas that rely on cheap slapstick or cliffhangers."
+      },
+      "purge": {
+        pos: "Verb",
+        meaning: "To aggressively remove or clean out unwanted items or accounts from a system.",
+        nuance: "Stronger than 'delete'—implies a sweeping platform crackdown after regulatory pressure."
+      },
+      "stunt": {
+        pos: "Noun",
+        meaning: "An attention-grabbing trick or exaggerated gimmick designed purely to go viral.",
+        nuance: "Signals journalistic skepticism: the half-metre cup exists for cameras, not actual thirst."
+      },
+      "chugging": {
+        pos: "Verb (Colloquial)",
+        meaning: "Drinking a large amount of liquid rapidly without pausing.",
+        nuance: "Casual, vivid verb choice that underscores why giant milk teas hit the bloodstream so fast."
+      },
+      "palpitations": {
+        pos: "Noun (Medical)",
+        meaning: "Noticeably rapid, fluttering, or irregular heartbeats.",
+        nuance: "Specific clinical consequence of overloading on concentrated tea caffeine and sugar."
+      },
+      "prenuptial": {
+        pos: "Adjective (Legal)",
+        meaning: "Relating to a formal contract signed by a couple before getting married.",
+        nuance: "Usually associated with protecting wealth, but here repurposed by young netizens for everyday chores and loyalty."
+      },
+      "pragmatic": {
+        pos: "Adjective",
+        meaning: "Focused on practical, real-world results rather than idealistic romance or theory.",
+        nuance: "Frames the younger generation's marriage mindset as clear-eyed risk management."
+      },
+      "obituary": {
+        pos: "Noun",
+        meaning: "A public notice announcing a death and honoring the life of the deceased.",
+        nuance: "Applying a human ritual to a 50-year-old cedar tree is why the post struck an emotional chord on Chinese feeds."
+      },
+      "resumption": {
+        pos: "Noun",
+        meaning: "The act of starting something again after a formal pause.",
+        nuance: "Paired with 'limited' to show Beijing is only cracking the door open."
+      },
+      "bellwether": {
+        pos: "Noun (Market Jargon)",
+        meaning: "A leading stock or indicator whose performance signals the direction of an entire sector.",
+        nuance: "Nvidia's swings currently dictate the mood for the entire AI trade."
+      },
+      "rout": {
+        pos: "Noun",
+        meaning: "A steep, disorderly, panic-driven sell-off across a market.",
+        nuance: "Much stronger than 'dip'—captures four straight days of heavy institutional selling."
+      }
+    };
+
+    const PHRASE_BANK = {
+      "wall street futures edge up as ai bellwethers stabilize ahead of fed hike": {
+        summary: "Before the U.S. stock market opens, contracts betting on major stock indexes are rising slightly because leading AI stocks stopped falling right before the Federal Reserve's expected interest-rate increase.",
+        sticklers: [
+          { term: "Wall Street futures", meaning: "Contracts traded before the stock market opens that show which way major U.S. stock indexes are heading." },
+          { term: "edge up", meaning: "Move upward very slightly and cautiously (not a big rally)." },
+          { term: "AI bellwethers", meaning: "Top AI-sector leaders like Nvidia whose stock price sets the mood for the entire tech market." },
+          { term: "ahead of Fed hike", meaning: "Right before the U.S. central bank raises interest rates." }
+        ]
+      },
+      "brainless plots": {
+        summary: "Formulaic, low-effort storylines designed purely for quick dopamine clicks without real logic.",
+        sticklers: [
+          { term: "brainless", meaning: "Requiring zero thought from the viewer; purely repetitive clichés." }
+        ]
+      },
+      "instant social currency": {
+        summary: "Buying or photographing something mainly so you can post it on RedNote/Douyin for immediate likes and peer attention.",
+        sticklers: [
+          { term: "social currency", meaning: "Online status or attention value—like a prop that earns you likes and comments." }
+        ]
+      }
+    };
+
+    // State
+    let articles = DEFAULT_ARTICLES;
+    let currentCategory = "All";
+    let searchQuery = "";
+    let activeWordEl = null;
+    let apiKey = "";
+    let selectedModel = "gemini-3.5-flash-lite";
+    try {
+      apiKey = localStorage.getItem("daily_intel_gemini_key") || "";
+      selectedModel = localStorage.getItem("daily_intel_model") || "gemini-3.5-flash-lite";
+    } catch (e) {}
+
+    // DOM refs
+    const articlesContainer = document.getElementById("articlesContainer");
+    const floatingPopover = document.getElementById("floatingPopover");
+    const popoverHeader = document.getElementById("popoverHeader");
+    const popoverTitle = document.getElementById("popoverTitle");
+    const popoverTag = document.getElementById("popoverTag");
+    const popoverBody = document.getElementById("popoverBody");
+    const closePopoverBtn = document.getElementById("closePopoverBtn");
+    const searchInput = document.getElementById("searchInput");
+    const settingsModal = document.getElementById("settingsModal");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const modelSelect = document.getElementById("modelSelect");
+    const toastEl = document.getElementById("toast");
+    const fetchLiveBtn = document.getElementById("fetchLiveBtn");
+    const fetchSpinner = document.getElementById("fetchSpinner");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function tokenizeParagraph(text, articleId) {
+      const parts = text.split(/(\s+)/);
+      return parts.map((part) => {
+        if (/^\s+$/.test(part)) return part;
+        const cleanMatch = part.match(/^([^\w'-]*)([\w'-]+)([^\w'-]*)$/);
+        if (!cleanMatch) return escapeHtml(part);
+        const [, lead, word, trail] = cleanMatch;
+        return `${escapeHtml(lead)}<span class="word-token" data-word="${escapeHtml(word)}" data-article="${escapeHtml(articleId)}">${escapeHtml(word)}</span>${escapeHtml(trail)}`;
+      }).join("");
+    }
+
+    function renderArticles() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = articles.filter((a) => {
+        const catOk = currentCategory === "All" || a.category === currentCategory;
+        if (!catOk) return false;
+        if (!q) return true;
+        return (
+          a.headline.toLowerCase().includes(q) ||
+          a.paragraphs.join(" ").toLowerCase().includes(q) ||
+          (a.category || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (articles.length === 0) {
+        articlesContainer.innerHTML = fetchFailedState ? `
+          <div class="bg-white rounded-2xl border border-stone-200 p-10 text-center space-y-3">
+            <p class="text-sm font-medium text-rose-700">Network could not reach the RSS feeds right now.</p>
+            <button type="button" id="retryFetchBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 transition">Retry Fetch</button>
+          </div>
+        ` : `
+          <div class="bg-white rounded-2xl border border-stone-200 p-10 text-center space-y-3">
+            <div class="inline-block w-6 h-6 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-sm font-medium text-zinc-800">Fetching fresh full-length English articles...</p>
+            <p class="text-xs text-zinc-500">Pulling from What's on Weibo, Global Voices, Rest of World, China Digital Times &amp; more</p>
+          </div>
+        `;
+        const retryBtn = document.getElementById("retryFetchBtn");
+        if (retryBtn) retryBtn.addEventListener("click", () => runLiveFetch(false));
+        return;
+      }
+      if (filtered.length === 0) {
+        articlesContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-stone-200 p-8 text-center">
+            <p class="text-sm font-medium text-zinc-700">No stories match your current filter.</p>
+            <button type="button" id="resetFiltersBtn" class="mt-3 px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 text-white">Reset Filters</button>
+          </div>
+        `;
+        const resetBtn = document.getElementById("resetFiltersBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            currentCategory = "All";
+            searchQuery = "";
+            searchInput.value = "";
+            updateCategoryButtons();
+            renderArticles();
+          });
+        }
+        return;
+      }
+
+      articlesContainer.innerHTML = filtered.map((art) => `
+        <article data-article-id="${escapeHtml(art.id)}" class="bg-white rounded-2xl border border-stone-200 shadow-xs p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full ${(art.category || "").includes('Viral') ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-stone-100 text-zinc-700'} font-medium">${escapeHtml(art.category || "News")}</span>
+              <span class="text-zinc-400">·</span>
+              <span class="text-zinc-500">${escapeHtml(art.date)}</span>
+            </div>
+            <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline font-medium truncate max-w-[220px]">${escapeHtml(art.source)} ↗</a>
+          </div>
+
+          <h2 class="article-body font-editorial text-xl sm:text-2xl font-semibold text-zinc-900 leading-snug select-text">
+            <p class="m-0">${tokenizeParagraph(art.headline, art.id)}</p>
+          </h2>
+
+          <div class="article-body font-editorial text-[17px] leading-[1.75] text-zinc-800 space-y-3 select-text">
+            ${((art.expanded ? (art.paragraphs || []) : (art.paragraphs || []).slice(0, 4))).map((p) => `<p>${tokenizeParagraph(p, art.id)}</p>`).join("")}
+          </div>
+
+          <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+            ${art.whyItMatters ? `
+            <div class="flex items-start gap-2.5 flex-1 min-w-[200px]">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded shrink-0 mt-0.5">Takeaway</span>
+              <p class="text-xs text-zinc-600 leading-relaxed">${escapeHtml(art.whyItMatters)}</p>
+            </div>` : `<span></span>`}
+            ${(art.paragraphs || []).length > 4 ? `
+            <button type="button" data-expand-id="${escapeHtml(art.id)}" class="expand-article-btn px-3 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 text-white transition shrink-0">
+              ${art.expanded ? "Collapse Article" : `Read Full Article (+${(art.paragraphs || []).length - 4} paragraphs)`}
+            </button>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function updateCategoryButtons() {
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        const isActive = btn.getAttribute("data-cat") === currentCategory;
+        btn.className = isActive
+          ? "cat-btn px-3 py-1 rounded-full text-xs font-medium bg-zinc-900 text-white transition"
+          : "cat-btn px-3 py-1 rounded-full text-xs font-medium bg-stone-100 text-zinc-700 hover:bg-stone-200 transition";
+      });
+    }
+
+    // Dock floating popover cleanly at bottom-right so it never blocks the line you are reading or clips off-screen
+    function positionPopoverNear(rect) {
+      floatingPopover.classList.remove("hidden");
+      const safeW = Math.min(380, Math.max(240, document.documentElement.clientWidth - 24));
+      floatingPopover.style.width = `${safeW}px`;
+      floatingPopover.style.left = "auto";
+      floatingPopover.style.top = "auto";
+      floatingPopover.style.right = "12px";
+      floatingPopover.style.bottom = "12px";
+    }
+
+    function closePopover() {
+      floatingPopover.classList.add("hidden");
+      if (activeWordEl) {
+        activeWordEl.classList.remove("active-word");
+        activeWordEl = null;
+      }
+    }
+
+    closePopoverBtn.addEventListener("click", closePopover);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePopover();
+    });
+    document.addEventListener("mousedown", (e) => {
+      if (floatingPopover.classList.contains("hidden")) return;
+      if (e.target.closest("#floatingPopover")) return;
+      if (e.target.closest(".word-token")) return;
+      closePopover();
+    });
+
+    // Make floating popover draggable by its header
+    let dragState = null;
+    popoverHeader.addEventListener("mousedown", (e) => {
+      if (e.target.closest("button")) return;
+      const rect = floatingPopover.getBoundingClientRect();
+      dragState = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+    });
+    document.addEventListener("mousemove", (e) => {
+      if (!dragState) return;
+      const x = Math.max(8, Math.min(window.innerWidth - 120, e.clientX - dragState.dx));
+      const y = Math.max(8, Math.min(window.innerHeight - 60, e.clientY - dragState.dy));
+      floatingPopover.style.right = "auto";
+      floatingPopover.style.bottom = "auto";
+      floatingPopover.style.left = `${x}px`;
+      floatingPopover.style.top = `${y}px`;
+    });
+    document.addEventListener("mouseup", () => {
+      dragState = null;
+    });
+
+    // Smart free dictionary lookup: handles compounds (X-Y) and inflections (created -> create)
+    function getLemmaCandidates(word) {
+      const w = word.toLowerCase().replace(/^[^\w'-]+|[^\w'-]+$/g, "");
+      const list = [w];
+      if (w.endsWith("ies") && w.length > 4) list.push(w.slice(0, -3) + "y");
+      if (w.endsWith("es") && w.length > 3) list.push(w.slice(0, -2), w.slice(0, -1));
+      if (w.endsWith("s") && w.length > 3) list.push(w.slice(0, -1));
+      if (w.endsWith("ied") && w.length > 4) list.push(w.slice(0, -3) + "y");
+      if (w.endsWith("ed") && w.length > 3) list.push(w.slice(0, -2), w.slice(0, -1));
+      if (w.endsWith("ing") && w.length > 4) list.push(w.slice(0, -3), w.slice(0, -3) + "e");
+      return [...new Set(list)];
+    }
+
+    async function lookupSingleWord(cleanWord) {
+      for (const cand of getLemmaCandidates(cleanWord)) {
+        try {
+          const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cand)}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const meaningObj = data?.[0]?.meanings?.[0];
+          const def = meaningObj?.definitions?.[0]?.definition;
+          if (def) {
+            return { pos: meaningObj.partOfSpeech || "Word", meaning: def, lemma: cand };
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function fetchFreeDictionary(word) {
+      const clean = word.toLowerCase().replace(/^[^\w'-]+|[^\w'-]+$/g, "");
+      if (!clean) return null;
+
+      // If hyphenated compound (e.g., AI-generated, stay-at-home, three-minute), decompose parts!
+      if (clean.includes("-")) {
+        const parts = clean.split("-").filter(Boolean);
+        const resolved = await Promise.all(parts.map(async (part) => {
+          if (/^\d+$/.test(part)) return `${part} (number)`;
+          if (part === "ai") return `AI (artificial intelligence)`;
+          const hit = await lookupSingleWord(part);
+          return hit ? `${part} (${hit.meaning.replace(/\.$/, "")})` : part;
+        }));
+        return {
+          pos: "Compound Modifier",
+          meaning: `Hyphenated compound combining: ${resolved.join(" + ")}.`,
+          nuance: `Writers join "${parts.join('" and "')}" with a hyphen so they act as a single descriptive unit before a noun.`
+        };
+      }
+
+      const hit = await lookupSingleWord(clean);
+      if (!hit) return null;
+      return {
+        pos: hit.pos,
+        meaning: hit.meaning,
+        nuance: hit.lemma !== clean ? `Root word: "${hit.lemma}".` : ""
+      };
+    }
+
+    let apiCallCount = 0;
+    const apiStatusPill = document.getElementById("apiStatusPill");
+
+    function updateApiStatusPill(lastModel) {
+      if (!apiKey) {
+        apiStatusPill.textContent = "No Key (Free Dict)";
+        apiStatusPill.className = "hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-mono-math bg-stone-100 text-zinc-600 border border-stone-200";
+      } else {
+        const m = lastModel || selectedModel;
+        apiStatusPill.textContent = `⚡ ${m} · ${apiCallCount} calls`;
+        apiStatusPill.className = "hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-mono-math bg-amber-50 text-amber-800 border border-amber-200";
+      }
+    }
+
+    const apiResultCache = new Map();
+
+    async function callModelOnce(modelName, promptText, externalSignal, maxTokens = 280) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const controller = new AbortController();
+      const onExternalAbort = () => controller.abort("winner_found");
+      if (externalSignal) externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+      const timer = setTimeout(() => controller.abort("timeout"), maxTokens > 500 ? 15000 : 8000);
+      const genConfig = modelName.startsWith("gemma")
+        ? { temperature: 0.2, maxOutputTokens: maxTokens }
+        : { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: maxTokens };
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: genConfig
+          })
+        });
+        if (!res.ok) {
+          let detail = "";
+          try {
+            const errJson = await res.json();
+            detail = errJson?.error?.message || "";
+          } catch (e) {}
+          throw new Error(`${modelName} HTTP ${res.status}${detail ? ": " + detail : ""}`);
+        }
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!raw) throw new Error(`${modelName} empty response`);
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error(`${modelName} non-JSON`);
+        const parsed = JSON.parse(jsonMatch[0]);
+        return { parsed, modelUsed: modelName };
+      } finally {
+        clearTimeout(timer);
+        if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
+      }
+    }
+
+    async function callGeminiOptional(promptText, maxTokens = 280) {
+      if (apiResultCache.has(promptText)) {
+        return apiResultCache.get(promptText);
+      }
+      // Race 3 fast free-tier models in parallel — whichever answers first wins!
+      const racers = [...new Set([
+        selectedModel,
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite"
+      ])].slice(0, 3);
+
+      const raceController = new AbortController();
+      try {
+        const winner = await Promise.any(
+          racers.map((m) => callModelOnce(m, promptText, raceController.signal, maxTokens))
+        );
+        raceController.abort("winner_found");
+        apiCallCount += 1;
+        updateApiStatusPill(winner.modelUsed);
+        apiResultCache.set(promptText, winner);
+        return winner;
+      } catch (aggErr) {
+        raceController.abort("all_failed");
+        const msgs = (aggErr.errors || []).map((e) => String(e?.message || e)).join(" | ");
+        throw new Error(msgs || "All models timed out or failed");
+      }
+    }
+
+    async function inspectWord(word, sentence, rect) {
+      popoverTitle.textContent = `Word: "${word}"`;
+      positionPopoverNear(rect);
+
+      if (apiKey) {
+        popoverTag.textContent = "Racing fast models...";
+        popoverBody.innerHTML = `<div class="py-6 text-center text-zinc-500 font-mono-math">Analyzing "${escapeHtml(word)}" in context...</div>`;
+        try {
+          const { parsed, modelUsed, fallbackNote } = await callGeminiOptional(`Explain in very simple, everyday plain English what "${word}" means RIGHT HERE in this sentence: "${sentence}". Do NOT use fancy/academic words to explain it, and do NOT give a generic dictionary definition. Return ONLY JSON: {"pos": "part of speech", "meaning": "1-2 short, super clear sentences in everyday English explaining exactly what it means in this context"}.`);
+          if (fallbackNote) parsed.fallbackNote = fallbackNote;
+          renderWordPopover(word, parsed, sentence, `⚡ ${modelUsed}`);
+        } catch (err) {
+          popoverTag.textContent = "API Error";
+          popoverBody.innerHTML = `<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900 space-y-1">
+            <p class="font-semibold">Gemini API call failed:</p>
+            <p class="font-mono-math text-[11px] break-all">${escapeHtml(err.message)}</p>
+            <p class="text-[11px] text-rose-700 pt-1">Check your key or switch Model in Setup.</p>
+          </div>`;
+        }
+        return;
+      }
+
+      const key = word.toLowerCase().replace(/^[^\w'-]+|[^\w'-]+$/g, "");
+      if (WORD_BANK[key]) {
+        renderWordPopover(word, WORD_BANK[key], sentence, "Contextual Bank");
+        return;
+      }
+
+      popoverTag.textContent = "Free Dict";
+      popoverBody.innerHTML = `<div class="py-6 text-center text-zinc-500 font-mono-math">Looking up "${escapeHtml(word)}"...</div>`;
+      const dictRes = await fetchFreeDictionary(word);
+      if (dictRes) {
+        renderWordPopover(word, dictRes, sentence, "Free Dictionary");
+        return;
+      }
+
+      renderWordPopover(word, {
+        pos: "Unlisted Term",
+        meaning: `No free dictionary entry found for "${word}".`,
+        nuance: `Add your free AI Studio key in Setup for live contextual explanation.`
+      }, sentence, "No Match");
+    }
+
+    function renderWordPopover(word, info, sentence, tag) {
+      popoverTag.textContent = tag;
+      popoverBody.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-lg font-bold text-zinc-900 font-editorial">${escapeHtml(word)}</h3>
+            <span class="text-[10px] font-mono-math uppercase text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">${escapeHtml(info.pos || "Word")}</span>
+          </div>
+          <div class="rounded-xl bg-stone-50 border border-stone-200 p-3.5 space-y-1">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Meaning in This Context</p>
+            <p class="text-[13px] text-zinc-900 leading-relaxed">${escapeHtml(info.meaning)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function inspectPhrase(selection, paragraphText, article, rect) {
+      popoverTitle.textContent = "Context & Key Sticklers";
+      positionPopoverNear(rect);
+
+      const norm = selection.trim().toLowerCase().replace(/\s+/g, " ");
+      if (PHRASE_BANK[norm]) {
+        renderPhrasePopover(selection, PHRASE_BANK[norm], "Instant (0ms)");
+        return;
+      }
+
+      if (apiKey) {
+        popoverTag.textContent = "Racing fast models...";
+        popoverBody.innerHTML = `<div class="py-6 text-center text-zinc-500 font-mono-math">Unpacking meaning &amp; tricky parts...</div>`;
+        try {
+          const prompt = `A reader highlighted this English text: "${selection}"
+Surrounding paragraph: "${paragraphText}"
+
+Do TWO things in simple, everyday plain English (NO LaTeX, NO \\lambda, NO textbook grammar jargon):
+1. "summary": In 1-2 crystal-clear sentences, explain what the ENTIRE highlighted part means in this exact article context.
+2. "sticklers": Pick ONLY the 1 to 4 genuinely tricky idioms, jargon, or "familiar words that feel weird together" inside "${selection}" (skip easy words like "the", "street", "up" by itself). Explain what each tricky chunk means here in 1 short sentence.
+
+Return ONLY JSON: {"summary": "...", "sticklers": [{"term": "...", "meaning": "..."}]}`;
+          const { parsed, modelUsed } = await callGeminiOptional(prompt);
+          renderPhrasePopover(selection, parsed, `⚡ ${modelUsed}`);
+          return;
+        } catch (err) {
+          popoverTag.textContent = "API Error";
+          popoverBody.innerHTML = `<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900 space-y-1">
+            <p class="font-semibold">Gemini API call failed:</p>
+            <p class="font-mono-math text-[11px] break-all">${escapeHtml(err.message)}</p>
+          </div>`;
+          return;
+        }
+      }
+
+
+
+      popoverTag.textContent = "No API Key";
+      renderPhrasePopover(selection, {
+        summary: `To unpack any arbitrary sentence in context (like "${selection.slice(0, 60)}${selection.length > 60 ? "..." : ""}"), paste your free AI Studio key in Setup (top-right).`,
+        sticklers: []
+      }, "Key Needed");
+    }
+
+    function renderPhrasePopover(selection, data, tag) {
+      popoverTag.textContent = tag;
+      const sticklers = Array.isArray(data.sticklers) ? data.sticklers : [];
+      popoverBody.innerHTML = `
+        <div class="space-y-3">
+          <blockquote class="text-xs font-editorial font-medium text-zinc-700 border-l-2 border-zinc-900 pl-2.5">
+            "${escapeHtml(selection)}"
+          </blockquote>
+
+          <div class="rounded-xl bg-stone-50 border border-stone-200 p-3 space-y-1">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">1. What This Means in Context</p>
+            <p class="text-[13px] text-zinc-900 leading-relaxed">${escapeHtml(data.summary || "")}</p>
+          </div>
+
+          ${sticklers.length > 0 ? `
+          <div class="rounded-xl bg-blue-50/70 border border-blue-200 p-3 space-y-2">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-blue-900">2. Key Sticklers &amp; Idioms Here</p>
+            <ul class="space-y-2">
+              ${sticklers.map((item) => `
+                <li class="text-xs leading-relaxed">
+                  <span class="font-semibold text-blue-950 bg-blue-100 px-1.5 py-0.5 rounded">${escapeHtml(item.term)}</span>
+                  <span class="text-blue-950 ml-1">${escapeHtml(item.meaning)}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>` : ""}
+        </div>
+      `;
+    }
+
+    // Click any word -> Floating Popover
+    articlesContainer.addEventListener("click", (e) => {
+      const sel = window.getSelection();
+      if (sel && sel.toString().trim().includes(" ")) return;
+      const tokenEl = e.target.closest(".word-token");
+      if (!tokenEl) return;
+
+      if (activeWordEl) activeWordEl.classList.remove("active-word");
+      activeWordEl = tokenEl;
+      activeWordEl.classList.add("active-word");
+
+      const word = tokenEl.getAttribute("data-word");
+      const pEl = tokenEl.closest("p");
+      const sentence = pEl ? pEl.textContent : "";
+      inspectWord(word, sentence, tokenEl.getBoundingClientRect());
+    });
+
+    // Drag-select any phrase/sentence -> Floating Popover
+    document.addEventListener("mouseup", (e) => {
+      if (e.target.closest("#floatingPopover")) return;
+      const sel = window.getSelection();
+      const rawSel = sel ? sel.toString().trim() : "";
+      const text = rawSel.replace(/^[.,;:!?'"()\s]+|[.,;:!?'"()\s]+$/g, "");
+      const anchorNode = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode) : null;
+      const articleBody = anchorNode ? anchorNode.closest(".article-body") : null;
+      if (!articleBody || text.split(/\s+/).length < 2) return;
+
+      const articleEl = articleBody.closest("article");
+      const artId = articleEl ? articleEl.getAttribute("data-article-id") : null;
+      const article = articles.find((a) => a.id === artId);
+      const pEl = anchorNode.closest("p");
+      const paragraphText = pEl ? pEl.textContent : articleBody.textContent;
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+
+      inspectPhrase(text, paragraphText, article, rect);
+    });
+
+    // Live Free News Fetcher: Full-Text Feeds Only + Seen-URL Deduplication + Auto-Fetch on Every Load
+    let seenUrls = new Set();
+    try {
+      const savedSeen = JSON.parse(localStorage.getItem("daily_intel_seen_urls") || "[]");
+      if (Array.isArray(savedSeen)) seenUrls = new Set(savedSeen);
+    } catch (e) {}
+
+    function markUrlsSeen(list) {
+      list.forEach((u) => { if (u) seenUrls.add(u); });
+      const arr = [...seenUrls].slice(-200);
+      seenUrls = new Set(arr);
+      try { localStorage.setItem("daily_intel_seen_urls", JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function htmlToCleanParagraphs(html) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html || "";
+      // Remove script/style/figcaption noise
+      tmp.querySelectorAll("script, style, figcaption").forEach((el) => el.remove());
+      const blocks = [];
+      tmp.querySelectorAll("p, li").forEach((el) => {
+        const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (txt.length >= 45 && !/^(photo by|originally published|subscribe|sign up|advertisement|image credit|credit:)/i.test(txt)) {
+          blocks.push(txt);
+        }
+      });
+      if (blocks.length >= 2) return blocks.slice(0, 14);
+      const flat = (tmp.textContent || "").replace(/\s+/g, " ").trim();
+      const sentences = flat.match(/[^.!?]+[.!?]+/g) || [flat];
+      const paras = [];
+      for (let i = 0; i < sentences.length; i += 2) {
+        const chunk = sentences.slice(i, i + 2).join(" ").trim();
+        if (chunk.length > 40) paras.push(chunk);
+      }
+      return paras.slice(0, 14);
+    }
+
+    // Only feeds that publish FULL multi-paragraph articles in RSS
+    const FEED_POOL = [
+      { defaultCat: "Weibo & Douyin Viral", name: "What's on Weibo", rss: "https://www.whatsonweibo.com/feed/" },
+      { defaultCat: "Weibo & Douyin Viral", name: "Global Voices China", rss: "https://globalvoices.org/-/world/east-asia/china/feed/" },
+      { defaultCat: "Supply Chain & Policy", name: "China Digital Times", rss: "https://chinadigitaltimes.net/feed/" },
+      { defaultCat: "Supply Chain & Policy", name: "Rest of World", rss: "https://restofworld.org/feed/latest/" },
+      { defaultCat: "Macro & Markets", name: "Ars Technica", rss: "https://feeds.arstechnica.com/arstechnica/technology-lab" },
+      { defaultCat: "Macro & Markets", name: "TechCrunch", rss: "https://techcrunch.com/feed/" }
+    ];
+
+    async function fetchFeedItems(feed) {
+      // Try rss2json first; if rate-limited or blocked, fall back to allorigins raw XML + DOMParser
+      try {
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.rss)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.items) && data.items.length > 0) {
+            return data.items.map((it) => ({
+              title: it.title || "",
+              link: it.link || "",
+              pubDate: it.pubDate || "",
+              html: it.content || it.description || ""
+            }));
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(feed.rss)}`);
+        if (!res.ok) return [];
+        const xmlText = await res.text();
+        const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+        const nodes = [...doc.querySelectorAll("item, entry")];
+        return nodes.map((el) => {
+          const title = el.querySelector("title")?.textContent || "";
+          const linkEl = el.querySelector("link");
+          const link = (linkEl?.getAttribute("href") || linkEl?.textContent || "").trim();
+          const pubDate = el.querySelector("pubDate, published, updated")?.textContent || "";
+          const contentEl = el.getElementsByTagNameNS("*", "encoded")[0] || el.querySelector("content, description, summary");
+          const html = contentEl?.textContent || "";
+          return { title, link, pubDate, html };
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    let fetchFailedState = false;
+
+    async function runLiveFetch(isAuto = false) {
+      try {
+      fetchFailedState = false;
+      fetchSpinner.classList.remove("hidden");
+      fetchLiveBtn.disabled = true;
+      if (!isAuto) showToast("Fetching fresh full-length articles...");
+
+      const rawItems = [];
+      await Promise.all(FEED_POOL.map(async (feed) => {
+        const items = await fetchFeedItems(feed);
+        for (const item of items) {
+          const link = (item.link || "").trim();
+          if (!link || seenUrls.has(link)) continue;
+          const paras = htmlToCleanParagraphs(item.html);
+          const totalChars = paras.join(" ").length;
+          if (!item.title || paras.length < 3 || totalChars < 650) continue;
+          rawItems.push({
+            defaultCat: feed.defaultCat,
+            source: feed.name,
+            date: (item.pubDate || "Recent").slice(0, 16),
+            url: link,
+            headline: (item.title || "").replace(/<[^>]+>/g, "").trim(),
+            paragraphs: paras,
+            expanded: false,
+            whyItMatters: ""
+          });
+        }
+      }));
+
+      if (rawItems.length === 0) {
+        if (seenUrls.size > 0) {
+          seenUrls.clear();
+          try { localStorage.removeItem("daily_intel_seen_urls"); } catch (e) {}
+          fetchSpinner.classList.add("hidden");
+          fetchLiveBtn.disabled = false;
+          return runLiveFetch(isAuto);
+        }
+        fetchFailedState = true;
+        fetchSpinner.classList.add("hidden");
+        fetchLiveBtn.disabled = false;
+        renderArticles();
+        showToast("Could not reach RSS feeds right now.");
+        return;
+      }
+
+      // Balance across sources and pick 5 unseen full-length articles
+      const shuffled = rawItems.sort(() => Math.random() - 0.5);
+      const picked = shuffled.slice(0, 5).map((item, idx) => ({
+        ...item,
+        id: `live-${Date.now()}-${idx}`
+      }));
+
+      // If API key is set, generate crisp 1-sentence Takeaways in 1 fast parallel call (without truncating the full article!)
+      if (apiKey) {
+        try {
+          const summaryInputs = picked.map((a) => ({ id: a.id, headline: a.headline, excerpt: a.paragraphs.slice(0, 2).join(" ").slice(0, 500) }));
+          const tPrompt = `For each article below, write a 1-sentence sharp "whyItMatters" takeaway and pick the best category from ["Weibo & Douyin Viral", "Supply Chain & Policy", "Macro & Markets"]. Return ONLY JSON: {"items": [{"id": "...", "category": "...", "whyItMatters": "..."}]}. Articles: ${JSON.stringify(summaryInputs)}`;
+          const { parsed } = await callGeminiOptional(tPrompt, 900);
+          if (Array.isArray(parsed.items)) {
+            parsed.items.forEach((meta) => {
+              const target = picked.find((p) => p.id === meta.id);
+              if (target) {
+                if (meta.whyItMatters) target.whyItMatters = meta.whyItMatters;
+                if (meta.category) target.category = meta.category;
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      markUrlsSeen(picked.map((a) => a.url));
+      articles = picked;
+      currentCategory = "All";
+      updateCategoryButtons();
+      renderArticles();
+      fetchSpinner.classList.add("hidden");
+      fetchLiveBtn.disabled = false;
+      showToast(`Loaded ${articles.length} fresh full-length articles!`);
+      } catch (fatalErr) {
+        fetchFailedState = true;
+        fetchSpinner.classList.add("hidden");
+        fetchLiveBtn.disabled = false;
+        renderArticles();
+        showToast("Fetch encountered an error — click Retry Fetch.");
+      }
+    }
+
+    fetchLiveBtn.addEventListener("click", () => runLiveFetch(false));
+
+    // Instant local expand/collapse full article (already loaded in memory — 100% success rate!)
+    articlesContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest(".expand-article-btn");
+      if (!btn) return;
+      const artId = btn.getAttribute("data-expand-id");
+      const art = articles.find((a) => a.id === artId);
+      if (!art) return;
+      art.expanded = !art.expanded;
+      renderArticles();
+    });
+
+
+
+    // Category & Search
+    document.getElementById("categoryTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-btn");
+      if (!btn) return;
+      currentCategory = btn.getAttribute("data-cat");
+      updateCategoryButtons();
+      renderArticles();
+    });
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderArticles();
+    });
+
+    // JSON Import
+    document.getElementById("jsonImportInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.articles;
+          if (!Array.isArray(list) || list.length === 0) throw new Error("Invalid");
+          articles = list;
+          currentCategory = "All";
+          updateCategoryButtons();
+          renderArticles();
+          showToast(`Loaded ${articles.length} stories from ${file.name}`);
+        } catch (err) {
+          showToast("Invalid daily.json format");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Settings Modal
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      apiKeyInput.value = apiKey;
+      modelSelect.value = selectedModel;
+      settingsModal.classList.remove("hidden");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.add("hidden");
+    });
+    document.getElementById("saveApiKeyBtn").addEventListener("click", () => {
+      apiKey = apiKeyInput.value.trim();
+      selectedModel = modelSelect.value;
+      try { localStorage.setItem("daily_intel_gemini_key", apiKey); localStorage.setItem("daily_intel_model", selectedModel); } catch (e) {}
+      settingsModal.classList.add("hidden");
+      updateApiStatusPill();
+      showToast(apiKey ? `Saved (${selectedModel})` : "Using 100% free built-in engine");
+    });
+    document.getElementById("clearApiKeyBtn").addEventListener("click", () => {
+      apiKey = "";
+      apiKeyInput.value = "";
+      try { localStorage.removeItem("daily_intel_gemini_key"); } catch (e) {}
+      updateApiStatusPill();
+      showToast("Cleared key — 100% free mode active");
+    });
+
+    // Init
+    updateApiStatusPill();
+    renderArticles();
+    runLiveFetch(true);
+  </script>
+</body>
+</html>
