@@ -870,7 +870,7 @@ Return ONLY JSON: {"summary": "...", "sticklers": [{"term": "...", "meaning": ".
           blocks.push(txt);
         }
       });
-      if (blocks.length >= 2) return blocks.slice(0, 14);
+      if (blocks.length >= 2) return blocks;
       const flat = (tmp.textContent || "").replace(/\s+/g, " ").trim();
       const sentences = flat.match(/[^.!?]+[.!?]+/g) || [flat];
       const paras = [];
@@ -878,7 +878,7 @@ Return ONLY JSON: {"summary": "...", "sticklers": [{"term": "...", "meaning": ".
         const chunk = sentences.slice(i, i + 2).join(" ").trim();
         if (chunk.length > 40) paras.push(chunk);
       }
-      return paras.slice(0, 14);
+      return paras;
     }
 
     // Only feeds that publish FULL multi-paragraph articles in RSS
@@ -946,10 +946,12 @@ Return ONLY JSON: {"summary": "...", "sticklers": [{"term": "...", "meaning": ".
           const paras = htmlToCleanParagraphs(item.html);
           const totalChars = paras.join(" ").length;
           if (!item.title || paras.length < 3 || totalChars < 650) continue;
+          const parsedTs = Date.parse(item.pubDate || "") || 0;
           rawItems.push({
+            ts: parsedTs,
             defaultCat: feed.defaultCat,
             source: feed.name,
-            date: (item.pubDate || "Recent").slice(0, 16),
+            date: parsedTs ? new Date(parsedTs).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : (item.pubDate || "Recent").slice(0, 16),
             url: link,
             headline: (item.title || "").replace(/<[^>]+>/g, "").trim(),
             paragraphs: paras,
@@ -975,9 +977,9 @@ Return ONLY JSON: {"summary": "...", "sticklers": [{"term": "...", "meaning": ".
         return;
       }
 
-      // Balance across sources and pick 5 unseen full-length articles
-      const shuffled = rawItems.sort(() => Math.random() - 0.5);
-      const picked = shuffled.slice(0, 5).map((item, idx) => ({
+      // Sort strictly newest-first so today's latest stories always appear at the top!
+      const sorted = rawItems.sort((a, b) => b.ts - a.ts);
+      const picked = sorted.slice(0, 5).map((item, idx) => ({
         ...item,
         id: `live-${Date.now()}-${idx}`
       }));
