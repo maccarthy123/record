@@ -52,33 +52,61 @@
     transition:box-shadow .4s ease;
   }
   body.hp-healthy{
-    background-color:#E7F5EC;
+    background-color:#EEF6F1;
     background-image:
-      radial-gradient(920px 540px at 88% -8%, rgba(16,185,129,.26), transparent 62%),
-      radial-gradient(780px 540px at 8% 14%, rgba(52,211,153,.24), transparent 60%),
-      radial-gradient(700px 500px at 50% 100%, rgba(110,231,183,.28), transparent 65%);
-    box-shadow:inset 0 0 42px rgba(16,185,129,.18);
+      radial-gradient(920px 540px at 88% -8%, rgba(16,185,129,.18), transparent 62%),
+      radial-gradient(780px 540px at 8% 14%, rgba(52,211,153,.14), transparent 60%);
   }
   body.hp-warning{
-    background-color:#FDF1E3;
+    background-color:#FBF5EC;
     background-image:
-      radial-gradient(900px 520px at 88% -8%, rgba(245,158,11,.30), transparent 62%),
-      radial-gradient(760px 520px at 8% 12%, rgba(239,68,68,.22), transparent 60%),
-      radial-gradient(700px 500px at 50% 100%, rgba(251,146,60,.26), transparent 65%);
-    box-shadow:inset 0 0 72px rgba(234,88,12,.45);
+      radial-gradient(900px 520px at 88% -8%, rgba(245,158,11,.18), transparent 62%),
+      radial-gradient(760px 520px at 8% 12%, rgba(234,88,12,.14), transparent 60%);
   }
   body.hp-critical{
-    background-color:#FDE6E6;
+    background-color:#F7EFEF;
     background-image:
-      radial-gradient(900px 520px at 50% 0%, rgba(220,38,38,.36), transparent 65%),
-      radial-gradient(760px 520px at 10% 90%, rgba(185,28,28,.32), transparent 60%),
-      radial-gradient(700px 500px at 90% 85%, rgba(234,88,12,.26), transparent 60%);
-    box-shadow:inset 0 0 105px rgba(220,38,38,.72);
-    animation:bloodFlamePulse 1.8s infinite ease-in-out;
+      radial-gradient(900px 520px at 50% 0%, rgba(185,28,28,.16), transparent 65%),
+      radial-gradient(760px 520px at 10% 90%, rgba(153,27,27,.14), transparent 60%);
   }
   @keyframes bloodFlamePulse{
-    0%,100%{box-shadow:inset 0 0 84px rgba(185,28,28,.62)}
-    50%{box-shadow:inset 0 0 130px rgba(239,68,68,.84)}
+    0%,100%{box-shadow:inset 0 0 46px rgba(153,27,27,.46), inset 0 0 14px rgba(220,38,38,.38)}
+    50%{box-shadow:inset 0 0 74px rgba(185,28,28,.66), inset 0 0 22px rgba(239,68,68,.52)}
+  }
+  @keyframes healthyAuraPulse{
+    0%,100%{box-shadow:inset 0 0 38px rgba(16,185,129,.26), inset 0 0 12px rgba(52,211,153,.22)}
+    50%{box-shadow:inset 0 0 58px rgba(16,185,129,.42), inset 0 0 18px rgba(110,231,183,.34)}
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:35;
+    transition:box-shadow .35s ease, opacity .35s ease;
+  }
+  body.hp-healthy::after{
+    box-shadow:inset 0 0 42px rgba(16,185,129,.30), inset 0 0 14px rgba(52,211,153,.26);
+    animation:healthyAuraPulse 2.8s infinite ease-in-out;
+  }
+  body.hp-warning::after{
+    box-shadow:inset 0 0 48px rgba(217,119,6,.42), inset 0 0 16px rgba(245,158,11,.36);
+  }
+  body.hp-critical::after{
+    box-shadow:inset 0 0 60px rgba(153,27,27,.58), inset 0 0 18px rgba(220,38,38,.48);
+    animation:bloodFlamePulse 2.0s infinite ease-in-out;
+  }
+  #hpAmbientCanvas{
+    position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;
+    pointer-events:none;z-index:36;
+  }
+  body.hp-healthy .vault{
+    background:linear-gradient(135deg, #F7FCF9 0%, #ECF8F1 100%);
+    border-color:#A7DFC2;
+  }
+  body.hp-warning .vault{
+    background:linear-gradient(135deg, #FFFDF7 0%, #FEF3DF 100%);
+    border-color:#F59E0B;
+  }
+  body.hp-critical .vault{
+    background:linear-gradient(135deg, #FFF9F9 0%, #FCEAEA 100%);
+    border-color:#EF4444;
   }
   body.low-hp-edge{
     box-shadow:inset 0 0 46px rgba(185,28,28,.34);
@@ -334,6 +362,107 @@
   .hypo-card.loss-shake .hypo-foot{
     background:rgba(15,2,2,.65) !important;
     border-color:rgba(248,113,113,.35) !important;
+  }
+  /* 负反馈卡片 1~4 阶：一阶即清晰绯红，逐级加深至炼狱暗红（绝不与白卡混淆） */
+  .hypo-card.loss-blood-1{
+    border:2px solid #EF4444 !important;
+    background:linear-gradient(160deg, #FEE2E2 0%, #FECACA 58%, #FCA5A5 100%) !important;
+    box-shadow:0 8px 24px -6px rgba(220,38,38,.44) !important;
+  }
+  .hypo-card.loss-blood-1 .scene-title-text{color:#7F1D1D !important}
+  .hypo-card.loss-blood-1 .scene-banner{background:rgba(255,255,255,.72) !important;border-color:#F87171 !important}
+  .hypo-card.loss-blood-2{
+    border:2px solid #DC2626 !important;
+    background:linear-gradient(155deg, #7F1D1D 0%, #B91C1C 58%, #991B1B 100%) !important;
+    color:#FEF2F2 !important;
+    box-shadow:0 10px 30px -6px rgba(220,38,38,.65), inset 0 0 18px rgba(248,113,113,.22) !important;
+  }
+  .hypo-card.loss-blood-3{
+    border:2px solid #F87171 !important;
+    background:linear-gradient(155deg, #450A0A 0%, #7F1D1D 60%, #3B0707 100%) !important;
+    color:#FEF2F2 !important;
+    box-shadow:0 0 32px rgba(239,68,68,.68), inset 0 0 22px rgba(249,115,22,.28) !important;
+  }
+  .hypo-card.loss-blood-4{
+    border:2px solid #FB923C !important;
+    background:linear-gradient(155deg, #240404 0%, #7F1D1D 52%, #450A0A 100%) !important;
+    color:#FFF5F5 !important;
+    box-shadow:0 0 38px rgba(239,68,68,.82), 0 0 18px rgba(249,115,22,.58), inset 0 0 28px rgba(239,68,68,.38) !important;
+  }
+  .hypo-card.loss-blood-2 .scene-title-text,
+  .hypo-card.loss-blood-2 .action-list li,
+  .hypo-card.loss-blood-2 .exp-frac,
+  .hypo-card.loss-blood-3 .scene-title-text,
+  .hypo-card.loss-blood-3 .action-list li,
+  .hypo-card.loss-blood-3 .exp-frac,
+  .hypo-card.loss-blood-4 .scene-title-text,
+  .hypo-card.loss-blood-4 .action-list li,
+  .hypo-card.loss-blood-4 .exp-frac{color:#FFF !important}
+  .hypo-card.loss-blood-2 .scene-banner,
+  .hypo-card.loss-blood-2 .action-box,
+  .hypo-card.loss-blood-2 .exp-panel,
+  .hypo-card.loss-blood-2 .hypo-foot,
+  .hypo-card.loss-blood-3 .scene-banner,
+  .hypo-card.loss-blood-3 .action-box,
+  .hypo-card.loss-blood-3 .exp-panel,
+  .hypo-card.loss-blood-3 .hypo-foot,
+  .hypo-card.loss-blood-4 .scene-banner,
+  .hypo-card.loss-blood-4 .action-box,
+  .hypo-card.loss-blood-4 .exp-panel,
+  .hypo-card.loss-blood-4 .hypo-foot{
+    background:rgba(15,2,2,.60) !important;
+    border-color:rgba(248,113,113,.38) !important;
+  }
+
+  /* 正反馈卡片 1~4 阶（按连续打勾次数晋升：翠绿 → 苍穹蓝 → 紫极星辉 → 鎏金圣殿，彻底与红系负反馈隔离） */
+  .hypo-card.win-tier-1{
+    border:2px solid #10B981 !important;
+    background:linear-gradient(160deg, #ECFDF5 0%, #D1FAE5 60%, #A7F3D0 100%) !important;
+    box-shadow:0 8px 24px -6px rgba(16,185,129,.36) !important;
+  }
+  .hypo-card.win-tier-1 .scene-title-text{color:#065F46 !important}
+  .hypo-card.win-tier-1 .scene-banner{background:rgba(255,255,255,.78) !important;border-color:#34D399 !important}
+  .hypo-card.win-tier-2{
+    border:2px solid #0EA5E9 !important;
+    background:linear-gradient(155deg, #0C4A6E 0%, #0284C7 62%, #0369A1 100%) !important;
+    color:#F0F9FF !important;
+    box-shadow:0 10px 30px -6px rgba(14,165,233,.58), inset 0 0 18px rgba(125,211,252,.22) !important;
+  }
+  .hypo-card.win-tier-3{
+    border:2px solid #C084FC !important;
+    background:linear-gradient(155deg, #2E1065 0%, #7E22CE 58%, #4C1D95 100%) !important;
+    color:#FAF5FF !important;
+    box-shadow:0 0 34px rgba(168,85,247,.66), inset 0 0 22px rgba(216,180,254,.25) !important;
+  }
+  .hypo-card.win-tier-4{
+    border:2px solid #FBBF24 !important;
+    background:linear-gradient(155deg, #1E1605 0%, #78530A 54%, #92400E 100%) !important;
+    color:#FEF9C3 !important;
+    box-shadow:0 0 38px rgba(245,158,11,.74), 0 0 18px rgba(253,224,71,.48), inset 0 0 26px rgba(253,224,71,.24) !important;
+  }
+  .hypo-card.win-tier-2 .scene-title-text,
+  .hypo-card.win-tier-2 .action-list li,
+  .hypo-card.win-tier-2 .exp-frac,
+  .hypo-card.win-tier-3 .scene-title-text,
+  .hypo-card.win-tier-3 .action-list li,
+  .hypo-card.win-tier-3 .exp-frac,
+  .hypo-card.win-tier-4 .scene-title-text,
+  .hypo-card.win-tier-4 .action-list li,
+  .hypo-card.win-tier-4 .exp-frac{color:#FFF !important}
+  .hypo-card.win-tier-2 .scene-banner,
+  .hypo-card.win-tier-2 .action-box,
+  .hypo-card.win-tier-2 .exp-panel,
+  .hypo-card.win-tier-2 .hypo-foot,
+  .hypo-card.win-tier-3 .scene-banner,
+  .hypo-card.win-tier-3 .action-box,
+  .hypo-card.win-tier-3 .exp-panel,
+  .hypo-card.win-tier-3 .hypo-foot,
+  .hypo-card.win-tier-4 .scene-banner,
+  .hypo-card.win-tier-4 .action-box,
+  .hypo-card.win-tier-4 .exp-panel,
+  .hypo-card.win-tier-4 .hypo-foot{
+    background:rgba(9,13,26,.54) !important;
+    border-color:rgba(255,255,255,.26) !important;
   }
 
   @keyframes cardRealmAo{
@@ -1559,6 +1688,7 @@
 
 <!-- 全屏领域结界天幕 + 原著级 Canvas 60fps 特效舞台 -->
 <div class="epic-stage" id="epicStage" aria-hidden="true"></div>
+<canvas id="hpAmbientCanvas" aria-hidden="true"></canvas>
 <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
 <!-- 下滑自动浮现：悬浮灵动血条胶囊 -->
@@ -1663,6 +1793,7 @@
         <div class="rdb-head">
           <div class="rdb-title" id="rdbTitle">📖 正在整章复习</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button type="button" class="btn-soft" id="rdbRenameTagBtn" style="padding:6px 11px;font-size:12px" hidden>✏️ 重命名标签</button>
             <button type="button" class="btn-soft ai" id="rdbCopyTopicBtn" style="padding:6px 11px;font-size:12px">✨ 复制本专题让 AI 出题考我</button>
             <button type="button" class="btn-soft" id="rdbExitBtn" style="padding:6px 11px;font-size:12px">退出专题复习</button>
           </div>
@@ -2008,6 +2139,7 @@
     <div class="mhead"><span>🧬 方案迭代进化链</span><button id="lmClose" aria-label="关闭">✕</button></div>
     <div id="lmBody" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
     <div class="mfoot">
+      <button id="lmCopyBtn" type="button" class="fork-go">📋 一键复制整条进化链</button>
       <button id="lmOk" class="primary">关闭</button>
     </div>
   </div>
@@ -2365,6 +2497,110 @@
   // 2.1 双方案全特效池视觉引擎 + 魂游重低音物理建模声学引擎（60fps 零球感重构）
   // =================================================================
   var epicStage = document.getElementById("epicStage");
+  // =========================================================
+  // 1.5 全局三段生命值边缘动态氛围粒子引擎（6-10 灵尘 / 3-5 余烬 / 0-2 炼狱血焰）
+  // =========================================================
+  var hpAmbientCanvas = document.getElementById("hpAmbientCanvas");
+  var hpAmbCtx = hpAmbientCanvas ? hpAmbientCanvas.getContext("2d") : null;
+  var ambParticles = [];
+  var ambLastTime = performance.now();
+
+  function spawnAmbientEdgeParticle(W, H, tier, streak){
+    var side = Math.random();
+    var x, y, vx, vy;
+    var marginX = Math.max(24, W * 0.13);
+    var marginY = Math.max(28, H * 0.10);
+    if (side < 0.36){
+      x = Math.random() * marginX;
+      y = Math.random() * H;
+    } else if (side < 0.72){
+      x = W - Math.random() * marginX;
+      y = Math.random() * H;
+    } else if (side < 0.88){
+      x = Math.random() * W;
+      y = H - Math.random() * marginY;
+    } else {
+      x = Math.random() * W;
+      y = Math.random() * marginY;
+    }
+    var palette;
+    if (tier === "healthy"){
+      palette = (streak >= 3)
+        ? ["#34D399", "#10B981", "#A7F3D0", "#FDE68A", "#38BDF8"]
+        : ["#34D399", "#10B981", "#6EE7B7", "#A7F3D0"];
+      vx = (Math.random() - 0.5) * 14;
+      vy = -12 - Math.random() * 22;
+    } else if (tier === "warning"){
+      palette = ["#F59E0B", "#FBBF24", "#EA580C", "#FDE047"];
+      vx = (Math.random() - 0.5) * 18;
+      vy = -18 - Math.random() * 28;
+    } else {
+      palette = ["#EF4444", "#DC2626", "#F97316", "#FCA5A5"];
+      vx = (Math.random() - 0.5) * 24;
+      vy = -24 - Math.random() * 38;
+    }
+    return {
+      x: x, y: y, vx: vx, vy: vy,
+      r: tier === "critical" ? (1.8 + Math.random() * 2.8) : (1.6 + Math.random() * 2.6),
+      life: 0,
+      maxLife: 2.2 + Math.random() * 2.6,
+      phase: Math.random() * Math.PI * 2,
+      color: palette[Math.floor(Math.random() * palette.length)]
+    };
+  }
+
+  function runAmbientEdgeLoop(now){
+    requestAnimationFrame(runAmbientEdgeLoop);
+    if (!hpAmbCtx || !hpAmbientCanvas || document.hidden) {
+      ambLastTime = now;
+      return;
+    }
+    var dt = Math.max(0.004, Math.min(0.05, (now - ambLastTime) / 1000));
+    ambLastTime = now;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var W = hpAmbientCanvas.clientWidth || window.innerWidth;
+    var H = hpAmbientCanvas.clientHeight || window.innerHeight;
+    if (Math.abs(hpAmbientCanvas.width - Math.round(W * dpr)) > 2 || Math.abs(hpAmbientCanvas.height - Math.round(H * dpr)) > 2){
+      hpAmbientCanvas.width = Math.round(W * dpr);
+      hpAmbientCanvas.height = Math.round(H * dpr);
+    }
+    hpAmbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hpAmbCtx.clearRect(0, 0, W, H);
+
+    var tier = hpState.hp >= 6 ? "healthy" : (hpState.hp >= 3 ? "warning" : "critical");
+    var targetCount = tier === "critical" ? 30 : (tier === "healthy" ? (hpState.streak >= 3 ? 30 : 22) : 24);
+    while (ambParticles.length < targetCount){
+      ambParticles.push(spawnAmbientEdgeParticle(W, H, tier, hpState.streak || 0));
+    }
+    if (ambParticles.length > targetCount + 6){
+      ambParticles.length = targetCount;
+    }
+
+    for (var i = ambParticles.length - 1; i >= 0; i--){
+      var p = ambParticles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife || p.y < -20 || p.y > H + 20){
+        ambParticles[i] = spawnAmbientEdgeParticle(W, H, tier, hpState.streak || 0);
+        continue;
+      }
+      var sway = Math.sin(p.life * 2.4 + p.phase) * (tier === "critical" ? 18 : 12);
+      p.x += (p.vx + sway) * dt;
+      p.y += p.vy * dt;
+      var prog = p.life / p.maxLife;
+      var alpha = Math.sin(prog * Math.PI) * (tier === "healthy" ? 0.82 : 0.88);
+      hpAmbCtx.save();
+      hpAmbCtx.globalAlpha = Math.max(0, alpha);
+      hpAmbCtx.fillStyle = p.color;
+      hpAmbCtx.shadowBlur = tier === "healthy" ? 10 : 12;
+      hpAmbCtx.shadowColor = p.color;
+      hpAmbCtx.beginPath();
+      hpAmbCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      hpAmbCtx.fill();
+      hpAmbCtx.restore();
+    }
+  }
+  if (hpAmbCtx) requestAnimationFrame(runAmbientEdgeLoop);
+
   var fxCanvas = document.getElementById("fxCanvas");
   var mainPage = document.getElementById("mainPage");
   var fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
@@ -4293,6 +4529,9 @@
         archiveStatus: String(h.archiveStatus || (h.archived ? "verified" : "")),
         archiveNote: String(h.archiveNote || ""),
         archiveLogs: logs,
+        lastRealm: (String(h.lastRealm || "").indexOf("card-realm-") === 0 ? ("win-tier-" + Math.max(1, Math.min(4, parseInt(h.cardWinStreak, 10) || 1))) : String(h.lastRealm || "")),
+        cardWinStreak: Math.max(0, parseInt(h.cardWinStreak, 10) || 0),
+        cardLossStreak: Math.max(0, parseInt(h.cardLossStreak, 10) || 0),
         history: hist
       };
     });
@@ -4346,6 +4585,70 @@
   function findHypo(id){
     for (var i = 0; i < hypos.length; i++) if (hypos[i].id === id) return hypos[i];
     return null;
+  }
+
+  function collectLineageChainOrdered(h){
+    if (!h) return [];
+    var chain = [];
+    var visited = {};
+    var cur = h;
+    var guard = 0;
+    while (cur && !visited[cur.id] && guard < 40){
+      visited[cur.id] = true;
+      chain.unshift(cur);
+      cur = cur.parentId ? findHypo(cur.parentId) : null;
+      guard++;
+    }
+    var added = true;
+    var loopGuard = 0;
+    while (added && loopGuard < 30){
+      added = false;
+      loopGuard++;
+      hypos.forEach(function(item){
+        if (!visited[item.id] && item.parentId && visited[item.parentId]){
+          visited[item.id] = true;
+          chain.push(item);
+          added = true;
+        }
+      });
+    }
+    chain.sort(function(a, b){
+      var va = a.version || 1, vb = b.version || 1;
+      if (va !== vb) return va - vb;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    });
+    return chain;
+  }
+
+  function hasLineageRelatives(h){
+    if (!h) return false;
+    if ((h.version || 1) > 1 || h.parentId) return true;
+    return hypos.some(function(x){ return x.parentId === h.id; });
+  }
+
+  function formatLineageChainText(chain){
+    if (!chain || !chain.length) return "";
+    var root = chain[0];
+    var lastV = chain[chain.length - 1].version || chain.length;
+    var lines = ["# 场景迭代进化链：" + (root.tag ? "#" + root.tag + " · " : "") + root.scene + "（共 " + chain.length + " 个版本）", ""];
+    chain.forEach(function(node){
+      var st = hypoStats(node);
+      var statusTxt = node.archived ? ("已归档·" + (ARCHIVE_LABELS[node.archiveStatus || "verified"] || "已归档")) : "进行中";
+      lines.push("## v" + (node.version || 1) + " [" + statusTxt + "] · " + node.scene);
+      if (node.tag) lines.push("- **标签**：#" + node.tag);
+      lines.push("- **应对做法**：" + (node.actions || "").replace(/\n+/g, "；"));
+      if (node.effect) lines.push("- **预期利益**：" + (node.relation || "有助于") + " " + node.effect.replace(/\n+/g, "；"));
+      lines.push("- **实验数据**：遵守 " + st.obeyOk + "/" + st.obeyTotal + (st.obeyPct !== null ? " (" + st.obeyPct + "%)" : "") + " vs 食言 " + st.breakOk + "/" + st.breakTotal + (st.breakPct !== null ? " (" + st.breakPct + "%)" : ""));
+      if (node.archiveNote) lines.push("- **归档复盘**：" + node.archiveNote);
+      if (Array.isArray(node.archiveLogs) && node.archiveLogs.length){
+        node.archiveLogs.forEach(function(lg){
+          if (lg.note) lines.push("  - [" + (ARCHIVE_LABELS[lg.status || "verified"] || "归档") + " " + dateTimeOf(lg.ts) + "] " + lg.note);
+        });
+      }
+      lines.push("");
+    });
+    lines.push("请结合以上从 v1 到 v" + lastV + " 的完整迭代进化链，分析各版本有效或失效的原因，并给出下一版更优行动假设建议。");
+    return lines.join("\n");
   }
 
   function collectLineageIds(seedId){
@@ -4489,6 +4792,7 @@
   var rdbIncludeArchChk = document.getElementById("rdbIncludeArchChk");
   var rdbExitBtn = document.getElementById("rdbExitBtn");
   var rdbCopyTopicBtn = document.getElementById("rdbCopyTopicBtn");
+  var rdbRenameTagBtn = document.getElementById("rdbRenameTagBtn");
   var starFilterBar = document.getElementById("starFilterBar");
   var hypoGrid = document.getElementById("hypoGrid");
   var archiveDrawer = document.getElementById("archiveDrawer");
@@ -4562,6 +4866,30 @@
       renderHypos();
     });
   }
+  if (rdbRenameTagBtn){
+    rdbRenameTagBtn.addEventListener("click", function(){
+      if (!activeTopicTag || activeTopicTag === "__none__") return;
+      var oldTag = activeTopicTag;
+      var input = window.prompt("将专题标签「#" + oldTag + "」全局重命名为：", oldTag);
+      if (input === null) return;
+      var newTag = String(input).replace(/^#+/, "").trim();
+      if (!newTag || newTag === oldTag) return;
+      var now = Date.now();
+      var changed = 0;
+      hypos.forEach(function(h){
+        if ((h.tag || "").trim() === oldTag){
+          h.tag = newTag;
+          h.updatedAt = now;
+          changed++;
+        }
+      });
+      if (changed > 0){
+        activeTopicTag = newTag;
+        saveHypos();
+        renderHypos();
+      }
+    });
+  }
   if (rdbCopyTopicBtn){
     rdbCopyTopicBtn.addEventListener("click", function(){
       var label = activeTopicTag === "__none__" ? "未分类" : activeTopicTag;
@@ -4603,7 +4931,16 @@
     var stars = clampStars(h.stars);
     var isNegRel = (h.relation === "不利于" || h.relation === "易导致");
     var popCls = (h.id === lastPopId) ? " pop" : "";
-    var fxCls = (h.id === lastFxCardId && lastFxKind) ? (" " + lastFxKind + (lastFxAnimPlayed ? " fx-no-anim" : "")) : "";
+    var realmPersistCls = h.lastRealm ? (" " + h.lastRealm) : "";
+    var animCls = "";
+    if (h.id === lastFxCardId && lastFxKind){
+      if (lastFxKind === "loss-shake") animCls = " loss-shake" + (lastFxAnimPlayed ? " fx-no-anim" : "");
+      else if (!h.lastRealm) animCls = " " + lastFxKind + (lastFxAnimPlayed ? " fx-no-anim" : "");
+      else if (lastFxAnimPlayed) animCls = " fx-no-anim";
+    } else if (h.lastRealm){
+      animCls = " fx-no-anim";
+    }
+    var fxCls = realmPersistCls + animCls;
 
     var starDots = "";
     for (var s = 1; s <= 5; s++){
@@ -4664,7 +5001,7 @@
          +     '<div class="meta-left">'
          +       '<div class="star-strip">' + starDots + '<span class="star-tag">' + stars + '星</span></div>'
          +       (h.tag ? '<button type="button" class="tag-pill" data-hact="review_tag" data-tag="' + esc(h.tag) + '" title="点击进入「#' + esc(h.tag) + '」专题总复习">#' + esc(h.tag) + '</button>' : '')
-         +       ((h.version > 1 || h.parentId) ? '<button type="button" class="ver-pill" data-hact="lineage" title="查看迭代进化史">v' + (h.version || 1) + '</button>' : '')
+         +       (hasLineageRelatives(h) ? '<button type="button" class="ver-pill" data-hact="lineage" title="查看迭代进化史">v' + (h.version || 1) + '</button><button type="button" class="ver-pill" data-hact="copy_lineage" title="一键复制整条迭代进化链发给 AI 分析" style="background:var(--indigo-soft);border-color:var(--indigo-line);color:var(--indigo)">📋 进化链</button>' : '')
          +       (h.archived ? '<span class="arch-status-pill ' + esc(h.archiveStatus || 'verified') + '">' + esc(ARCHIVE_LABELS[h.archiveStatus || 'verified'] || '已归档') + '</span>' : '')
          +     '</div>'
          +     '<div class="hypo-menu">'
@@ -4729,6 +5066,7 @@
       if (reviewDeckBanner) reviewDeckBanner.hidden = false;
       var tLabel = activeTopicTag === "__none__" ? "未分类" : activeTopicTag;
       if (rdbTitle) rdbTitle.textContent = "📖 专题总复习：#" + tLabel;
+      if (rdbRenameTagBtn) rdbRenameTagBtn.hidden = (activeTopicTag === "__none__");
       if (mainSecTitle) mainSecTitle.textContent = "专题复习 · #" + tLabel;
       displayList = hypos.filter(function(h){
         var tg = (h.tag || "").trim();
@@ -4854,13 +5192,27 @@
     return out.slice(0, maxLen || 10);
   }
 
+  function bumpPinnedTerm(kw, skipSync){
+    var k = String(kw || "").trim();
+    if (!k) return false;
+    var idx = pinnedSearchTerms.indexOf(k);
+    if (idx > 0){
+      pinnedSearchTerms = [k].concat(pinnedSearchTerms.filter(function(x){ return x !== k; }));
+      try { localStorage.setItem(PINNED_SEARCH_KEY, JSON.stringify(pinnedSearchTerms)); } catch(e){}
+      if (!skipSync){ touchLocal(); schedulePush(); }
+      return true;
+    }
+    return false;
+  }
+
   function recordSearchHit(kw, skipSync){
     var k = String(kw || "").trim();
     if (!k || k.length > 30) return;
+    var pinBumped = bumpPinnedTerm(k, true);
     var existed = searchHistory[0] === k;
     searchHistory = [k].concat(searchHistory.filter(function(x){ return x !== k; })).slice(0, 30);
     try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(searchHistory)); } catch(e){}
-    if (!existed && !skipSync){
+    if ((!existed || pinBumped) && !skipSync){
       touchLocal();
       schedulePush();
     }
@@ -4967,6 +5319,7 @@
             +     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
             +       '<span class="search-match-tag' + tagCls + '">' + esc(item.matchType) + '</span>'
             +       (h.tag ? '<span style="font-size:12px;font-weight:750;color:var(--indigo)">#' + highlightMatch(h.tag, q) + '</span>' : '')
+            +       '<span class="ver-pill" style="cursor:default;padding:2px 7px;font-size:11px">v' + (h.version || 1) + '</span>'
             +       '<span style="font-size:12px;color:var(--gold)">' + '★★★★★'.slice(0, clampStars(h.stars)) + '</span>'
             +     '</div>'
             +     '<span style="font-size:11.5px;color:var(--muted)">点击定位卡片 ↗</span>'
@@ -5110,7 +5463,9 @@
       }
       var btn = ev.target.closest("[data-s-freq]");
       if (!btn || !hsInput) return;
-      hsInput.value = btn.getAttribute("data-s-freq") || "";
+      var kwFreq = btn.getAttribute("data-s-freq") || "";
+      hsInput.value = kwFreq;
+      if (bumpPinnedTerm(kwFreq)) renderSearchNavPills();
       renderSearchResults();
       hsInput.blur();
     });
@@ -5400,10 +5755,13 @@
     renderModalTagAndSceneChips();
     renderDupRadar();
     hypoModal.hidden = false;
+    var hmSheet = hypoModal.querySelector(".sheet");
+    if (hmSheet) hmSheet.scrollTop = 0;
     setTimeout(function(){
       try {
         if (forkMeta && hmActions) hmActions.focus();
-        else if (hmScene) hmScene.focus();
+        else if (!h && hmTag) hmTag.focus();
+        else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       } catch(e){}
     }, 40);
   }
@@ -5597,30 +5955,15 @@
 
   var lineageModal = document.getElementById("lineageModal");
   var lmBody = document.getElementById("lmBody");
+  var lmCopyBtn = document.getElementById("lmCopyBtn");
   var lmOk = document.getElementById("lmOk");
   var lmClose = document.getElementById("lmClose");
+  var currentLineageChain = [];
 
   function openLineageModal(h){
     if (!lineageModal || !lmBody || !h) return;
-    var chain = [];
-    var visited = {};
-    var cur = h;
-    while (cur && !visited[cur.id]){
-      visited[cur.id] = true;
-      chain.unshift(cur);
-      cur = cur.parentId ? findHypo(cur.parentId) : null;
-    }
-    var added = true;
-    while (added){
-      added = false;
-      hypos.forEach(function(item){
-        if (!visited[item.id] && item.parentId && visited[item.parentId]){
-          visited[item.id] = true;
-          chain.push(item);
-          added = true;
-        }
-      });
-    }
+    var chain = collectLineageChainOrdered(h);
+    currentLineageChain = chain;
     var html = "";
     chain.forEach(function(node){
       var st = hypoStats(node);
@@ -5638,6 +5981,17 @@
     lineageModal.hidden = false;
   }
   function closeLineageModal(){ if (lineageModal) lineageModal.hidden = true; }
+  if (lmCopyBtn){
+    lmCopyBtn.addEventListener("click", function(){
+      var txt = formatLineageChainText(currentLineageChain);
+      if (!txt) return;
+      copyText(txt).then(function(ok){
+        var old = lmCopyBtn.textContent;
+        lmCopyBtn.textContent = ok ? "✅ 已复制整条进化链！" : "复制失败";
+        setTimeout(function(){ lmCopyBtn.textContent = old; }, 1800);
+      });
+    });
+  }
   if (lmOk) lmOk.addEventListener("click", closeLineageModal);
   if (lmClose) lmClose.addEventListener("click", closeLineageModal);
   if (lineageModal) lineageModal.addEventListener("click", function(ev){ if (ev.target === lineageModal) closeLineageModal(); });
@@ -5661,6 +6015,18 @@
       openLineageModal(h);
       return;
     }
+    if (act === "copy_lineage"){
+      var chain = collectLineageChainOrdered(h);
+      var txt = formatLineageChainText(chain);
+      if (txt){
+        copyText(txt).then(function(ok){
+          var old = btn.textContent;
+          btn.textContent = ok ? "✅ 已复制" : "复制失败";
+          setTimeout(function(){ btn.textContent = old; }, 1800);
+        });
+      }
+      return;
+    }
     if (act === "star"){
       h.stars = clampStars(btn.getAttribute("data-star"));
       h.updatedAt = Date.now();
@@ -5681,13 +6047,16 @@
         hpState.updatedAt = Date.now();
 
         // 第一步：当前帧立即点火启动 Canvas 特效与音效震动，绝不被重排阻塞
-        var chosenTech = triggerGojoSensory(btn, prevLossStreak, hpState.streak, null, false);
-        var realmCls = getRealmCardClass(chosenTech);
-        card.classList.remove("loss-shake", "card-realm-ao", "card-realm-aka", "card-realm-murasaki", "card-realm-muryokusho", "card-realm-grace", "card-realm-sun", "card-realm-deflect", "card-realm-sunblade");
-        card.classList.add(realmCls);
+        triggerGojoSensory(btn, prevLossStreak, hpState.streak, null, false);
+        h.cardLossStreak = 0;
+        h.cardWinStreak = (h.cardWinStreak || 0) + 1;
+        var winCls = "win-tier-" + Math.min(4, h.cardWinStreak);
+        h.lastRealm = winCls;
+        card.classList.remove("loss-shake", "loss-blood-1", "loss-blood-2", "loss-blood-3", "loss-blood-4", "win-tier-1", "win-tier-2", "win-tier-3", "win-tier-4", "card-realm-ao", "card-realm-aka", "card-realm-murasaki", "card-realm-muryokusho", "card-realm-grace", "card-realm-sun", "card-realm-deflect", "card-realm-sunblade");
+        card.classList.add(winCls);
 
         lastFxCardId = h.id;
-        lastFxKind = realmCls;
+        lastFxKind = winCls;
         lastFxAnimPlayed = false;
       } else if (act === "ctrl_no"){
         var prevHp = hpState.hp;
@@ -5697,9 +6066,14 @@
         hpState.lossStreak = (hpState.lossStreak || 0) + 1;
         hpState.updatedAt = Date.now();
 
+        h.cardWinStreak = 0;
+        h.cardLossStreak = (h.cardLossStreak || 0) + 1;
+        var bloodCls = "loss-blood-" + Math.min(4, h.cardLossStreak);
+        h.lastRealm = bloodCls;
+
         triggerSukunaSensory(btn, hpState.hp === 0, hpState.lossStreak, false);
-        card.classList.remove("loss-shake", "card-realm-ao", "card-realm-aka", "card-realm-murasaki", "card-realm-muryokusho", "card-realm-grace", "card-realm-sun", "card-realm-deflect", "card-realm-sunblade");
-        card.classList.add("loss-shake");
+        card.classList.remove("loss-shake", "loss-blood-1", "loss-blood-2", "loss-blood-3", "loss-blood-4", "win-tier-1", "win-tier-2", "win-tier-3", "win-tier-4", "card-realm-ao", "card-realm-aka", "card-realm-murasaki", "card-realm-muryokusho", "card-realm-grace", "card-realm-sun", "card-realm-deflect", "card-realm-sunblade");
+        card.classList.add("loss-shake", bloodCls);
 
         lastFxCardId = h.id;
         lastFxKind = "loss-shake";
@@ -7428,21 +7802,32 @@
         })
         .then(function(list){
           var found = list.find(function(g){
-            return g.files && (g.files["hypotheses.json"] || g.files["jibengong_data.json"]);
+            return g.files && (g.files["hypo_meta.json"] || g.files["hypotheses.json"] || g.files["jibengong_data.json"]);
           });
           if (found){
             syncCfg.gistId = found.id;
             try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch(e){}
             return fetch("https://api.github.com/gists/" + found.id, { headers: headers }).then(function(r){ return r.json(); });
           }
+          var initFiles = {
+            "hypo_meta.json": { content: JSON.stringify({ hpState: hpState, searchHistory: searchHistory, pinnedSearchTerms: pinnedSearchTerms, deletedHypoIds: deletedHypoIds }) },
+            "notes_text.json": { content: JSON.stringify({ notesData: notesData, noteSearchHistory: noteSearchHistory, promptData: promptData }) },
+            "notes_images.json": { content: JSON.stringify(noteImages) }
+          };
+          var initTagMap = {};
+          hypos.forEach(function(h){
+            var tg = (h.tag || "").trim();
+            var fn = tg ? ("hypo_tag_" + encodeURIComponent(tg).replace(/%/g, "~") + ".json") : "hypo_untagged.json";
+            if (!initTagMap[fn]) initTagMap[fn] = [];
+            initTagMap[fn].push(h);
+          });
+          Object.keys(initTagMap).forEach(function(fn){
+            initFiles[fn] = { content: JSON.stringify(initTagMap[fn]) };
+          });
           var initPayload = {
-            description: "场景行动假设与智能笔记本 · 分体增量云同步仓库",
+            description: "场景行动假设与智能笔记本 · 按标签分片增量云同步仓库",
             public: false,
-            files: {
-              "hypotheses.json": { content: JSON.stringify({ hpState: hpState, searchHistory: searchHistory, pinnedSearchTerms: pinnedSearchTerms, deletedHypoIds: deletedHypoIds, hypotheses: hypos }) },
-              "notes_text.json": { content: JSON.stringify({ notesData: notesData, noteSearchHistory: noteSearchHistory, promptData: promptData }) },
-              "notes_images.json": { content: JSON.stringify(noteImages) }
-            }
+            files: initFiles
           };
           return fetch("https://api.github.com/gists", {
             method: "POST",
@@ -7465,45 +7850,64 @@
         try { return JSON.parse(files[fname].content); } catch(e){ return null; }
       }
 
-      var cloudHypoPkg = readFileJson("hypotheses.json") || readFileJson("jibengong_data.json");
+      function tagShardFile(tg){
+        var s = String(tg || "").trim();
+        return s ? ("hypo_tag_" + encodeURIComponent(s).replace(/%/g, "~") + ".json") : "hypo_untagged.json";
+      }
+
+      var cloudMetaPkg = readFileJson("hypo_meta.json");
+      var cloudLegacyPkg = readFileJson("hypotheses.json") || readFileJson("jibengong_data.json");
       var cloudNotesPkg = readFileJson("notes_text.json");
       var cloudImagesPkg = readFileJson("notes_images.json");
 
-      if (cloudHypoPkg){
-        if (Array.isArray(cloudHypoPkg.deletedHypoIds)){
-          deletedHypoIds = mergeStringLists(deletedHypoIds, cloudHypoPkg.deletedHypoIds, 2000);
+      var metaSrc = cloudMetaPkg || cloudLegacyPkg;
+      if (metaSrc){
+        if (Array.isArray(metaSrc.deletedHypoIds)){
+          deletedHypoIds = mergeStringLists(deletedHypoIds, metaSrc.deletedHypoIds, 2000);
           saveDeletedHypoIds();
         }
-        var delHMap = {};
-        deletedHypoIds.forEach(function(id){ delHMap[id] = true; });
-        var cHypos = Array.isArray(cloudHypoPkg) ? cloudHypoPkg : (cloudHypoPkg.hypotheses || []);
-        normalizeHypos(cHypos).forEach(function(inc){
+        if (metaSrc.hpState && typeof metaSrc.hpState.hp === "number"){
+          if ((Number(metaSrc.hpState.updatedAt) || 0) > (hpState.updatedAt || 0)){
+            hpState.hp = Math.max(0, Math.min(DEFAULT_MAX_HP, Math.round(metaSrc.hpState.hp)));
+            hpState.streak = Math.max(0, parseInt(metaSrc.hpState.streak, 10) || 0);
+            hpState.lossStreak = Math.max(0, parseInt(metaSrc.hpState.lossStreak, 10) || 0);
+            hpState.updatedAt = Number(metaSrc.hpState.updatedAt) || Date.now();
+            saveHpState(true, 0);
+          }
+        }
+        if (Array.isArray(metaSrc.searchHistory)){
+          searchHistory = mergeStringLists(searchHistory, metaSrc.searchHistory, 30);
+          try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(searchHistory)); } catch(e){}
+        }
+        if (Array.isArray(metaSrc.pinnedSearchTerms)){
+          pinnedSearchTerms = mergeStringLists(pinnedSearchTerms, metaSrc.pinnedSearchTerms, 50);
+          try { localStorage.setItem(PINNED_SEARCH_KEY, JSON.stringify(pinnedSearchTerms)); } catch(e){}
+        }
+      }
+
+      var delHMap = {};
+      deletedHypoIds.forEach(function(id){ delHMap[id] = true; });
+      var cloudHyposAll = [];
+      if (cloudLegacyPkg){
+        var legList = Array.isArray(cloudLegacyPkg) ? cloudLegacyPkg : (cloudLegacyPkg.hypotheses || []);
+        cloudHyposAll = cloudHyposAll.concat(legList);
+      }
+      Object.keys(files).forEach(function(fn){
+        if (fn === "hypo_untagged.json" || fn.indexOf("hypo_tag_") === 0){
+          var shard = readFileJson(fn);
+          if (Array.isArray(shard)) cloudHyposAll = cloudHyposAll.concat(shard);
+        }
+      });
+      if (cloudHyposAll.length){
+        normalizeHypos(cloudHyposAll).forEach(function(inc){
           if (delHMap[inc.id]) return;
           var cur = findHypo(inc.id);
           if (!cur) hypos.push(inc);
           else if ((inc.updatedAt || 0) > (cur.updatedAt || 0)) Object.assign(cur, inc);
         });
-        hypos = hypos.filter(function(h){ return !delHMap[h.id]; });
-        saveHypos(true);
-
-        if (cloudHypoPkg.hpState && typeof cloudHypoPkg.hpState.hp === "number"){
-          if ((Number(cloudHypoPkg.hpState.updatedAt) || 0) > (hpState.updatedAt || 0)){
-            hpState.hp = Math.max(0, Math.min(DEFAULT_MAX_HP, Math.round(cloudHypoPkg.hpState.hp)));
-            hpState.streak = Math.max(0, parseInt(cloudHypoPkg.hpState.streak, 10) || 0);
-            hpState.lossStreak = Math.max(0, parseInt(cloudHypoPkg.hpState.lossStreak, 10) || 0);
-            hpState.updatedAt = Number(cloudHypoPkg.hpState.updatedAt) || Date.now();
-            saveHpState(true, 0);
-          }
-        }
-        if (Array.isArray(cloudHypoPkg.searchHistory)){
-          searchHistory = mergeStringLists(searchHistory, cloudHypoPkg.searchHistory, 30);
-          try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(searchHistory)); } catch(e){}
-        }
-        if (Array.isArray(cloudHypoPkg.pinnedSearchTerms)){
-          pinnedSearchTerms = mergeStringLists(pinnedSearchTerms, cloudHypoPkg.pinnedSearchTerms, 50);
-          try { localStorage.setItem(PINNED_SEARCH_KEY, JSON.stringify(pinnedSearchTerms)); } catch(e){}
-        }
       }
+      hypos = hypos.filter(function(h){ return !delHMap[h.id]; });
+      saveHypos(true);
 
       if (cloudNotesPkg){
         var cNotes = cloudNotesPkg.notesData || cloudNotesPkg;
@@ -7553,35 +7957,96 @@
         saveNoteImages(true);
       }
 
-      var patchFiles = {
-        "hypotheses.json": { content: JSON.stringify({ hpState: hpState, searchHistory: searchHistory, deletedHypoIds: deletedHypoIds, hypotheses: hypos }) },
-        "notes_text.json": { content: JSON.stringify({ notesData: notesData, noteSearchHistory: noteSearchHistory, promptData: promptData }) }
-      };
-      if (dirtyFlags.images || !files["notes_images.json"]){
-        patchFiles["notes_images.json"] = { content: JSON.stringify(noteImages) };
-      }
+      var desiredFiles = {};
+      desiredFiles["hypo_meta.json"] = JSON.stringify({
+        hpState: hpState,
+        searchHistory: searchHistory,
+        pinnedSearchTerms: pinnedSearchTerms,
+        deletedHypoIds: deletedHypoIds
+      });
+      hypos.forEach(function(h){
+        var fn = tagShardFile(h.tag);
+        if (!desiredFiles[fn]) desiredFiles[fn] = [];
+      });
+      Object.keys(desiredFiles).forEach(function(fn){
+        if (Array.isArray(desiredFiles[fn])){
+          desiredFiles[fn] = JSON.stringify(hypos.filter(function(h){ return tagShardFile(h.tag) === fn; }));
+        }
+      });
+      desiredFiles["notes_text.json"] = JSON.stringify({
+        notesData: notesData,
+        noteSearchHistory: noteSearchHistory,
+        promptData: promptData
+      });
+      desiredFiles["notes_images.json"] = JSON.stringify(noteImages);
 
-      return fetch("https://api.github.com/gists/" + syncCfg.gistId, {
-        method: "PATCH",
-        headers: headers,
-        body: JSON.stringify({ files: patchFiles })
-      }).then(function(r){
-        if (!r.ok) throw new Error("上传更新失败 (" + r.status + ")");
-        return r.json();
-      }).then(function(updatedGist){
+      var patchFiles = {};
+      var uploadedStats = [];
+      var skippedStats = [];
+      var deletedStats = [];
+
+      Object.keys(desiredFiles).forEach(function(fn){
+        var localContent = desiredFiles[fn];
+        var remoteFile = files[fn];
+        if (fn === "notes_images.json" && !dirtyFlags.images && remoteFile){
+          skippedStats.push({ name: fn, kb: (remoteFile.size / 1024) });
+          return;
+        }
+        if (remoteFile && !remoteFile.truncated && remoteFile.content === localContent){
+          skippedStats.push({ name: fn, kb: (remoteFile.size / 1024) });
+        } else {
+          patchFiles[fn] = { content: localContent };
+          uploadedStats.push({ name: fn, kb: (new Blob([localContent]).size / 1024) });
+        }
+      });
+
+      Object.keys(files).forEach(function(fn){
+        if ((fn === "hypo_untagged.json" || fn.indexOf("hypo_tag_") === 0 || fn === "hypotheses.json") && !desiredFiles[fn]){
+          patchFiles[fn] = null;
+          deletedStats.push(fn);
+        }
+      });
+
+      var doSyncRequest = Object.keys(patchFiles).length
+        ? fetch("https://api.github.com/gists/" + syncCfg.gistId, {
+            method: "PATCH",
+            headers: headers,
+            body: JSON.stringify({ files: patchFiles })
+          }).then(function(r){
+            if (!r.ok) throw new Error("上传更新失败 (" + r.status + ")");
+            return r.json();
+          })
+        : Promise.resolve(gist);
+
+      return doSyncRequest.then(function(updatedGist){
         dirtyFlags = { hypo: false, notes: false, images: false };
         var nowStr = pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes());
         setSyncStatus("ok", "云同步：已同步 " + nowStr);
         updateSyncModalUi();
 
         if (splitFileRows && updatedGist.files){
-          var rows = ["hypotheses.json", "notes_text.json", "notes_images.json"].map(function(fn){
+          var allNames = Object.keys(updatedGist.files).sort(function(a, b){
+            var ord = function(n){ return n === "hypo_meta.json" ? 0 : (n.indexOf("hypo_") === 0 ? 1 : 2); };
+            return ord(a) - ord(b) || a.localeCompare(b);
+          });
+          var rows = allNames.map(function(fn){
             var f = updatedGist.files[fn];
-            var kb = f ? (f.size / 1024).toFixed(1) + " KB" : "未创建";
-            return '<div>📄 <code>' + fn + '</code>：<strong>' + kb + '</strong></div>';
+            var kb = f ? (f.size / 1024).toFixed(1) + " KB" : "已移除";
+            var isUp = uploadedStats.some(function(u){ return u.name === fn; });
+            var badge = isUp ? ' <span style="color:#D97706;font-weight:700">[本次上传]</span>' : ' <span style="color:var(--muted)">[未改动跳过]</span>';
+            return '<div>📄 <code>' + esc(fn) + '</code>：<strong>' + kb + '</strong>' + badge + '</div>';
           });
           splitFileRows.innerHTML = rows.join("");
-          if (lastUploadDiff) lastUploadDiff.textContent = "✅ 最近一次双向增量合并完成于 " + nowStr;
+          var upKb = uploadedStats.reduce(function(s, x){ return s + x.kb; }, 0);
+          var skipKb = skippedStats.reduce(function(s, x){ return s + x.kb; }, 0);
+          if (lastUploadDiff){
+            var upTxt = uploadedStats.length
+              ? ("本次上传 " + uploadedStats.length + " 个文件（" + upKb.toFixed(1) + " KB）")
+              : "本次无改动（上传 0.0 KB）";
+            var skipTxt = "跳过 " + skippedStats.length + " 个未改动文件（省流 " + skipKb.toFixed(1) + " KB）";
+            var delTxt = deletedStats.length ? ("；清理旧分片 " + deletedStats.length + " 个") : "";
+            lastUploadDiff.textContent = "✅ " + nowStr + " · " + upTxt + " · " + skipTxt + delTxt;
+          }
         }
         renderHypos();
         renderPromptShelf();
