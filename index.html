@@ -4626,28 +4626,49 @@
     return hypos.some(function(x){ return x.parentId === h.id; });
   }
 
+  var HIST_TYPE_LABELS = { ok: "遵守✓", no: "遵守✕", ctrl_ok: "食言✓", ctrl_no: "食言✕" };
+
+  function formatHypoExperimentLines(h){
+    var st = hypoStats(h);
+    var out = [];
+    out.push("- **创建时间**：" + dateTimeOf(h.createdAt) + " ｜ **最近更新**：" + dateTimeOf(h.updatedAt));
+    var obeyDesc = st.obeyOk + "/" + st.obeyTotal + (st.obeyPct !== null ? " (" + st.obeyPct + "%)" : "（尚未实践）");
+    var breakDesc = st.breakOk + "/" + st.breakTotal + (st.breakPct !== null ? " (" + st.breakPct + "%)" : "（无对照）");
+    var liftDesc = st.lift !== null ? (" ｜ 净增益 " + (st.lift >= 0 ? "+" : "") + st.lift + "%") : "";
+    var unverifiedNote = (st.obeyTotal === 0 && st.breakTotal === 0) ? " ⚠️（0次实践，仅为待验证假设，非标准答案）" : "";
+    out.push("- **实验数据**：遵守 " + obeyDesc + " vs 食言对照 " + breakDesc + liftDesc + unverifiedNote);
+    if (Array.isArray(h.history) && h.history.length){
+      var histItems = h.history.map(function(rec){
+        return dateTimeOf(rec.ts) + " " + (HIST_TYPE_LABELS[rec.type] || rec.type);
+      });
+      out.push("- **打勾/打叉时间线（共 " + h.history.length + " 次）**：" + histItems.join("；"));
+    } else {
+      out.push("- **打勾/打叉时间线**：暂无实操记录（0 次）");
+    }
+    if (h.archiveNote) out.push("- **归档复盘**：" + h.archiveNote);
+    if (Array.isArray(h.archiveLogs) && h.archiveLogs.length){
+      h.archiveLogs.forEach(function(lg){
+        if (lg.note) out.push("  - [" + (ARCHIVE_LABELS[lg.status || "verified"] || "归档") + " " + dateTimeOf(lg.ts) + "] " + lg.note);
+      });
+    }
+    return out;
+  }
+
   function formatLineageChainText(chain){
     if (!chain || !chain.length) return "";
     var root = chain[0];
     var lastV = chain[chain.length - 1].version || chain.length;
     var lines = ["# 场景迭代进化链：" + (root.tag ? "#" + root.tag + " · " : "") + root.scene + "（共 " + chain.length + " 个版本）", ""];
     chain.forEach(function(node){
-      var st = hypoStats(node);
       var statusTxt = node.archived ? ("已归档·" + (ARCHIVE_LABELS[node.archiveStatus || "verified"] || "已归档")) : "进行中";
       lines.push("## v" + (node.version || 1) + " [" + statusTxt + "] · " + node.scene);
       if (node.tag) lines.push("- **标签**：#" + node.tag);
       lines.push("- **应对做法**：" + (node.actions || "").replace(/\n+/g, "；"));
       if (node.effect) lines.push("- **预期利益**：" + (node.relation || "有助于") + " " + node.effect.replace(/\n+/g, "；"));
-      lines.push("- **实验数据**：遵守 " + st.obeyOk + "/" + st.obeyTotal + (st.obeyPct !== null ? " (" + st.obeyPct + "%)" : "") + " vs 食言 " + st.breakOk + "/" + st.breakTotal + (st.breakPct !== null ? " (" + st.breakPct + "%)" : ""));
-      if (node.archiveNote) lines.push("- **归档复盘**：" + node.archiveNote);
-      if (Array.isArray(node.archiveLogs) && node.archiveLogs.length){
-        node.archiveLogs.forEach(function(lg){
-          if (lg.note) lines.push("  - [" + (ARCHIVE_LABELS[lg.status || "verified"] || "归档") + " " + dateTimeOf(lg.ts) + "] " + lg.note);
-        });
-      }
+      lines = lines.concat(formatHypoExperimentLines(node));
       lines.push("");
     });
-    lines.push("请结合以上从 v1 到 v" + lastV + " 的完整迭代进化链，分析各版本有效或失效的原因，并给出下一版更优行动假设建议。");
+    lines.push("请结合以上从 v1 到 v" + lastV + " 的完整迭代进化链（注意每条的实验次数、打勾/打叉具体时间戳分布与归档复盘，不要把 0/0 未实践的条目当成既定真理），分析各版本有效或失效的原因与时间规律，并给出下一版更优行动假设建议。");
     return lines.join("\n");
   }
 
@@ -4898,14 +4919,21 @@
         var matchTag = activeTopicTag === "__none__" ? !tg : (tg === activeTopicTag);
         return matchTag && (rdbIncludeArch || !h.archived);
       }).sort(compareHypos);
-      var out = ["# 专题总复习：#" + label + "（共 " + list.length + " 条场景心法）\n"];
+      var out = [
+        "# 专题总复习：#" + label + "（共 " + list.length + " 条场景行动假设）",
+        "> ⚠️ 说明：以下内容是我的「行动假设题库」及真实实践统计与打勾/打叉时间戳记录（并非绝对标准答案；标注 0/0 的条目代表尚未实践验证，已归档条目含历史验证或证伪结论），请结合这些真实实验数据进行客观评估与出题。\n"
+      ];
       list.forEach(function(h, idx){
-        out.push("## " + (idx + 1) + ". 【场景】" + h.scene + (h.archived ? "（已归档经验）" : ""));
+        var archTag = h.archived ? ("（已归档·" + (ARCHIVE_LABELS[h.archiveStatus || "verified"] || "已归档") + "）") : "（进行中）";
+        out.push("## " + (idx + 1) + ". [v" + (h.version || 1) + archTag + "] 【场景】" + h.scene);
         out.push("- **应对做法**：" + h.actions.replace(/\n+/g, "；"));
         if (h.effect) out.push("- **预期利益**：" + (h.relation || "有助于") + " " + h.effect.replace(/\n+/g, "；"));
+        out = out.concat(formatHypoExperimentLines(h));
         out.push("");
       });
-      out.push("请结合以上「#" + label + "」专题心法，模拟 3 个高难度实战突发情景考考我，帮我举一反三。");
+      out.push("请你作为我的高阶实战教练，基于以上「#" + label + "」假设库及实验数据，按以下要求带我进行沉浸式实战复习（先只出题，等我作答后再批改）：");
+      out.push("1. **出题与评分（3 道举一反三剧情题）**：从题库中挑选并融合关键问题，举一反三设计 **3 道高度剧情化的实战情景题**。每道题都必须给出**完整的上下文背景、具体时间地点与细节、真实感的人物名字与对话/冲突来龙去脉**，让我作为主角身临其境思考「此时此刻我该怎么做」。同时，请你为每道题设定明确分值（重要、复杂或高危场景的题目分值给高一点）。");
+      out.push("2. **批改与欧拉式深度讲解**：先暂停等我提交 3 道题的答案；在我提交答案后，请你逐题给出具体得分，并像「欧拉」一样进行严谨、犀利、透彻的深度讲解——明确指出我的答案哪里切中要害、哪里存在思维漏洞或实际执行隐患、哪些地方需要改进（同时结合题库里的实操成功率、打勾打叉时间规律与未验证假设给出客观参考），并示范更优的实战应对思路。");
       copyText(out.join("\n")).then(function(ok){
         var old = rdbCopyTopicBtn.textContent;
         rdbCopyTopicBtn.textContent = ok ? "✅ 已复制本专题，去问 AI 吧！" : "复制失败";
@@ -7683,14 +7711,14 @@
       var sorted = hypos.slice().sort(compareHypos);
       var lines = ["# 我的场景行动假设实验库（当前生命值：" + hpState.hp + "/" + hpState.maxHp + " HP，共 " + sorted.length + " 条）\n"];
       sorted.forEach(function(h, idx){
-        var st = hypoStats(h);
-        lines.push("## " + (idx + 1) + ". " + (h.tag ? "[#" + h.tag + "] " : "") + h.scene + (h.archived ? "（已归档）" : ""));
+        var archTag = h.archived ? ("（已归档·" + (ARCHIVE_LABELS[h.archiveStatus || "verified"] || "已归档") + "）") : "";
+        lines.push("## " + (idx + 1) + ". " + (h.tag ? "[#" + h.tag + "] " : "") + "[v" + (h.version || 1) + "] " + h.scene + archTag);
         lines.push("- **应对做法**：" + h.actions.replace(/\n+/g, "；"));
         if (h.effect) lines.push("- **预期利益**：" + (h.relation || "有助于") + " " + h.effect.replace(/\n+/g, "；"));
-        lines.push("- **实战数据**：遵守有效 " + st.obeyOk + "/" + st.obeyTotal + (st.obeyPct !== null ? " (" + st.obeyPct + "%)" : "") + " ｜ 食言有效 " + st.breakOk + "/" + st.breakTotal + (st.breakPct !== null ? " (" + st.breakPct + "%)" : ""));
+        lines = lines.concat(formatHypoExperimentLines(h));
         lines.push("");
       });
-      lines.push("请帮我深度分析哪些假设的净增益最高、哪些需要升级改进，并给出 3 条最关键的行动建议。");
+      lines.push("请结合以上全套实战数据与每次打勾/打叉时间戳（注意区分 0/0 未实践假设与已验证假设），帮我深度分析哪些假设的净增益最高、在什么时段最容易破戒或成功、哪些需要升级改进，并给出 3 条最关键的行动建议。");
       copyText(lines.join("\n")).then(function(ok){
         var nameEl = hubCopyHypoAiBtn.querySelector(".io-card-name");
         if (nameEl){
@@ -7707,11 +7735,11 @@
       var sorted = hypos.slice().sort(compareHypos);
       var lines = ["# 场景行动假设实验报告（" + keyOf(today()) + "）\n"];
       sorted.forEach(function(h, idx){
-        var st = hypoStats(h);
-        lines.push("## " + (idx + 1) + ". " + (h.tag ? "[#" + h.tag + "] " : "") + h.scene + " (" + clampStars(h.stars) + "星)");
+        lines.push("## " + (idx + 1) + ". " + (h.tag ? "[#" + h.tag + "] " : "") + "[v" + (h.version || 1) + "] " + h.scene + " (" + clampStars(h.stars) + "星)");
         lines.push("- **做法**：" + h.actions.replace(/\n+/g, "；"));
         if (h.effect) lines.push("- **利益**：" + (h.relation || "有助于") + " " + h.effect.replace(/\n+/g, "；"));
-        lines.push("- **统计**：遵守 " + st.obeyOk + "/" + st.obeyTotal + " vs 食言 " + st.breakOk + "/" + st.breakTotal + "\n");
+        lines = lines.concat(formatHypoExperimentLines(h));
+        lines.push("");
       });
       downloadFile("场景行动假设报告_" + keyOf(today()) + ".md", lines.join("\n"), "text/markdown;charset=utf-8");
     });
