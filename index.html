@@ -146,6 +146,26 @@
     background:#EF4444 !important;
     transition:width .65s cubic-bezier(.22,.8,.36,1) .48s !important;
   }
+  .soul-shield, .fsp-shield{
+    position:absolute;top:0;bottom:0;left:0;border-radius:999px;pointer-events:none;
+    background:linear-gradient(90deg, rgba(45,212,191,.78), rgba(251,191,36,.9));
+    box-shadow:0 0 12px rgba(45,212,191,.75);
+    transition:left .35s ease, width .35s ease;
+  }
+  .card-whisper-toast{
+    position:fixed;left:50%;top:18px;transform:translate(-50%, -14px);z-index:1100;
+    max-width:min(92vw, 440px);padding:10px 16px;border-radius:16px;
+    background:rgba(17,24,39,.92);color:#FEF3C7;font-size:13px;font-weight:650;line-height:1.5;
+    border:1.5px solid rgba(251,191,36,.55);
+    box-shadow:0 14px 34px -8px rgba(0,0,0,.45), 0 0 22px rgba(251,191,36,.28);
+    backdrop-filter:blur(8px);pointer-events:none;opacity:0;
+    transition:opacity .28s ease, transform .28s cubic-bezier(.2,.8,.3,1);
+    text-align:center;
+  }
+  .card-whisper-toast.show{opacity:1;transform:translate(-50%, 0)}
+  .card-whisper-toast.warm{border-color:rgba(45,212,191,.7);color:#CCFBF1;box-shadow:0 14px 34px -8px rgba(0,0,0,.45), 0 0 22px rgba(45,212,191,.3)}
+  .card-whisper-toast.rose{border-color:rgba(244,114,182,.75);color:#FCE7F3;box-shadow:0 14px 34px -8px rgba(0,0,0,.45), 0 0 22px rgba(244,114,182,.32)}
+  .card-whisper-toast.sad{border-color:rgba(248,113,113,.75);color:#FEE2E2;box-shadow:0 14px 34px -8px rgba(0,0,0,.45), 0 0 22px rgba(239,68,68,.35)}
   .hud-blood-drip{
     position:absolute;top:calc(100% - 2px);width:7px;height:14px;
     border-radius:0 0 999px 999px;pointer-events:none;z-index:2;
@@ -1120,6 +1140,40 @@
   .fb-btn.ok:hover{background:var(--sage);border-color:var(--sage);color:#FFF;box-shadow:0 5px 14px -4px rgba(61,139,104,.35)}
   .fb-btn.no{border:1.5px solid #E2DDD3;background:var(--stone-soft);color:var(--stone)}
   .fb-btn.no:hover{background:#DED8CD;border-color:#CFC8BB;color:var(--ink)}
+  .fb-btn.promise{border:1.5px solid #5EEAD4;background:linear-gradient(135deg,#F0FDFA,#CCFBF1);color:#0F766E;font-size:15px}
+  .fb-btn.promise:hover{background:linear-gradient(135deg,#14B8A6,#0D9488);border-color:#0F766E;color:#FFF;box-shadow:0 5px 14px -4px rgba(20,184,166,.42)}
+  @keyframes promiseBreath{
+    0%,100%{box-shadow:0 0 0 1.5px rgba(245,158,11,.55), 0 8px 22px -6px rgba(20,184,166,.38)}
+    50%{box-shadow:0 0 0 3px rgba(45,212,191,.85), 0 12px 32px -4px rgba(245,158,11,.52)}
+  }
+  .hypo-card.pending-promise{
+    animation:promiseBreath 1.85s infinite ease-in-out;
+  }
+  .hypo-card.card-longing{
+    border-color:#C4B5FD;
+    box-shadow:0 8px 22px -8px rgba(139,92,246,.28);
+  }
+  .promise-kept-pill{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:2.5px 8px;border-radius:999px;
+    background:linear-gradient(90deg,#ECFDF5,#FEF3C7);border:1px solid #A7F3D0;
+    color:#065F46;font-size:11px;font-weight:750;
+  }
+  .promise-kept-pill.secure{
+    background:linear-gradient(90deg,#FDF2F8,#FEF3C7);border-color:#F9A8D4;color:#9D174D;
+  }
+  .promise-kept-pill.longing{
+    background:linear-gradient(90deg,#F5F3FF,#EDE9FE);border-color:#C4B5FD;color:#5B21B6;
+  }
+  .promise-kept-pill.insecure{
+    background:linear-gradient(90deg,#FEF2F2,#FEE2E2);border-color:#FCA5A5;color:#991B1B;
+  }
+  .promise-pending-pill{
+    display:inline-flex;align-items:center;gap:3px;cursor:pointer;
+    padding:2.5px 8px;border-radius:999px;
+    background:linear-gradient(90deg,#FEF3C7,#CCFBF1);border:1.5px solid #F59E0B;
+    color:#92400E;font-size:11px;font-weight:800;
+  }
 
   .ctrl-btn{
     width:38px;height:31px;display:grid;place-items:center;padding:0;
@@ -1255,6 +1309,42 @@
     background:linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
     box-shadow:0 8px 22px -5px rgba(15,118,110,.45), 0 3px 8px -2px rgba(38,46,41,.16);
   }
+  .fab-orb.inbox-orb{
+    position:relative;
+    background:linear-gradient(135deg, #4338CA 0%, #0EA5E9 100%);
+    box-shadow:0 8px 22px -5px rgba(67,56,202,.45), 0 3px 8px -2px rgba(38,46,41,.16);
+  }
+  .fab-orb.inbox-orb.empty{opacity:.58}
+  @keyframes badgePop{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.12)}
+  }
+  .fab-badge{
+    position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;
+    border-radius:999px;background:#EF4444;color:#FFF;
+    font-size:11px;font-weight:800;display:grid;place-items:center;
+    border:1.5px solid #FFF;box-shadow:0 2px 6px rgba(220,38,38,.48);
+    animation:badgePop 1.8s infinite ease-in-out;
+  }
+  .fab-badge[hidden]{display:none}
+  .inbox-list{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+  .inbox-item{
+    padding:13px 14px;border-radius:16px;
+    background:var(--card-soft);border:1.5px solid #99F6E4;
+    display:flex;flex-direction:column;gap:8px;
+    box-shadow:0 4px 14px -6px rgba(20,184,166,.22);
+  }
+  .inbox-item-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+  .inbox-item-scene{font-size:14.5px;font-weight:750;color:var(--ink);line-height:1.45}
+  .inbox-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .inbox-act-btn{
+    padding:9px 6px;border-radius:11px;cursor:pointer;font-family:inherit;
+    font-size:12.5px;font-weight:750;text-align:center;transition:transform .12s ease, opacity .15s ease;
+  }
+  .inbox-act-btn:active{transform:scale(.95)}
+  .inbox-act-btn.ok{background:#ECFDF5;border:1.5px solid #10B981;color:#065F46}
+  .inbox-act-btn.no{background:#F8FAFC;border:1.5px solid #94A3B8;color:#334155}
+  .inbox-act-btn.bail{background:#FEF2F2;border:1.5px solid #EF4444;color:#991B1B}
   @media (min-width:641px){
     .fab-drawer{display:flex !important}
     .fab-orb{display:none !important}
@@ -1673,7 +1763,8 @@
     .view-tab{text-align:center;padding:8px 10px}
     .hypo-grid{grid-template-columns:1fr;gap:14px}
     .hypo-card{padding:15px 15px 13px;border-radius:18px}
-    .fb-btn{width:48px;height:40px}
+    .exp-btns{gap:5px}
+    .fb-btn{width:40px;height:38px;font-size:16px}
     .vault,.notes-main{padding:16px 14px}
     .batch-grid-2,.io-hub-grid{grid-template-columns:1fr}
     .fab-group{right:12px;bottom:14px;gap:5px}
@@ -1691,12 +1782,15 @@
 <canvas id="hpAmbientCanvas" aria-hidden="true"></canvas>
 <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
+<div class="card-whisper-toast" id="cardWhisperToast" role="status" aria-live="polite"></div>
+
 <!-- 下滑自动浮现：悬浮灵动血条胶囊 -->
 <div class="floating-soul-pill" id="floatingSoulPill" role="status" aria-label="悬浮生命值条">
   <span class="fsp-icon">⚔</span>
   <div class="fsp-track">
     <div class="fsp-ghost" id="fspGhost" style="width:100%"></div>
     <div class="fsp-fill" id="fspFill" style="width:100%"></div>
+    <div class="fsp-shield" id="fspShield" style="left:100%;width:0%"></div>
   </div>
   <span class="fsp-num" id="fspNum">10/10</span>
   <span class="fsp-delta" id="fspDelta" hidden>+1</span>
@@ -1719,6 +1813,7 @@
         <div class="soul-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" id="soulTrack">
           <div class="soul-ghost" id="soulGhost" style="width:100%"></div>
           <div class="soul-fill" id="soulFill" style="width:100%"></div>
+          <div class="soul-shield" id="soulShield" style="left:100%;width:0%"></div>
           <div class="soul-ticks" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span>
             <span></span><span></span><span></span><span></span><span></span>
@@ -1906,9 +2001,14 @@
   <div class="fab-drawer" id="fabDrawer" hidden>
     <button type="button" class="fab-mini add" id="fabAddBtn" title="新建场景假设">＋新建</button>
     <button type="button" class="fab-mini imp" id="fabIoHubBtn" title="打开统一导入/导出中心">📦导入导出</button>
+    <button type="button" class="fab-mini imp" id="fabInboxMiniBtn" title="待兑现的赴约 Inbox">📥赴约 <span id="fabInboxMiniCnt" hidden>0</span></button>
     <button type="button" class="fab-mini search" id="fabSearchBtn" title="模糊搜场景与标签目录">🔍搜场景</button>
     <button type="button" class="fab-mini top" id="fabTopBtn" title="一键回到顶部">↑顶部</button>
   </div>
+  <button type="button" class="fab-orb inbox-orb empty" id="fabInboxBtn" title="待兑现的赴约 Inbox" aria-label="待兑现赴约">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h5l2 3h2l2-3h5"/><path d="M5.45 5.11L2 13v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-7.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+    <span class="fab-badge" id="fabInboxBadge" hidden>0</span>
+  </button>
   <button type="button" class="fab-orb search-orb" id="fabDirectSearchBtn" title="搜场景与标签目录" aria-label="搜场景">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
   </button>
@@ -2129,6 +2229,24 @@
       <button id="amCancel">取消</button>
       <button id="amOk">仅归档</button>
       <button id="amForkOk" class="fork-go" title="归档当前版本并立刻复制参数打开下一版微调窗">🚀 归档并克隆微调</button>
+    </div>
+  </div>
+</div>
+
+<!-- 待兑现赴约 Inbox 弹窗（手机端单手极速结算） -->
+<div class="modal" id="inboxModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="待兑现的赴约 Inbox">
+    <div class="mhead">
+      <span id="imTitle">💌 归家交代 · 待回应的心意</span>
+      <div class="mhead-actions">
+        <button type="button" id="imSettleAllBtn" style="width:auto;padding:0 10px;border-radius:999px;background:#ECFDF5;border:1px solid #10B981;color:#065F46;font-size:12px;font-weight:750" hidden>✨ 全部有效</button>
+        <button id="imClose" aria-label="关闭">✕</button>
+      </div>
+    </div>
+    <p class="mhint" style="margin-top:8px">立约时点亮的是「🛡️ 信念护盾」，不虚增实血；回来交代时：有效则化作 +1 HP；做了但没效也算「💞 守约 +1」（护盾自然消散，不扣血）；仅没去做时扣 -2 HP（绝不出现 -3）。</p>
+    <div class="inbox-list" id="imBody"></div>
+    <div class="mfoot">
+      <button id="imOk" class="primary">关闭</button>
     </div>
   </div>
 </div>
@@ -2384,6 +2502,7 @@
   var fspNum = document.getElementById("fspNum");
   var fspDelta = document.getElementById("fspDelta");
   var fspTempRevealTimer = null;
+  var fspDeltaTimer = null;
 
   function spawnBloodDrips(targetEl, count){
     if (!targetEl) return;
@@ -2405,7 +2524,8 @@
     var nv = document.getElementById("notesView");
     var isNotesOpen = nv && !nv.hidden;
     if (hasOpenModal || isNotesOpen){
-      floatingSoulPill.classList.remove("visible");
+      floatingSoulPill.classList.remove("visible", "pulse-ok", "pulse-loss");
+      if (fspDelta) fspDelta.hidden = true;
       return;
     }
     var hudBottom = soulHud ? soulHud.getBoundingClientRect().bottom : 0;
@@ -2427,6 +2547,9 @@
       }, 1900);
     } else {
       floatingSoulPill.classList.toggle("visible", isScrolledPast);
+      if (fspDelta && !floatingSoulPill.classList.contains("pulse-ok") && !floatingSoulPill.classList.contains("pulse-loss")){
+        fspDelta.hidden = true;
+      }
     }
   }
 
@@ -2434,16 +2557,37 @@
     updateFloatingPillVisibility(null);
   }, { passive: true });
 
+  var cardWhisperToast = document.getElementById("cardWhisperToast");
+  var cardWhisperTimer = null;
+  function showCardWhisper(text, tone){
+    if (!cardWhisperToast || !text) return;
+    cardWhisperToast.textContent = text;
+    cardWhisperToast.className = "card-whisper-toast" + (tone ? (" " + tone) : "");
+    void cardWhisperToast.offsetWidth;
+    cardWhisperToast.classList.add("show");
+    if (cardWhisperTimer) clearTimeout(cardWhisperTimer);
+    cardWhisperTimer = setTimeout(function(){
+      cardWhisperToast.classList.remove("show");
+    }, 3000);
+  }
+
+  var soulShield = document.getElementById("soulShield");
+  var fspShield = document.getElementById("fspShield");
+
   function renderSoulHud(deltaHint){
     var pct = Math.max(0, Math.min(100, (hpState.hp / hpState.maxHp) * 100));
-    if (soulHpNum) soulHpNum.textContent = hpState.hp + " / " + hpState.maxHp + " HP";
+    var shieldCnt = (typeof pendingPromises !== "undefined" && Array.isArray(pendingPromises)) ? pendingPromises.length : 0;
+    var shieldPct = Math.max(0, Math.min(100 - pct, (shieldCnt / hpState.maxHp) * 100));
+    if (soulHpNum) soulHpNum.textContent = hpState.hp + " / " + hpState.maxHp + " HP" + (shieldCnt > 0 ? (" (+" + shieldCnt + "🛡️)") : "");
     if (soulFill) soulFill.style.width = pct + "%";
     if (soulGhost) soulGhost.style.width = pct + "%";
+    if (soulShield){ soulShield.style.left = pct + "%"; soulShield.style.width = shieldPct + "%"; }
     if (soulTrack) soulTrack.setAttribute("aria-valuenow", String(hpState.hp));
 
-    if (fspNum) fspNum.textContent = hpState.hp + "/" + hpState.maxHp;
+    if (fspNum) fspNum.textContent = hpState.hp + "/" + hpState.maxHp + (shieldCnt > 0 ? (" +" + shieldCnt + "🛡️") : "");
     if (fspFill) fspFill.style.width = pct + "%";
     if (fspGhost) fspGhost.style.width = pct + "%";
+    if (fspShield){ fspShield.style.left = pct + "%"; fspShield.style.width = shieldPct + "%"; }
 
     var isHealthy = hpState.hp >= 6;
     var isWarning = hpState.hp >= 3 && hpState.hp <= 5;
@@ -2488,6 +2632,10 @@
         fspDelta.hidden = false;
         fspDelta.className = "fsp-delta " + (deltaHint > 0 ? "up" : "down");
         fspDelta.textContent = (deltaHint > 0 ? "+" : "") + deltaHint + " HP";
+        if (fspDeltaTimer) clearTimeout(fspDeltaTimer);
+        fspDeltaTimer = setTimeout(function(){
+          if (fspDelta) fspDelta.hidden = true;
+        }, 1900);
       }
       updateFloatingPillVisibility(deltaHint > 0 ? "pulse-ok" : "pulse-loss");
     }
@@ -4532,6 +4680,7 @@
         lastRealm: (String(h.lastRealm || "").indexOf("card-realm-") === 0 ? ("win-tier-" + Math.max(1, Math.min(4, parseInt(h.cardWinStreak, 10) || 1))) : String(h.lastRealm || "")),
         cardWinStreak: Math.max(0, parseInt(h.cardWinStreak, 10) || 0),
         cardLossStreak: Math.max(0, parseInt(h.cardLossStreak, 10) || 0),
+        promisesKept: Math.max(0, parseInt(h.promisesKept, 10) || 0),
         history: hist
       };
     });
@@ -4567,6 +4716,62 @@
   }
 
   var hypos = loadHypos().filter(function(h){ return deletedHypoIds.indexOf(h.id) === -1; });
+  var PENDING_PROMISES_KEY = "jibengong.pendingPromises.v1";
+  var DELETED_PROMISES_KEY = "jibengong.deletedPromises.v1";
+  var PROMISE_AUTO_MS = 24 * 3600 * 1000;
+  var pendingPromises = [];
+  var deletedPromiseIds = [];
+  try {
+    var rawPp = JSON.parse(localStorage.getItem(PENDING_PROMISES_KEY) || "[]");
+    if (Array.isArray(rawPp)) pendingPromises = rawPp.filter(function(x){ return x && x.id && x.cardId; });
+  } catch(e){}
+  try {
+    var rawDp = JSON.parse(localStorage.getItem(DELETED_PROMISES_KEY) || "[]");
+    if (Array.isArray(rawDp)) deletedPromiseIds = rawDp;
+  } catch(e){}
+  pendingPromises = pendingPromises.filter(function(x){ return deletedPromiseIds.indexOf(x.id) === -1; });
+
+  function savePendingPromises(skipSync){
+    try { localStorage.setItem(PENDING_PROMISES_KEY, JSON.stringify(pendingPromises)); } catch(e){}
+    try { localStorage.setItem(DELETED_PROMISES_KEY, JSON.stringify(deletedPromiseIds.slice(-1000))); } catch(e){}
+    if (!skipSync){ touchLocal(); schedulePush(); }
+  }
+
+  function processAutoExpirePromises(skipSync){
+    var now = Date.now();
+    var changed = false;
+    var keep = [];
+    pendingPromises.forEach(function(p){
+      if (now - (Number(p.ts) || now) >= PROMISE_AUTO_MS){
+        changed = true;
+        if (deletedPromiseIds.indexOf(p.id) === -1) deletedPromiseIds.push(p.id);
+        var h = findHypo(p.cardId);
+        if (h){
+          var beforeAutoHp = hpState.hp;
+          hpState.hp = Math.min(hpState.maxHp, hpState.hp + 1);
+          var autoDelta = hpState.hp - beforeAutoHp;
+          hpState.streak = (hpState.streak || 0) + 1;
+          hpState.lossStreak = 0;
+          hpState.updatedAt = now;
+          h.history.push({ type: "ok", ts: (Number(p.ts) || now) + PROMISE_AUTO_MS, hpDelta: autoDelta, fromPromise: true });
+          h.promisesKept = (h.promisesKept || 0) + 1;
+          h.cardLossStreak = 0;
+          h.cardWinStreak = (h.cardWinStreak || 0) + 1;
+          h.lastRealm = "win-tier-" + Math.min(4, h.cardWinStreak);
+          h.updatedAt = now;
+        }
+      } else {
+        keep.push(p);
+      }
+    });
+    if (changed){
+      pendingPromises = keep;
+      savePendingPromises(skipSync);
+      saveHypos(skipSync);
+    }
+    return changed;
+  }
+  processAutoExpirePromises(true);
   var starFilter = 0;
   var activeTopicTag = "";
   var rdbKeyword = "";
@@ -4636,7 +4841,9 @@
     var breakDesc = st.breakOk + "/" + st.breakTotal + (st.breakPct !== null ? " (" + st.breakPct + "%)" : "（无对照）");
     var liftDesc = st.lift !== null ? (" ｜ 净增益 " + (st.lift >= 0 ? "+" : "") + st.lift + "%") : "";
     var unverifiedNote = (st.obeyTotal === 0 && st.breakTotal === 0) ? " ⚠️（0次实践，仅为待验证假设，非标准答案）" : "";
-    out.push("- **实验数据**：遵守 " + obeyDesc + " vs 食言对照 " + breakDesc + liftDesc + unverifiedNote);
+    var pCnt = pendingPromises.filter(function(p){ return p.cardId === h.id; }).length;
+    var promiseNote = " ｜ 已守约 " + (h.promisesKept || 0) + " 次" + (pCnt > 0 ? ("（另有 " + pCnt + " 条赴约待结算）") : "");
+    out.push("- **实验数据**：遵守 " + obeyDesc + " vs 食言对照 " + breakDesc + liftDesc + promiseNote + unverifiedNote);
     if (Array.isArray(h.history) && h.history.length){
       var histItems = h.history.map(function(rec){
         return dateTimeOf(rec.ts) + " " + (HIST_TYPE_LABELS[rec.type] || rec.type);
@@ -4968,7 +5175,11 @@
     } else if (h.lastRealm){
       animCls = " fx-no-anim";
     }
-    var fxCls = realmPersistCls + animCls;
+    var cardPendingCnt = pendingPromises.filter(function(p){ return p.cardId === h.id; }).length;
+    var lastActTs = (h.history && h.history.length) ? (Number(h.history[h.history.length - 1].ts) || h.updatedAt) : (h.updatedAt || h.createdAt || Date.now());
+    var daysSilent = Math.floor((Date.now() - lastActTs) / 86400000);
+    var isLonging = !h.archived && cardPendingCnt === 0 && clampStars(h.stars) >= 4 && daysSilent >= 7;
+    var fxCls = realmPersistCls + animCls + (cardPendingCnt > 0 ? " pending-promise" : "") + (isLonging ? " card-longing" : "");
 
     var starDots = "";
     for (var s = 1; s <= 5; s++){
@@ -5030,6 +5241,10 @@
          +       '<div class="star-strip">' + starDots + '<span class="star-tag">' + stars + '星</span></div>'
          +       (h.tag ? '<button type="button" class="tag-pill" data-hact="review_tag" data-tag="' + esc(h.tag) + '" title="点击进入「#' + esc(h.tag) + '」专题总复习">#' + esc(h.tag) + '</button>' : '')
          +       (hasLineageRelatives(h) ? '<button type="button" class="ver-pill" data-hact="lineage" title="查看迭代进化史">v' + (h.version || 1) + '</button><button type="button" class="ver-pill" data-hact="copy_lineage" title="一键复制整条迭代进化链发给 AI 分析" style="background:var(--indigo-soft);border-color:var(--indigo-line);color:var(--indigo)">📋 进化链</button>' : '')
+         +       ((h.cardLossStreak || 0) >= 2 && cardPendingCnt === 0 ? '<span class="promise-kept-pill insecure" title="连续食言让这张卡感到不安，给它一次赴约吧">🥀 缺乏安全感</span>' : '')
+         +       (isLonging && (h.cardLossStreak || 0) < 2 ? '<span class="promise-kept-pill longing" title="超过 7 天没陪这张核心卡了">🫧 ' + daysSilent + '天未见·想你</span>' : '')
+         +       ((h.promisesKept || 0) >= 3 ? '<span class="promise-kept-pill secure" title="高信赖度伙伴：累计守约 ' + h.promisesKept + ' 次">💞 笃定安心 · ' + h.promisesKept + '</span>' : ((h.promisesKept || 0) > 0 ? '<span class="promise-kept-pill" title="累计守约赴约次数">🤝 守约 ' + h.promisesKept + '</span>' : ''))
+         +       (cardPendingCnt > 0 ? '<button type="button" class="promise-pending-pill" data-hact="open_inbox" title="点我回家交代">🕯️ 正在等你 (' + cardPendingCnt + ')</button>' : '')
          +       (h.archived ? '<span class="arch-status-pill ' + esc(h.archiveStatus || 'verified') + '">' + esc(ARCHIVE_LABELS[h.archiveStatus || 'verified'] || '已归档') + '</span>' : '')
          +     '</div>'
          +     '<div class="hypo-menu">'
@@ -5056,7 +5271,8 @@
          +         obeyRateHtml
          +       '</div>'
          +       '<div class="exp-btns">'
-         +         '<button type="button" class="fb-btn ok" data-hact="ok" title="遵守做法且有效（+1 HP · 五条悟领域大招）">✓</button>'
+         +         '<button type="button" class="fb-btn ok" data-hact="ok" title="遵守做法且有效（+1 HP · 立即入账）">✓</button>'
+         +         '<button type="button" class="fb-btn promise" data-hact="promise" title="点亮心灯 · 先信一次（立即加 +1🛡️ 信念护盾并放特效，回来交代绝不扣成 -3）">🕯️</button>'
          +         '<button type="button" class="fb-btn no" data-hact="no" title="遵守做法但无效">✕</button>'
          +       '</div>'
          +     '</div>'
@@ -5082,6 +5298,8 @@
   }
 
   function renderHypos(){
+    processAutoExpirePromises(true);
+    if (typeof renderInboxOrb === "function") renderInboxOrb();
     renderTopicReviewBar();
     var allActive = hypos.filter(function(h){ return !h.archived; }).sort(compareHypos);
     var allArchived = hypos.filter(function(h){ return h.archived; }).sort(compareHypos);
@@ -6043,6 +6261,27 @@
       openLineageModal(h);
       return;
     }
+    if (act === "open_inbox"){
+      if (typeof openInboxModal === "function") openInboxModal();
+      return;
+    }
+    if (act === "promise"){
+      var prevLossP = hpState.lossStreak || 0;
+      triggerGojoSensory(btn, prevLossP, (hpState.streak || 0) + 1, null, false);
+      try { if (navigator.vibrate) navigator.vibrate([45, 75, 55]); } catch(e){}
+      pendingPromises.unshift({
+        id: "pr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        cardId: h.id,
+        ts: Date.now(),
+        shield: 1
+      });
+      savePendingPromises(false);
+      renderSoulHud(0);
+      if (typeof renderInboxOrb === "function") renderInboxOrb();
+      showCardWhisper("🕯️ 「好，我信你。我就在这里亮着灯等你回来。」（+1🛡️ 信念护盾）", "warm");
+      setTimeout(function(){ renderHypos(); }, 18);
+      return;
+    }
     if (act === "copy_lineage"){
       var chain = collectLineageChainOrdered(h);
       var txt = formatLineageChainText(chain);
@@ -6076,6 +6315,7 @@
 
         // 第一步：当前帧立即点火启动 Canvas 特效与音效震动，绝不被重排阻塞
         triggerGojoSensory(btn, prevLossStreak, hpState.streak, null, false);
+        h.promisesKept = (h.promisesKept || 0) + 1;
         h.cardLossStreak = 0;
         h.cardWinStreak = (h.cardWinStreak || 0) + 1;
         var winCls = "win-tier-" + Math.min(4, h.cardWinStreak);
@@ -7838,7 +8078,7 @@
             return fetch("https://api.github.com/gists/" + found.id, { headers: headers }).then(function(r){ return r.json(); });
           }
           var initFiles = {
-            "hypo_meta.json": { content: JSON.stringify({ hpState: hpState, searchHistory: searchHistory, pinnedSearchTerms: pinnedSearchTerms, deletedHypoIds: deletedHypoIds }) },
+            "hypo_meta.json": { content: JSON.stringify({ hpState: hpState, searchHistory: searchHistory, pinnedSearchTerms: pinnedSearchTerms, deletedHypoIds: deletedHypoIds, pendingPromises: pendingPromises, deletedPromiseIds: deletedPromiseIds }) },
             "notes_text.json": { content: JSON.stringify({ notesData: notesData, noteSearchHistory: noteSearchHistory, promptData: promptData }) },
             "notes_images.json": { content: JSON.stringify(noteImages) }
           };
@@ -7911,7 +8151,23 @@
           pinnedSearchTerms = mergeStringLists(pinnedSearchTerms, metaSrc.pinnedSearchTerms, 50);
           try { localStorage.setItem(PINNED_SEARCH_KEY, JSON.stringify(pinnedSearchTerms)); } catch(e){}
         }
+        if (Array.isArray(metaSrc.deletedPromiseIds)){
+          deletedPromiseIds = mergeStringLists(deletedPromiseIds, metaSrc.deletedPromiseIds, 1000);
+        }
+        var delPMap = {};
+        deletedPromiseIds.forEach(function(id){ delPMap[id] = true; });
+        if (Array.isArray(metaSrc.pendingPromises)){
+          metaSrc.pendingPromises.forEach(function(incP){
+            if (!incP || !incP.id || delPMap[incP.id]) return;
+            if (!pendingPromises.some(function(x){ return x.id === incP.id; })){
+              pendingPromises.push(incP);
+            }
+          });
+        }
+        pendingPromises = pendingPromises.filter(function(p){ return !delPMap[p.id]; });
+        savePendingPromises(true);
       }
+      processAutoExpirePromises(true);
 
       var delHMap = {};
       deletedHypoIds.forEach(function(id){ delHMap[id] = true; });
@@ -7990,7 +8246,9 @@
         hpState: hpState,
         searchHistory: searchHistory,
         pinnedSearchTerms: pinnedSearchTerms,
-        deletedHypoIds: deletedHypoIds
+        deletedHypoIds: deletedHypoIds,
+        pendingPromises: pendingPromises,
+        deletedPromiseIds: deletedPromiseIds
       });
       hypos.forEach(function(h){
         var fn = tagShardFile(h.tag);
@@ -8151,6 +8409,193 @@
   // =========================================================
   // 9. 右下角迷你操作球、底部统计条与通用确认弹窗
   // =========================================================
+  var inboxModal = document.getElementById("inboxModal");
+  var imTitle = document.getElementById("imTitle");
+  var imSettleAllBtn = document.getElementById("imSettleAllBtn");
+  var imClose = document.getElementById("imClose");
+  var imBody = document.getElementById("imBody");
+  var imOk = document.getElementById("imOk");
+  var fabInboxBtn = document.getElementById("fabInboxBtn");
+  var fabInboxBadge = document.getElementById("fabInboxBadge");
+  var fabInboxMiniBtn = document.getElementById("fabInboxMiniBtn");
+  var fabInboxMiniCnt = document.getElementById("fabInboxMiniCnt");
+
+  function renderInboxOrb(){
+    var cnt = pendingPromises.length;
+    if (fabInboxBtn) fabInboxBtn.classList.toggle("empty", cnt === 0);
+    if (fabInboxBadge){
+      fabInboxBadge.textContent = String(cnt);
+      fabInboxBadge.hidden = cnt === 0;
+    }
+    if (fabInboxMiniCnt){
+      fabInboxMiniCnt.textContent = String(cnt);
+      fabInboxMiniCnt.hidden = cnt === 0;
+    }
+  }
+
+  function formatHoursLeft(ts){
+    var elapsedMs = Math.max(0, Date.now() - (Number(ts) || Date.now()));
+    var elapsedH = Math.floor(elapsedMs / 3600000);
+    var elapsedM = Math.floor((elapsedMs % 3600000) / 60000);
+    var agoTxt = elapsedH > 0 ? (elapsedH + "小时前") : (Math.max(1, elapsedM) + "分钟前");
+    var leftH = Math.max(1, Math.ceil((PROMISE_AUTO_MS - elapsedMs) / 3600000));
+    return "立约于 " + agoTxt + " · 还剩 " + leftH + "h 自动转正";
+  }
+
+  function renderInboxModal(){
+    if (!imBody) return;
+    processAutoExpirePromises(true);
+    renderInboxOrb();
+    var cnt = pendingPromises.length;
+    if (imTitle) imTitle.textContent = "💌 归家交代 · 待回应的心意 (" + cnt + ")";
+    if (imSettleAllBtn) imSettleAllBtn.hidden = cnt === 0;
+    if (!cnt){
+      imBody.innerHTML = '<div style="padding:26px 12px;text-align:center;color:var(--muted);font-size:13.5px">当前所有赴约均已妥善交代，没有待处理项目 ✨</div>';
+      return;
+    }
+    var html = "";
+    pendingPromises.forEach(function(p){
+      var h = findHypo(p.cardId);
+      if (!h) return;
+      html += '<div class="inbox-item" data-pid="' + esc(p.id) + '">'
+            +   '<div class="inbox-item-top">'
+            +     (h.tag ? '<span style="font-weight:750;color:var(--indigo)">#' + esc(h.tag) + '</span>' : '<span style="color:var(--muted)">未分类</span>')
+            +     '<span style="color:#0F766E;font-weight:700">' + formatHoursLeft(p.ts) + '</span>'
+            +   '</div>'
+            +   '<div class="inbox-item-scene">【场景】' + esc(h.scene) + '</div>'
+            +   '<div style="font-size:12px;color:var(--ink-2)">做法：' + esc((h.actions || "").replace(/\n+/g, "；")) + '</div>'
+            +   '<div class="inbox-actions">'
+            +     '<button type="button" class="inbox-act-btn ok" data-pact="ok">✅ 有效(+1HP)</button>'
+            +     '<button type="button" class="inbox-act-btn no" data-pact="no">💞 做了无效</button>'
+            +     '<button type="button" class="inbox-act-btn bail" data-pact="ctrl_no">💀 没做(-2HP)</button>'
+            +   '</div>'
+            + '</div>';
+    });
+    imBody.innerHTML = html || '<div style="padding:20px;text-align:center;color:var(--muted)">暂无有效赴约卡片</div>';
+  }
+
+  function settlePromise(pid, outcome){
+    var p = pendingPromises.find(function(x){ return x.id === pid; });
+    if (!p) return;
+    pendingPromises = pendingPromises.filter(function(x){ return x.id !== pid; });
+    if (deletedPromiseIds.indexOf(pid) === -1) deletedPromiseIds.push(pid);
+    var h = findHypo(p.cardId);
+    var now = Date.now();
+    var legacyRefund = (!p.shield && p.hpDelta) ? p.hpDelta : 0;
+    if (h){
+      if (outcome === "ok"){
+        var beforeHpOk = hpState.hp;
+        if (!legacyRefund) hpState.hp = Math.min(hpState.maxHp, hpState.hp + 1);
+        var gainOk = hpState.hp - beforeHpOk;
+        var prevLossOk = hpState.lossStreak || 0;
+        hpState.streak = (hpState.streak || 0) + 1;
+        hpState.lossStreak = 0;
+        hpState.updatedAt = now;
+        h.history.push({ type: "ok", ts: now, hpDelta: gainOk || legacyRefund, fromPromise: true });
+        h.promisesKept = (h.promisesKept || 0) + 1;
+        h.cardLossStreak = 0;
+        h.cardWinStreak = (h.cardWinStreak || 0) + 1;
+        h.lastRealm = "win-tier-" + Math.min(4, h.cardWinStreak);
+        h.updatedAt = now;
+        triggerGojoSensory(null, prevLossOk, hpState.streak, null, false);
+        saveHpState(true, gainOk, 1850);
+        showCardWhisper("💞 「你真的回来赴约了，护盾化作实血，谢谢你没有丢下我。」", "rose");
+      } else if (outcome === "no"){
+        if (legacyRefund > 0){
+          hpState.hp = Math.max(0, hpState.hp - legacyRefund);
+          hpState.updatedAt = now;
+          saveHpState(true, -legacyRefund);
+        } else {
+          renderSoulHud(0);
+        }
+        h.history.push({ type: "no", ts: now, hpDelta: 0, fromPromise: true });
+        h.promisesKept = (h.promisesKept || 0) + 1;
+        h.updatedAt = now;
+        showCardWhisper("🌿 「没关系，你真的来陪我试过了，态度满分（守约+1），我们一起调下一版。」", "warm");
+      } else if (outcome === "ctrl_no"){
+        var prevHp = hpState.hp;
+        hpState.hp = Math.max(0, hpState.hp - legacyRefund - 2);
+        var netDelta = hpState.hp - prevHp;
+        hpState.streak = 0;
+        hpState.lossStreak = (hpState.lossStreak || 0) + 1;
+        hpState.updatedAt = now;
+        h.history.push({ type: "ctrl_no", ts: now, hpDelta: netDelta, fromPromise: true });
+        h.cardWinStreak = 0;
+        h.cardLossStreak = (h.cardLossStreak || 0) + 1;
+        h.lastRealm = "loss-blood-" + Math.min(4, h.cardLossStreak);
+        h.updatedAt = now;
+        triggerSukunaSensory(null, hpState.hp === 0, hpState.lossStreak, false);
+        saveHpState(true, netDelta, 1650);
+        showCardWhisper("🥀 「这次放鸽子让我有点不安，但我还在原地，下次别用分心敷衍我。」", "sad");
+      }
+      saveHypos(true);
+    }
+    savePendingPromises(false);
+    renderInboxModal();
+    renderHypos();
+  }
+
+  function openInboxModal(){
+    if (!inboxModal) return;
+    renderInboxModal();
+    inboxModal.hidden = false;
+    updateFloatingPillVisibility(null);
+  }
+  function closeInboxModal(){
+    if (inboxModal) inboxModal.hidden = true;
+    updateFloatingPillVisibility(null);
+  }
+  if (imClose) imClose.addEventListener("click", closeInboxModal);
+  if (imOk) imOk.addEventListener("click", closeInboxModal);
+  if (inboxModal) inboxModal.addEventListener("click", function(ev){ if (ev.target === inboxModal) closeInboxModal(); });
+  if (imBody){
+    imBody.addEventListener("click", function(ev){
+      var btn = ev.target.closest("[data-pact]");
+      if (!btn) return;
+      var item = btn.closest("[data-pid]");
+      if (!item) return;
+      settlePromise(item.getAttribute("data-pid"), btn.getAttribute("data-pact"));
+    });
+  }
+  if (imSettleAllBtn){
+    imSettleAllBtn.addEventListener("click", function(){
+      if (!pendingPromises.length) return;
+      var ids = pendingPromises.map(function(p){ return p.id; });
+      var beforeAllHp = hpState.hp;
+      ids.forEach(function(id){
+        var p = pendingPromises.find(function(x){ return x.id === id; });
+        if (!p) return;
+        if (deletedPromiseIds.indexOf(id) === -1) deletedPromiseIds.push(id);
+        var h = findHypo(p.cardId);
+        var legacyRef = (!p.shield && p.hpDelta) ? p.hpDelta : 0;
+        if (!legacyRef) hpState.hp = Math.min(hpState.maxHp, hpState.hp + 1);
+        hpState.streak = (hpState.streak || 0) + 1;
+        hpState.lossStreak = 0;
+        if (h){
+          h.history.push({ type: "ok", ts: Date.now(), hpDelta: legacyRef || 1, fromPromise: true });
+          h.promisesKept = (h.promisesKept || 0) + 1;
+          h.cardLossStreak = 0;
+          h.cardWinStreak = (h.cardWinStreak || 0) + 1;
+          h.lastRealm = "win-tier-" + Math.min(4, h.cardWinStreak);
+          h.updatedAt = Date.now();
+        }
+      });
+      var allGain = hpState.hp - beforeAllHp;
+      hpState.updatedAt = Date.now();
+      pendingPromises = [];
+      saveHypos(true);
+      savePendingPromises(false);
+      saveHpState(true, allGain, 1850);
+      triggerGojoSensory(null, 0, hpState.streak || 1, null, false);
+      showCardWhisper("💞 「全部心意已妥善兑现，谢谢你一直这样守约。」", "rose");
+      renderInboxModal();
+      renderHypos();
+    });
+  }
+  if (fabInboxBtn) fabInboxBtn.addEventListener("click", function(){ setFabOpen(false); openInboxModal(); });
+  if (fabInboxMiniBtn) fabInboxMiniBtn.addEventListener("click", function(){ setFabOpen(false); openInboxModal(); });
+  renderInboxOrb();
+
   var fabDirectSearchBtn = document.getElementById("fabDirectSearchBtn");
   var fabOrbBtn = document.getElementById("fabOrbBtn");
   var fabDrawer = document.getElementById("fabDrawer");
