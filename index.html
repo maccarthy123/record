@@ -1311,10 +1311,19 @@
   }
   .fab-orb.inbox-orb{
     position:relative;
-    background:linear-gradient(135deg, #4338CA 0%, #0EA5E9 100%);
-    box-shadow:0 8px 22px -5px rgba(67,56,202,.45), 0 3px 8px -2px rgba(38,46,41,.16);
+    background:linear-gradient(135deg, #6366F1 0%, #EC4899 100%);
+    box-shadow:0 8px 22px -5px rgba(236,72,153,.42), 0 3px 8px -2px rgba(38,46,41,.16);
   }
-  .fab-orb.inbox-orb.empty{opacity:.58}
+  .fab-orb.inbox-orb.empty{opacity:.72}
+  .fab-orb.io-orb{
+    background:linear-gradient(135deg, #475569 0%, #64748B 100%);
+    box-shadow:0 8px 20px -5px rgba(71,85,105,.38), 0 3px 8px -2px rgba(38,46,41,.14);
+  }
+  .fab-orb.top-orb{
+    background:rgba(255,255,255,.92);color:var(--ink);
+    border:1.5px solid var(--line);
+    box-shadow:0 6px 18px -4px rgba(38,46,41,.18);
+  }
   @keyframes badgePop{
     0%,100%{transform:scale(1)}
     50%{transform:scale(1.12)}
@@ -1345,12 +1354,10 @@
   .inbox-act-btn.ok{background:#ECFDF5;border:1.5px solid #10B981;color:#065F46}
   .inbox-act-btn.no{background:#F8FAFC;border:1.5px solid #94A3B8;color:#334155}
   .inbox-act-btn.bail{background:#FEF2F2;border:1.5px solid #EF4444;color:#991B1B}
-  @media (min-width:641px){
-    .fab-drawer{display:flex !important}
-    .fab-orb{display:none !important}
-  }
   @media (max-width:640px){
-    #fabSearchBtn{display:none}
+    .fab-group{right:10px;bottom:12px;gap:6px}
+    .fab-orb{width:38px;height:38px;opacity:.92}
+    .fab-orb svg{width:17px;height:17px}
   }
 
   .io-hub-section{
@@ -1445,7 +1452,39 @@
   .search-match-tag.tag-match{background:var(--indigo-soft);color:var(--indigo)}
   .search-match-tag.fuzzy-match{background:#F3E8FF;color:#6B21A8}
   .search-item-scene{font-size:14.5px;font-weight:750;color:#4E2707;line-height:1.45}
-  .search-item-actions{font-size:13px;color:var(--ink);line-height:1.5;background:var(--card-soft);padding:7px 10px;border-radius:9px}
+  .search-item-actions{
+    font-size:12.5px;color:var(--ink);line-height:1.45;background:var(--card-soft);padding:6px 10px;border-radius:9px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .search-item-quick-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin-top:2px;padding-top:6px;border-top:1px dashed rgba(38,46,41,.1);
+  }
+  .sr-stats-txt{font-size:11.5px;font-weight:700;color:var(--ink-2)}
+  .sr-quick-btns{display:flex;align-items:center;gap:6px}
+  .sr-quick-btn{
+    min-width:34px;height:30px;padding:0 9px;border-radius:9px;border:1.5px solid var(--line);
+    background:#FFF;color:var(--ink);font-size:13.5px;font-weight:800;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease, background .15s ease;
+  }
+  .sr-quick-btn:active{transform:scale(.92)}
+  .sr-quick-btn.ok{border-color:#A7F3D0;background:#ECFDF5;color:#065F46}
+  .sr-quick-btn.promise{border-color:#99F6E4;background:#F0FDFA;color:#0F766E}
+  .sr-quick-btn.no{border-color:#CBD5E1;background:#F8FAFC;color:#475569}
+  .sr-pin-btn{
+    padding:2px 7px;border-radius:7px;border:1px solid var(--line);background:#FFF;
+    color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;transition:.14s;
+  }
+  .sr-pin-btn.pinned{border-color:var(--amber-line);background:var(--amber-soft);color:var(--amber-hi)}
+  .search-expand-all-btn{
+    width:100%;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--line);
+    background:var(--card-soft);color:var(--ink-2);font-family:inherit;font-size:12.5px;font-weight:750;
+    cursor:pointer;text-align:center;transition:.15s;
+  }
+  .search-expand-all-btn:hover{border-color:var(--sage);color:var(--sage-hi);background:var(--sage-soft)}
+  .search-match-tag.pin-match{background:#FEF3C7;color:#92400E}
+  .search-match-tag.fresh-match{background:#ECFDF5;color:#047857}
+  .search-match-tag.hot-match{background:#FFE4E6;color:#BE123C}
   .search-item mark{background:#FDE68A;color:var(--ink);padding:0 3px;border-radius:4px}
   .search-arch-banner{
     display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
@@ -1998,22 +2037,18 @@
 <input type="file" id="backupFileInput" accept=".html,.htm,.json,text/html,application/json" hidden>
 
 <div class="fab-group" id="fabGroup">
-  <div class="fab-drawer" id="fabDrawer" hidden>
-    <button type="button" class="fab-mini add" id="fabAddBtn" title="新建场景假设">＋新建</button>
-    <button type="button" class="fab-mini imp" id="fabIoHubBtn" title="打开统一导入/导出中心">📦导入导出</button>
-    <button type="button" class="fab-mini imp" id="fabInboxMiniBtn" title="待兑现的赴约 Inbox">📥赴约 <span id="fabInboxMiniCnt" hidden>0</span></button>
-    <button type="button" class="fab-mini search" id="fabSearchBtn" title="模糊搜场景与标签目录">🔍搜场景</button>
-    <button type="button" class="fab-mini top" id="fabTopBtn" title="一键回到顶部">↑顶部</button>
-  </div>
-  <button type="button" class="fab-orb inbox-orb empty" id="fabInboxBtn" title="待兑现的赴约 Inbox" aria-label="待兑现赴约">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h5l2 3h2l2-3h5"/><path d="M5.45 5.11L2 13v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-7.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+  <button type="button" class="fab-orb inbox-orb empty" id="fabInboxBtn" title="牵挂信笺 · 归家交代" aria-label="牵挂信笺">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 5.5L20.5 7"/><path d="M12 15.8c-1.1-.8-2.4-1.8-2.4-2.9a1.4 1.4 0 0 1 2.4-.9 1.4 1.4 0 0 1 2.4.9c0 1.1-1.3 2.1-2.4 2.9z" fill="currentColor" stroke="none"/></svg>
     <span class="fab-badge" id="fabInboxBadge" hidden>0</span>
   </button>
-  <button type="button" class="fab-orb search-orb" id="fabDirectSearchBtn" title="搜场景与标签目录" aria-label="搜场景">
+  <button type="button" class="fab-orb search-orb" id="fabDirectSearchBtn" title="常练工作台与搜场景" aria-label="搜场景">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
   </button>
-  <button type="button" class="fab-orb" id="fabOrbBtn" title="展开/收起快捷工具球（新建/导入导出/顶部）" aria-label="快捷工具球" aria-expanded="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  <button type="button" class="fab-orb io-orb" id="fabIoHubBtn" title="导入 / 导出与同步中心" aria-label="导入导出">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7l8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+  </button>
+  <button type="button" class="fab-orb top-orb" id="fabTopBtn" title="回到顶部" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
 </div>
 
@@ -2122,7 +2157,7 @@
   <div class="sheet search-sheet" role="dialog" aria-modal="true" aria-label="模糊搜索场景与标签目录">
     <form class="search-input-wrap" id="hsSearchForm" action="javascript:void(0)">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"/><path d="M13.2 13.2 17.5 17.5"/></svg>
-      <input type="search" id="hsInput" enterkeyhint="search" placeholder="输入模糊关键词（如：夸女生好看、晚归、腰疼），或点下方目录..." autocomplete="off">
+      <input type="search" id="hsInput" enterkeyhint="search" placeholder="点此输词筛选（默认零键盘直达常练卡）..." autocomplete="off">
       <button type="button" class="search-close-btn" id="hsClose" aria-label="关闭搜索">✕</button>
     </form>
 
@@ -2141,7 +2176,7 @@
     </div>
 
     <div class="search-tip">
-      <span>支持智能模糊相似度匹配（含已归档经验）</span>
+      <span>可直接点 ✓ 🕯️ ✕ 原地打卡，或点卡片定位 ↗</span>
       <span id="hsCount"></span>
     </div>
     <div class="search-results" id="hsResults"></div>
@@ -5410,12 +5445,22 @@
   var searchDebounceTimer = null;
 
   var PINNED_SEARCH_KEY = "jibengong.pinnedSearch.v1";
+  var PINNED_CARDS_KEY = "jibengong.pinnedCards.v1";
   var searchHistory = [];
   var pinnedSearchTerms = [];
+  var pinnedCardIds = [];
   try {
     var rawPs = JSON.parse(localStorage.getItem(PINNED_SEARCH_KEY) || "[]");
     if (Array.isArray(rawPs)) pinnedSearchTerms = rawPs;
   } catch(e){}
+  try {
+    var rawPc = JSON.parse(localStorage.getItem(PINNED_CARDS_KEY) || "[]");
+    if (Array.isArray(rawPc)) pinnedCardIds = rawPc;
+  } catch(e){}
+  if (!pinnedCardIds.length && EMBEDDED && Array.isArray(EMBEDDED.pinnedCardIds)){
+    pinnedCardIds = EMBEDDED.pinnedCardIds.slice(0, 50);
+    try { localStorage.setItem(PINNED_CARDS_KEY, JSON.stringify(pinnedCardIds)); } catch(e){}
+  }
   try {
     var rawSh = JSON.parse(localStorage.getItem(SEARCH_HIST_KEY) || "[]");
     if (Array.isArray(rawSh)) searchHistory = rawSh;
@@ -5508,18 +5553,73 @@
     }
   }
 
+  function togglePinCard(cardId){
+    if (!cardId) return;
+    if (pinnedCardIds.indexOf(cardId) !== -1){
+      pinnedCardIds = pinnedCardIds.filter(function(x){ return x !== cardId; });
+    } else {
+      pinnedCardIds.unshift(cardId);
+    }
+    try { localStorage.setItem(PINNED_CARDS_KEY, JSON.stringify(pinnedCardIds)); } catch(e){}
+    touchLocal();
+    schedulePush();
+    renderSearchResults();
+  }
+
+  function calcRecentCardScore(h, now){
+    var pinIdx = pinnedCardIds.indexOf(h.id);
+    var isPinned = pinIdx !== -1;
+    var pendCnt = (typeof pendingPromises !== "undefined" && Array.isArray(pendingPromises))
+      ? pendingPromises.filter(function(p){ return p.cardId === h.id; }).length : 0;
+    var isFresh = (now - (Number(h.createdAt) || 0)) <= 48 * 3600000;
+    var recent7dScore = 0;
+    var lastHistTs = 0;
+    (h.history || []).forEach(function(rec){
+      var ts = Number(rec.ts) || 0;
+      if (ts > lastHistTs) lastHistTs = ts;
+      var age = now - ts;
+      if (age <= 48 * 3600000) recent7dScore += 3;
+      else if (age <= 7 * 86400000) recent7dScore += 1.5;
+    });
+    var lastTouch = Math.max(Number(h.updatedAt) || 0, Number(h.createdAt) || 0, lastHistTs);
+    var totalScore = (isPinned ? (10000 - pinIdx) : 0)
+                   + pendCnt * 500
+                   + recent7dScore * 20
+                   + (isFresh ? 18 : 0)
+                   + (lastTouch / 1e11);
+    return {
+      isPinned: isPinned,
+      pendCnt: pendCnt,
+      isFresh: isFresh,
+      recent7dScore: recent7dScore,
+      totalScore: totalScore
+    };
+  }
+
   function renderSearchResults(){
     if (!hsResults) return;
+    var now = Date.now();
     var q = hsInput ? hsInput.value.trim() : "";
+    var isSmartWorkbench = (!q && !searchFilterTag && !window.__expandSearchAll);
+
     var pool = hypos.filter(function(h){
+      if (isSmartWorkbench && h.archived) return false;
       if (!searchFilterTag) return true;
       return (h.tag || "").trim() === searchFilterTag;
     });
 
     var ranked = [];
     pool.forEach(function(h){
+      var meta = calcRecentCardScore(h, now);
       if (!q){
-        ranked.push({ h: h, score: 1, matchType: searchFilterTag ? "标签筛选" : "全部场景" });
+        var badgeLabel = searchFilterTag ? "标签筛选" : "全部场景";
+        if (!searchFilterTag){
+          if (meta.isPinned) badgeLabel = "📌 置顶常练";
+          else if (meta.pendCnt > 0) badgeLabel = "🕯️ 正在等你";
+          else if (meta.isFresh) badgeLabel = "🌱 新鲜出炉";
+          else if (meta.recent7dScore > 0) badgeLabel = "🔥 近7天常练";
+        }
+        ranked.push({ h: h, score: meta.totalScore, matchType: badgeLabel, meta: meta });
         return;
       }
       var scTag = calcFuzzyScore(q, h.tag || "");
@@ -5532,34 +5632,85 @@
         if (scTag >= scScene && scTag >= scAct) mType = "命中标签";
         else if (scScene >= scAct) mType = "命中场景";
         else mType = "命中做法";
-        ranked.push({ h: h, score: best, matchType: mType });
+        ranked.push({ h: h, score: best + (meta.isPinned ? 0.25 : 0), matchType: mType, meta: meta });
       }
     });
 
     ranked.sort(function(a, b){
-      if (Math.abs(b.score - a.score) > 0.08) return b.score - a.score;
+      if (Math.abs(b.score - a.score) > 0.05) return b.score - a.score;
       return compareHypos(a.h, b.h);
     });
 
-    if (hsCount) hsCount.textContent = "匹配 " + ranked.length + " 条";
+    var shownList = ranked;
+    if (isSmartWorkbench){
+      var picked = [];
+      var seenIds = {};
+      var hotExtras = 0;
+      ranked.forEach(function(item){
+        var m = item.meta;
+        if (m.isPinned || m.pendCnt > 0 || m.isFresh){
+          picked.push(item);
+          seenIds[item.h.id] = true;
+        }
+      });
+      ranked.forEach(function(item){
+        if (seenIds[item.h.id]) return;
+        if (hotExtras < 8){
+          picked.push(item);
+          seenIds[item.h.id] = true;
+          hotExtras++;
+        }
+      });
+      shownList = picked;
+      if (hsCount) hsCount.textContent = "常练精选 " + shownList.length + " 张 · 全库 " + hypos.length + " 张";
+    } else {
+      shownList = ranked.slice(0, window.__expandSearchAll ? ranked.length : 40);
+      if (hsCount) hsCount.textContent = "匹配 " + ranked.length + " 条";
+    }
 
-    if (!ranked.length){
+    if (!shownList.length){
       hsResults.innerHTML = '<div class="search-empty">未找到匹配的场景卡片，换个关键词或点上方标签目录试试。</div>';
       return;
     }
 
     var html = "";
-    ranked.slice(0, 30).forEach(function(item){
+    shownList.forEach(function(item){
       var h = item.h;
+      var meta = item.meta || calcRecentCardScore(h, now);
       var cls = "search-item" + (h.archived ? " is-archived" : "");
-      var tagCls = item.matchType === "命中做法" ? " act-match" : (item.matchType === "命中标签" ? " tag-match" : (item.matchType === "模糊匹配" ? " fuzzy-match" : ""));
-      var archFoot = "";
+      var tagCls = item.matchType === "命中做法" ? " act-match"
+                 : (item.matchType === "命中标签" ? " tag-match"
+                 : (item.matchType === "模糊匹配" ? " fuzzy-match"
+                 : (item.matchType.indexOf("置顶") !== -1 ? " pin-match"
+                 : (item.matchType.indexOf("新鲜") !== -1 ? " fresh-match"
+                 : (item.matchType.indexOf("常练") !== -1 ? " hot-match" : "")))));
+      var okCnt = 0, noCnt = 0;
+      (h.history || []).forEach(function(rec){
+        if (rec.type === "ok") okCnt++;
+        else if (rec.type === "no") noCnt++;
+      });
+      var totalTry = okCnt + noCnt;
+      var rateTxt = totalTry ? (Math.round((okCnt / totalTry) * 100) + "%") : "待验证";
+
+      var footHtml = "";
       if (h.archived){
-        archFoot = '<div class="search-arch-banner">'
+        footHtml = '<div class="search-arch-banner">'
                  +   '<span style="color:var(--muted)">该卡片已归档（' + esc(ARCHIVE_LABELS[h.archiveStatus || "verified"] || "已归档") + '）</span>'
                  +   '<button type="button" class="search-restore-btn" data-s-restore="' + esc(h.id) + '">恢复并定位</button>'
                  + '</div>';
+      } else {
+        footHtml = '<div class="search-item-quick-row">'
+                 +   '<span class="sr-stats-txt">遵守 ' + okCnt + '/' + totalTry + ' · ' + rateTxt
+                 +     (meta.pendCnt > 0 ? (' · <span style="color:#0F766E">🕯️ 等你×' + meta.pendCnt + '</span>') : '')
+                 +   '</span>'
+                 +   '<div class="sr-quick-btns">'
+                 +     '<button type="button" class="sr-quick-btn ok" data-s-act="ok" data-s-cid="' + esc(h.id) + '" title="遵守且有效 (+1HP)">✓</button>'
+                 +     '<button type="button" class="sr-quick-btn promise" data-s-act="promise" data-s-cid="' + esc(h.id) + '" title="此刻赴约 (+1🛡️护盾)">🕯️</button>'
+                 +     '<button type="button" class="sr-quick-btn no" data-s-act="no" data-s-cid="' + esc(h.id) + '" title="遵守但暂无效">✕</button>'
+                 +   '</div>'
+                 + '</div>';
       }
+
       html += '<div class="' + cls + '" data-s-jump="' + esc(h.id) + '">'
             +   '<div class="search-item-top">'
             +     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
@@ -5568,13 +5719,22 @@
             +       '<span class="ver-pill" style="cursor:default;padding:2px 7px;font-size:11px">v' + (h.version || 1) + '</span>'
             +       '<span style="font-size:12px;color:var(--gold)">' + '★★★★★'.slice(0, clampStars(h.stars)) + '</span>'
             +     '</div>'
-            +     '<span style="font-size:11.5px;color:var(--muted)">点击定位卡片 ↗</span>'
+            +     '<div style="display:flex;align-items:center;gap:6px">'
+            +       '<button type="button" class="sr-pin-btn' + (meta.isPinned ? ' pinned' : '') + '" data-s-pin-card="' + esc(h.id) + '" title="' + (meta.isPinned ? '取消常驻置顶' : '置顶此卡到首屏') + '">' + (meta.isPinned ? '📌 已钉' : '📌 钉住') + '</button>'
+            +       '<span style="font-size:11.5px;color:var(--muted)">↗</span>'
+            +     '</div>'
             +   '</div>'
             +   '<div class="search-item-scene">【场景】' + highlightMatch(h.scene, q) + '</div>'
             +   '<div class="search-item-actions">做法：' + highlightMatch(h.actions.replace(/\n+/g, "；"), q) + '</div>'
-            +   archFoot
+            +   footHtml
             + '</div>';
     });
+
+    if (isSmartWorkbench && hypos.length > shownList.length){
+      html += '<button type="button" class="search-expand-all-btn" data-s-expand-all="1">展开全部 ' + hypos.length + ' 张卡片（含已归档）▾</button>';
+    } else if (window.__expandSearchAll && !q && !searchFilterTag){
+      html += '<button type="button" class="search-expand-all-btn" data-s-expand-all="0">收起，只看常用精选 ▲</button>';
+    }
     hsResults.innerHTML = html;
   }
 
@@ -5622,12 +5782,12 @@
     if (!searchModal) return;
     searchFilterTag = "";
     expandTagDir = false;
+    window.__expandSearchAll = false;
     if (hsInput) hsInput.value = "";
     renderSearchNavPills();
     renderSearchResults();
     searchModal.hidden = false;
     updateFloatingPillVisibility(null);
-    setTimeout(function(){ try { if (hsInput) hsInput.focus(); } catch(e){} }, 40);
   }
 
   function closeSearchModal(){
@@ -5734,6 +5894,28 @@
   }
   if (hsResults){
     hsResults.addEventListener("click", function(ev){
+      var expBtn = ev.target.closest("[data-s-expand-all]");
+      if (expBtn){
+        ev.stopPropagation();
+        window.__expandSearchAll = expBtn.getAttribute("data-s-expand-all") === "1";
+        renderSearchResults();
+        return;
+      }
+      var pinCardBtn = ev.target.closest("[data-s-pin-card]");
+      if (pinCardBtn){
+        ev.stopPropagation();
+        togglePinCard(pinCardBtn.getAttribute("data-s-pin-card"));
+        return;
+      }
+      var actBtn = ev.target.closest("[data-s-act]");
+      if (actBtn){
+        ev.stopPropagation();
+        var cid = actBtn.getAttribute("data-s-cid");
+        var act = actBtn.getAttribute("data-s-act");
+        var hObj = findHypo(cid);
+        if (hObj) executeHypoAction(hObj, act, actBtn, null);
+        return;
+      }
       var restBtn = ev.target.closest("[data-s-restore]");
       if (restBtn){
         ev.stopPropagation();
@@ -6242,6 +6424,94 @@
   if (lmClose) lmClose.addEventListener("click", closeLineageModal);
   if (lineageModal) lineageModal.addEventListener("click", function(ev){ if (ev.target === lineageModal) closeLineageModal(); });
 
+  function executeHypoAction(h, act, btn, card){
+    if (!h) return;
+    if (act === "promise"){
+      var prevLossP = hpState.lossStreak || 0;
+      triggerGojoSensory(btn, prevLossP, (hpState.streak || 0) + 1, null, false);
+      try { if (navigator.vibrate) navigator.vibrate([45, 75, 55]); } catch(e){}
+      pendingPromises.unshift({
+        id: "pr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        cardId: h.id,
+        ts: Date.now(),
+        shield: 1
+      });
+      savePendingPromises(false);
+      renderSoulHud(0);
+      if (typeof renderInboxOrb === "function") renderInboxOrb();
+      showCardWhisper("🕯️ 「好，我信你。我就在这里亮着灯等你回来。」（+1🛡️ 信念护盾）", "warm");
+      setTimeout(function(){
+        renderHypos();
+        if (searchModal && !searchModal.hidden) renderSearchResults();
+      }, 18);
+      return;
+    }
+    if (act === "ok" || act === "no" || act === "ctrl_ok" || act === "ctrl_no"){
+      var hpDelta = 0;
+      var prevLossStreak = hpState.lossStreak || 0;
+
+      if (act === "ok"){
+        var beforeHp = hpState.hp;
+        hpState.hp = Math.min(hpState.maxHp, hpState.hp + 1);
+        hpDelta = hpState.hp - beforeHp;
+        hpState.streak = (hpState.streak || 0) + 1;
+        hpState.lossStreak = 0;
+        hpState.updatedAt = Date.now();
+
+        triggerGojoSensory(btn, prevLossStreak, hpState.streak, null, false);
+        h.promisesKept = (h.promisesKept || 0) + 1;
+        h.cardLossStreak = 0;
+        h.cardWinStreak = (h.cardWinStreak || 0) + 1;
+        var winCls = "win-tier-" + Math.min(4, h.cardWinStreak);
+        h.lastRealm = winCls;
+        if (card){
+          card.classList.remove("loss-shake", "loss-blood-1", "loss-blood-2", "loss-blood-3", "loss-blood-4", "win-tier-1", "win-tier-2", "win-tier-3", "win-tier-4", "card-realm-ao", "card-realm-aka", "card-realm-murasaki", "card-realm-muryokusho", "card-realm-grace", "card-realm-sun", "card-realm-deflect", "card-realm-sunblade");
+          card.classList.add(winCls);
+        }
+        lastFxCardId = h.id;
+        lastFxKind = winCls;
+        lastFxAnimPlayed = false;
+      } else if (act === "ctrl_no"){
+        var prevHp = hpState.hp;
+        hpState.hp = Math.max(0, hpState.hp - 2);
+        hpDelta = hpState.hp - prevHp;
+        hpState.streak = 0;
+        hpState.lossStreak = (hpState.lossStreak || 0) + 1;
+        hpState.updatedAt = Date.now();
+
+        h.cardWinStreak = 0;
+        h.cardLossStreak = (h.cardLossStreak || 0) + 1;
+        var bloodCls = "loss-blood-" + Math.min(4, h.cardLossStreak);
+        h.lastRealm = bloodCls;
+
+        triggerSukunaSensory(btn, hpState.hp === 0, hpState.lossStreak, false);
+        if (card){
+          card.classList.remove("loss-shake", "loss-blood-1", "loss-blood-2", "loss-blood-3", "loss-blood-4", "win-tier-1", "win-tier-2", "win-tier-3", "win-tier-4", "card-realm-ao", "card-realm-aka", "card-realm-murasaki", "card-realm-muryokusho", "card-realm-grace", "card-realm-sun", "card-realm-deflect", "card-realm-sunblade");
+          card.classList.add("loss-shake", bloodCls);
+        }
+        lastFxCardId = h.id;
+        lastFxKind = "loss-shake";
+        lastFxAnimPlayed = false;
+      }
+
+      h.history.push({ type: act, ts: Date.now(), hpDelta: hpDelta });
+      h.updatedAt = Date.now();
+      lastPopId = h.id;
+      saveHypos();
+      if (hpDelta !== 0 || act === "ok" || act === "ctrl_no"){
+        var hudWaitMs = 0;
+        if (act === "ctrl_no") hudWaitMs = (hpState.lossStreak >= 2 ? 2050 : 1650);
+        else if (act === "ok") hudWaitMs = 1850;
+        saveHpState(true, hpDelta, hudWaitMs);
+      }
+
+      setTimeout(function(){
+        renderHypos();
+        if (searchModal && !searchModal.hidden) renderSearchResults();
+      }, 18);
+    }
+  }
+
   // ---------- 卡片事件委托（错帧渲染解耦 · 100% 永不吞特效） ----------
   function handleHypoCardAction(ev){
     var btn = ev.target.closest("[data-hact]");
@@ -6265,21 +6535,8 @@
       if (typeof openInboxModal === "function") openInboxModal();
       return;
     }
-    if (act === "promise"){
-      var prevLossP = hpState.lossStreak || 0;
-      triggerGojoSensory(btn, prevLossP, (hpState.streak || 0) + 1, null, false);
-      try { if (navigator.vibrate) navigator.vibrate([45, 75, 55]); } catch(e){}
-      pendingPromises.unshift({
-        id: "pr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        cardId: h.id,
-        ts: Date.now(),
-        shield: 1
-      });
-      savePendingPromises(false);
-      renderSoulHud(0);
-      if (typeof renderInboxOrb === "function") renderInboxOrb();
-      showCardWhisper("🕯️ 「好，我信你。我就在这里亮着灯等你回来。」（+1🛡️ 信念护盾）", "warm");
-      setTimeout(function(){ renderHypos(); }, 18);
+    if (act === "promise" || act === "ok" || act === "no" || act === "ctrl_ok" || act === "ctrl_no"){
+      executeHypoAction(h, act, btn, card);
       return;
     }
     if (act === "copy_lineage"){
@@ -6301,70 +6558,7 @@
       renderHypos();
       return;
     }
-    if (act === "ok" || act === "no" || act === "ctrl_ok" || act === "ctrl_no"){
-      var hpDelta = 0;
-      var prevLossStreak = hpState.lossStreak || 0;
 
-      if (act === "ok"){
-        var beforeHp = hpState.hp;
-        hpState.hp = Math.min(hpState.maxHp, hpState.hp + 1);
-        hpDelta = hpState.hp - beforeHp;
-        hpState.streak = (hpState.streak || 0) + 1;
-        hpState.lossStreak = 0;
-        hpState.updatedAt = Date.now();
-
-        // 第一步：当前帧立即点火启动 Canvas 特效与音效震动，绝不被重排阻塞
-        triggerGojoSensory(btn, prevLossStreak, hpState.streak, null, false);
-        h.promisesKept = (h.promisesKept || 0) + 1;
-        h.cardLossStreak = 0;
-        h.cardWinStreak = (h.cardWinStreak || 0) + 1;
-        var winCls = "win-tier-" + Math.min(4, h.cardWinStreak);
-        h.lastRealm = winCls;
-        card.classList.remove("loss-shake", "loss-blood-1", "loss-blood-2", "loss-blood-3", "loss-blood-4", "win-tier-1", "win-tier-2", "win-tier-3", "win-tier-4", "card-realm-ao", "card-realm-aka", "card-realm-murasaki", "card-realm-muryokusho", "card-realm-grace", "card-realm-sun", "card-realm-deflect", "card-realm-sunblade");
-        card.classList.add(winCls);
-
-        lastFxCardId = h.id;
-        lastFxKind = winCls;
-        lastFxAnimPlayed = false;
-      } else if (act === "ctrl_no"){
-        var prevHp = hpState.hp;
-        hpState.hp = Math.max(0, hpState.hp - 2);
-        hpDelta = hpState.hp - prevHp;
-        hpState.streak = 0;
-        hpState.lossStreak = (hpState.lossStreak || 0) + 1;
-        hpState.updatedAt = Date.now();
-
-        h.cardWinStreak = 0;
-        h.cardLossStreak = (h.cardLossStreak || 0) + 1;
-        var bloodCls = "loss-blood-" + Math.min(4, h.cardLossStreak);
-        h.lastRealm = bloodCls;
-
-        triggerSukunaSensory(btn, hpState.hp === 0, hpState.lossStreak, false);
-        card.classList.remove("loss-shake", "loss-blood-1", "loss-blood-2", "loss-blood-3", "loss-blood-4", "win-tier-1", "win-tier-2", "win-tier-3", "win-tier-4", "card-realm-ao", "card-realm-aka", "card-realm-murasaki", "card-realm-muryokusho", "card-realm-grace", "card-realm-sun", "card-realm-deflect", "card-realm-sunblade");
-        card.classList.add("loss-shake", bloodCls);
-
-        lastFxCardId = h.id;
-        lastFxKind = "loss-shake";
-        lastFxAnimPlayed = false;
-      }
-
-      h.history.push({ type: act, ts: Date.now(), hpDelta: hpDelta });
-      h.updatedAt = Date.now();
-      lastPopId = h.id;
-      saveHypos();
-      if (hpDelta !== 0 || act === "ok" || act === "ctrl_no"){
-        var hudWaitMs = 0;
-        if (act === "ctrl_no") hudWaitMs = (hpState.lossStreak >= 2 ? 2050 : 1650);
-        else if (act === "ok") hudWaitMs = 1850;
-        saveHpState(true, hpDelta, hudWaitMs);
-      }
-
-      // 第二步：把全量 DOM 重建错开 18ms 放到下一帧，彻底防止手机端吞特效
-      setTimeout(function(){
-        renderHypos();
-      }, 18);
-      return;
-    }
     if (act === "undo"){
       if (!h.history.length) return;
       var popped = h.history.pop();
@@ -7733,6 +7927,7 @@
       hpState: hpState,
       searchHistory: searchHistory,
       pinnedSearchTerms: pinnedSearchTerms,
+      pinnedCardIds: pinnedCardIds,
       noteSearchHistory: noteSearchHistory,
       promptData: promptData,
       hypotheses: hypos,
@@ -8078,7 +8273,7 @@
             return fetch("https://api.github.com/gists/" + found.id, { headers: headers }).then(function(r){ return r.json(); });
           }
           var initFiles = {
-            "hypo_meta.json": { content: JSON.stringify({ hpState: hpState, searchHistory: searchHistory, pinnedSearchTerms: pinnedSearchTerms, deletedHypoIds: deletedHypoIds, pendingPromises: pendingPromises, deletedPromiseIds: deletedPromiseIds }) },
+            "hypo_meta.json": { content: JSON.stringify({ hpState: hpState, searchHistory: searchHistory, pinnedSearchTerms: pinnedSearchTerms, pinnedCardIds: pinnedCardIds, deletedHypoIds: deletedHypoIds, pendingPromises: pendingPromises, deletedPromiseIds: deletedPromiseIds }) },
             "notes_text.json": { content: JSON.stringify({ notesData: notesData, noteSearchHistory: noteSearchHistory, promptData: promptData }) },
             "notes_images.json": { content: JSON.stringify(noteImages) }
           };
@@ -8150,6 +8345,10 @@
         if (Array.isArray(metaSrc.pinnedSearchTerms)){
           pinnedSearchTerms = mergeStringLists(pinnedSearchTerms, metaSrc.pinnedSearchTerms, 50);
           try { localStorage.setItem(PINNED_SEARCH_KEY, JSON.stringify(pinnedSearchTerms)); } catch(e){}
+        }
+        if (Array.isArray(metaSrc.pinnedCardIds)){
+          pinnedCardIds = mergeStringLists(pinnedCardIds, metaSrc.pinnedCardIds, 50);
+          try { localStorage.setItem(PINNED_CARDS_KEY, JSON.stringify(pinnedCardIds)); } catch(e){}
         }
         if (Array.isArray(metaSrc.deletedPromiseIds)){
           deletedPromiseIds = mergeStringLists(deletedPromiseIds, metaSrc.deletedPromiseIds, 1000);
@@ -8246,6 +8445,7 @@
         hpState: hpState,
         searchHistory: searchHistory,
         pinnedSearchTerms: pinnedSearchTerms,
+        pinnedCardIds: pinnedCardIds,
         deletedHypoIds: deletedHypoIds,
         pendingPromises: pendingPromises,
         deletedPromiseIds: deletedPromiseIds
@@ -8465,9 +8665,9 @@
             +   '<div class="inbox-item-scene">【场景】' + esc(h.scene) + '</div>'
             +   '<div style="font-size:12px;color:var(--ink-2)">做法：' + esc((h.actions || "").replace(/\n+/g, "；")) + '</div>'
             +   '<div class="inbox-actions">'
-            +     '<button type="button" class="inbox-act-btn ok" data-pact="ok">✅ 有效(+1HP)</button>'
-            +     '<button type="button" class="inbox-act-btn no" data-pact="no">💞 做了无效</button>'
-            +     '<button type="button" class="inbox-act-btn bail" data-pact="ctrl_no">💀 没做(-2HP)</button>'
+            +     '<button type="button" class="inbox-act-btn ok" data-pact="ok">🫂 相拥·有效(+1HP)</button>'
+            +     '<button type="button" class="inbox-act-btn no" data-pact="no">🛡️💥 护盾兜底·心意已到</button>'
+            +     '<button type="button" class="inbox-act-btn bail" data-pact="ctrl_no">🥀 失约·微降(-2HP)</button>'
             +   '</div>'
             + '</div>';
     });
@@ -8592,54 +8792,26 @@
       renderHypos();
     });
   }
-  if (fabInboxBtn) fabInboxBtn.addEventListener("click", function(){ setFabOpen(false); openInboxModal(); });
-  if (fabInboxMiniBtn) fabInboxMiniBtn.addEventListener("click", function(){ setFabOpen(false); openInboxModal(); });
+  if (fabInboxBtn) fabInboxBtn.addEventListener("click", function(){ openInboxModal(); });
   renderInboxOrb();
 
   var fabDirectSearchBtn = document.getElementById("fabDirectSearchBtn");
-  var fabOrbBtn = document.getElementById("fabOrbBtn");
-  var fabDrawer = document.getElementById("fabDrawer");
-  var fabAddBtn = document.getElementById("fabAddBtn");
   var fabIoHubBtn = document.getElementById("fabIoHubBtn");
-  var fabSearchBtn = document.getElementById("fabSearchBtn");
   var fabTopBtn = document.getElementById("fabTopBtn");
   var bottomScrollTopBtn = document.getElementById("bottomScrollTopBtn");
   var vaultStat = document.getElementById("vaultStat");
 
-  function setFabOpen(open){
-    if (!fabDrawer || !fabOrbBtn) return;
-    fabDrawer.hidden = !open;
-    fabOrbBtn.classList.toggle("open", open);
-    fabOrbBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-  if (fabOrbBtn){
-    fabOrbBtn.addEventListener("click", function(ev){
-      ev.stopPropagation();
-      setFabOpen(fabDrawer ? fabDrawer.hidden : true);
-    });
-  }
-  document.addEventListener("click", function(ev){
-    if (fabDrawer && !fabDrawer.hidden && !ev.target.closest("#fabGroup")){
-      setFabOpen(false);
-    }
-  });
-  if (fabAddBtn){
-    fabAddBtn.addEventListener("click", function(){ setFabOpen(false); openHypoModal(null, null); });
-  }
   if (fabIoHubBtn){
-    fabIoHubBtn.addEventListener("click", function(){ setFabOpen(false); openIoHub(); });
+    fabIoHubBtn.addEventListener("click", function(){ openIoHub(); });
   }
   if (fabDirectSearchBtn){
-    fabDirectSearchBtn.addEventListener("click", function(){ setFabOpen(false); openSearchModal(); });
-  }
-  if (fabSearchBtn){
-    fabSearchBtn.addEventListener("click", function(){ setFabOpen(false); openSearchModal(); });
+    fabDirectSearchBtn.addEventListener("click", function(){ openSearchModal(); });
   }
   function smoothScrollTop(){
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   if (fabTopBtn){
-    fabTopBtn.addEventListener("click", function(){ setFabOpen(false); smoothScrollTop(); });
+    fabTopBtn.addEventListener("click", smoothScrollTop);
   }
   if (bottomScrollTopBtn){
     bottomScrollTopBtn.addEventListener("click", smoothScrollTop);
