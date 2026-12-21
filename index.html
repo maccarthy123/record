@@ -2253,6 +2253,24 @@
 .lift-badge, .lift-hint { display: none !important; }
 #panelDaily > .prompt-shelf { margin-bottom: 14px; }
 
+
+/* === AI 制卡（批量审核）全展开宽屏编辑优化 === */
+.batch-sheet { width: min(960px, 96vw) !important; max-width: 96vw !important; }
+.batch-review-list { max-height: 70vh !important; overflow-y: auto; padding-right: 4px; gap: 18px !important; }
+.batch-card { padding: 18px 20px !important; gap: 14px !important; border-radius: 16px !important; }
+.batch-field textarea {
+  width: 100% !important;
+  min-height: 54px;
+  line-height: 1.6 !important;
+  resize: vertical !important;
+  overflow: hidden;
+  font-size: 13.5px !important;
+  padding: 10px 12px !important;
+}
+.batch-field textarea[data-b-field="scene"] { min-height: 50px; }
+.batch-field textarea[data-b-field="effect"] { min-height: 78px; }
+.batch-field textarea[data-b-field="actions"] { min-height: 112px; }
+
 </style>
 </head>
 <body class="hp-healthy">
@@ -7463,7 +7481,7 @@
       ? ("1. `tag`（所属大类标签，不带#号）：【强制对齐铁律】请优先从我现有标签库中选取完全一致的标签名：" + tags.map(function(t){ return "`" + t + "`"; }).join("、") + "；只有当现有标签完全无法涵盖时，才新建一个简短精准的大类标签，严禁生成同义近义分裂标签！\n")
       : "1. `tag`（所属大类标签，不带#号）：简短概括领域，如 `恋爱升温`、`危机化解`、`人情世故`、`身体难受`、`睡眠`。\n";
 
-    return "请你充当我的「行为策略与复盘助手」。请从我发给你的这段文字/对话/笔记中，提炼出所有具体、可复用的【场景行动假设卡】，并严格输出为一个纯 JSON 数组（可包裹在 ```json 代码块中）。\n\n"
+    return "请你充当我的「行为策略与复盘助手」（V2.3 精简版：若附带视频则结合视频与原文共同处理）。每张卡只需输出【简短核心标题、深度共情与原文剖析、底层视角差洞察】（严禁输出重复的结构化行动卡预览），最后统一输出仅含 5 个键（tag、scene、relation、effect、actions，严禁含 stars 或多余字段）的纯 JSON 数组。\n\n"
          + "每张卡片必须包含以下字段：\n"
          + tagRule
          + "2. `scene`（触发场景）：越具体越好，说清什么时间/状态下遇到什么事。\n"
@@ -7541,36 +7559,45 @@
             +       (tagChips ? '<div class="batch-tags-row">' + tagChips + '</div>' : '')
             +     '</div>'
             +     '<div class="batch-field">'
-            +       '<label>重要度星级 & 关系词</label>'
-            +       '<div style="display:flex;gap:6px">'
-            +         ''
-            +         '<select data-b-field="relation" data-b-idx="' + idx + '">'
-            +           '<option value="有助于"' + (item.relation === '有助于' ? ' selected' : '') + '>有助于</option>'
-            +           '<option value="能避免"' + (item.relation === '能避免' ? ' selected' : '') + '>能避免</option>'
-            +           '<option value="能缓解"' + (item.relation === '能缓解' ? ' selected' : '') + '>能缓解</option>'
-            +           '<option value="不利于"' + (item.relation === '不利于' ? ' selected' : '') + '>不利于</option>'
-            +           '<option value="易导致"' + (item.relation === '易导致' ? ' selected' : '') + '>易导致</option>'
-            +         '</select>'
-            +       '</div>'
+            +       '<label>关系词</label>'
+            +       '<select data-b-field="relation" data-b-idx="' + idx + '">'
+            +         '<option value="有助于"' + (item.relation === '有助于' ? ' selected' : '') + '>有助于</option>'
+            +         '<option value="能避免"' + (item.relation === '能避免' ? ' selected' : '') + '>能避免</option>'
+            +         '<option value="能缓解"' + (item.relation === '能缓解' ? ' selected' : '') + '>能缓解</option>'
+            +         '<option value="不利于"' + (item.relation === '不利于' ? ' selected' : '') + '>不利于</option>'
+            +         '<option value="易导致"' + (item.relation === '易导致' ? ' selected' : '') + '>易导致</option>'
+            +       '</select>'
             +     '</div>'
             +   '</div>'
             +   '<div class="batch-field">'
-            +     '<label>触发场景</label>'
-            +     '<input type="text" data-b-field="scene" data-b-idx="' + idx + '" value="' + esc(item.scene) + '">'
+            +     '<label>触发场景（痛点前置，已自动全宽展开）</label>'
+            +     '<textarea rows="2" data-b-field="scene" data-b-idx="' + idx + '">' + esc(item.scene) + '</textarea>'
             +   '</div>'
-            +   '<div class="batch-grid-2">'
-            +     '<div class="batch-field">'
-            +       '<label>应对做法 SOP（换行自动编号）</label>'
-            +       '<textarea rows="3" data-b-field="actions" data-b-idx="' + idx + '">' + esc(item.actions) + '</textarea>'
-            +     '</div>'
-            +     '<div class="batch-field">'
-            +       '<label>预期利益（换行分条展示）</label>'
-            +       '<textarea rows="3" data-b-field="effect" data-b-idx="' + idx + '">' + esc(item.effect) + '</textarea>'
-            +     '</div>'
+            +   '<div class="batch-field">'
+            +     '<label>WHY · 预期利益 / 硬止损底线（换行分条，完整展开）</label>'
+            +     '<textarea rows="3" data-b-field="effect" data-b-idx="' + idx + '">' + esc(item.effect) + '</textarea>'
+            +   '</div>'
+            +   '<div class="batch-field">'
+            +     '<label>HOW · 应对做法 SOP（冒号或括号后自动折叠为细节，换行自动编号）</label>'
+            +     '<textarea rows="4" data-b-field="actions" data-b-idx="' + idx + '">' + esc(item.actions) + '</textarea>'
             +   '</div>'
             + '</div>';
     });
     bmReviewList.innerHTML = html;
+    bmReviewList.querySelectorAll("textarea").forEach(function(ta){
+      ta.style.height = "auto";
+      ta.style.height = (ta.scrollHeight + 6) + "px";
+    });
+  }
+
+    if (bmReviewList){
+    bmReviewList.addEventListener("input", function(ev){
+      var t = ev.target;
+      if (t && t.tagName === "TEXTAREA"){
+        t.style.height = "auto";
+        t.style.height = (t.scrollHeight + 6) + "px";
+      }
+    });
   }
 
   if (bmParseBtn){
