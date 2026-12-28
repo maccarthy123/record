@@ -2271,6 +2271,61 @@
 .batch-field textarea[data-b-field="effect"] { min-height: 78px; }
 .batch-field textarea[data-b-field="actions"] { min-height: 112px; }
 
+
+/* === 零占宽到期提醒 & 蜡烛天数选择条 === */
+.im-overdue-hint{
+  margin:4px 2px 6px;padding:4px 10px;border-radius:999px;
+  background:#FFF7ED;border:1px solid #FDBA74;color:#C2410C;
+  font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px;width:fit-content;
+}
+.im-overdue-hint[hidden]{display:none !important}
+.inbox-item.overdue .sw-face{
+  background:linear-gradient(90deg,#FFF1F2 0%,#FFFFFF 42%) !important;
+  box-shadow:inset 5px 0 0 #EA580C !important;
+}
+@keyframes overduePulse{
+  0%,100%{box-shadow:inset 5px 0 0 #EA580C}
+  50%{box-shadow:inset 5px 0 0 #F97316,0 0 0 2px rgba(234,88,12,.18)}
+}
+.inbox-item.overdue{
+  border-color:#FDBA74 !important;
+  animation:overduePulse 2.2s ease-in-out infinite;
+}
+.inbox-item .avatar-wrap{position:relative;flex:0 0 auto;display:inline-flex}
+.inbox-item.overdue .avatar-wrap::after{
+  content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;
+  border-radius:999px;background:#EA580C;border:2px solid #FFFFFF;
+}
+.sw-status-chip{
+  position:absolute;top:2px;right:6px;font-size:9.5px;font-weight:800;
+  color:#475569;background:rgba(255,255,255,.92);padding:1px 6px;border-radius:999px;
+  pointer-events:none;white-space:nowrap;border:1px solid rgba(148,163,184,.35);
+}
+.inbox-item.overdue .sw-status-chip{
+  color:#C2410C;background:#FFF7ED;border-color:#FDBA74;
+}
+.candle-picker-pop{
+  position:fixed;z-index:9999;display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+  max-width:min(94vw,340px);padding:8px 9px;border-radius:14px;
+  background:rgba(255,255,255,.98);border:1px solid #FDBA74;
+  box-shadow:0 12px 30px -8px rgba(15,23,42,.28);
+  backdrop-filter:blur(8px);
+}
+.candle-picker-pop .cp-title{
+  width:100%;font-size:11px;font-weight:800;color:#9A3412;margin-bottom:2px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.candle-picker-pop .cp-btn{
+  border:1px solid #E2E8F0;background:#F8FAFC;color:#0F172A;
+  border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:750;cursor:pointer;
+}
+.candle-picker-pop .cp-btn:hover,.candle-picker-pop .cp-btn.rec{
+  background:#FFF7ED;border-color:#FB923C;color:#9A3412;
+}
+.candle-picker-pop .cp-custom{
+  width:52px;padding:3px 6px;border:1px solid #CBD5E1;border-radius:8px;font-size:11.5px;
+}
+
 </style>
 </head>
 <body class="hp-healthy">
@@ -2335,7 +2390,7 @@
     <div class="brand">
       <span class="badge">场景驱动 · 极速迭代与专题复习</span>
       <h1>场景行动假设</h1>
-      <p class="subtitle">平时按「#大类标签」积累具体场景心法；实战前一键展开整章专题总复习，由一道题举一反三。</p>
+      <p class="subtitle">平时按「#大类标签」沉淀场景与解题心得；核心靠一键展开专题让 AI 举一反三刷题，自律类作为辅助训练。</p>
     </div>
     <div class="top-right">
       <button class="btn-soft primary" id="openIoHubBtn" title="所有导入、导出、备份与 AI 复制功能统一在此">
@@ -2505,7 +2560,7 @@
 </div>
 
 <!-- 统一「导入 / 导出中心」总控面板 -->
-<div class="modal" id="ioHubModal">
+<div class="modal" id="ioHubModal" hidden="">
   <div class="sheet batch-sheet" role="dialog" aria-modal="true" aria-label="统一导入与导出中心">
     <div class="mhead">
       <span>📦 导入 / 导出与备份中心</span>
@@ -2738,6 +2793,7 @@
       </div>
     </div>
 
+    <div id="imOverdueHint" class="im-overdue-hint" hidden=""></div>
     <div class="inbox-list" id="imBody"></div>
   </div>
 </div>
@@ -5458,45 +5514,30 @@
     if (!skipSync){ touchLocal(); schedulePush(); }
   }
 
+  function getPromiseExpireAt(p){
+    if (p && p.expireAt && isFinite(Number(p.expireAt))) return Number(p.expireAt);
+    return (Number(p && p.ts) || Date.now()) + PROMISE_AUTO_MS;
+  }
   function processAutoExpirePromises(skipSync){
-    var now = Date.now();
-    var changed = false;
-    var keep = [];
-    pendingPromises.forEach(function(p){
-      if (now - (Number(p.ts) || now) >= PROMISE_AUTO_MS){
-        changed = true;
-        if (deletedPromiseIds.indexOf(p.id) === -1) deletedPromiseIds.push(p.id);
-        var h = findHypo(p.cardId);
-        if (h){
-          var beforeAutoHp = hpState.hp;
-          hpState.hp = Math.min(hpState.maxHp, hpState.hp + 1);
-          var autoDelta = hpState.hp - beforeAutoHp;
-          hpState.streak = (hpState.streak || 0) + 1;
-          hpState.lossStreak = 0;
-          hpState.updatedAt = now;
-          h.history.push({ type: "ok", ts: (Number(p.ts) || now) + PROMISE_AUTO_MS, hpDelta: autoDelta, fromPromise: true });
-          h.promisesKept = (h.promisesKept || 0) + 1;
-          h.cardLossStreak = 0;
-          h.cardWinStreak = (h.cardWinStreak || 0) + 1;
-          h.lastRealm = "win-tier-" + Math.min(4, h.cardWinStreak);
-          h.updatedAt = now;
-        }
-      } else {
-        keep.push(p);
-      }
-    });
-    if (changed){
-      pendingPromises = keep;
-      savePendingPromises(skipSync);
-      saveHypos(skipSync);
-    }
-    return changed;
+    // 已取消 24 小时自动判为“有效”，到期仅在「待回应心意」中高亮提醒，由用户拍板
+    return false;
   }
   processAutoExpirePromises(true);
   var starFilter = 0;
-  var activeTopicTag = "";
+  var UI_STATE_KEY = "jibengong.uiState.v1";
+  var _savedUiState = {};
+  try { _savedUiState = JSON.parse(localStorage.getItem(UI_STATE_KEY) || "{}") || {}; } catch(e){ _savedUiState = {}; }
+  var activeTopicTag = typeof _savedUiState.activeTopicTag === "string" ? _savedUiState.activeTopicTag : "";
+  function saveUiState(){
+    try {
+      localStorage.setItem(UI_STATE_KEY, JSON.stringify({
+        activeTopicTag: activeTopicTag || "",
+        rdbIncludeArch: !!rdbIncludeArch
+      }));
+    } catch(e){}
+  }
   var rdbKeyword = "";
-  var rdbIncludeArch = true;
+  var rdbIncludeArch = (typeof _savedUiState.rdbIncludeArch === "boolean") ? _savedUiState.rdbIncludeArch : true;
   var lastPopId = null;
   var lastFxCardId = null;
   var lastFxKind = "";
@@ -5789,6 +5830,7 @@
     activeTopicTag = tg || "";
     rdbKeyword = "";
     if (rdbSearchInput) rdbSearchInput.value = "";
+    saveUiState();
     renderHypos();
   }
 
@@ -5811,7 +5853,7 @@
   }
   if (rdbIncludeArchChk){
     rdbIncludeArchChk.addEventListener("change", function(){
-      rdbIncludeArch = !!rdbIncludeArchChk.checked;
+      rdbIncludeArch = !!rdbIncludeArchChk.checked; saveUiState();
       renderHypos();
     });
   }
@@ -5852,16 +5894,20 @@
         "> ⚠️ 说明：以下内容是我的「行动假设题库」及真实实践统计与打勾/打叉时间戳记录（并非绝对标准答案；标注 0/0 的条目代表尚未实践验证，已归档条目含历史验证或证伪结论），请结合这些真实实验数据进行客观评估与出题。\n"
       ];
       list.forEach(function(h, idx){
-        var archTag = h.archived ? ("（已归档·" + (ARCHIVE_LABELS[h.archiveStatus || "verified"] || "已归档") + "）") : "（进行中）";
-        out.push("## " + (idx + 1) + ". [v" + (h.version || 1) + archTag + "] 【场景】" + h.scene);
+        var chainArr = (typeof collectLineageChainOrdered === "function") ? collectLineageChainOrdered(h) : [];
+        var archInChain = chainArr.filter(function(c){ return c && c.archived; }).length;
+        var iterNote = archInChain > 0 ? (" · 同链归档" + archInChain + "次") : "";
+        var archTag = h.archived ? (" · 已归档/" + (ARCHIVE_LABELS[h.archiveStatus || "verified"] || "已归档")) : " · 进行中";
+        out.push("## " + (idx + 1) + ". [v" + (h.version || 1) + iterNote + archTag + "] 【场景】" + h.scene);
         out.push("- **应对做法**：" + h.actions.replace(/\n+/g, "；"));
         if (h.effect) out.push("- **预期利益**：" + (h.relation || "有助于") + " " + h.effect.replace(/\n+/g, "；"));
         out = out.concat(formatHypoExperimentLines(h));
         out.push("");
       });
-      out.push("请你作为我的高阶实战教练，基于以上「#" + label + "」假设库及实验数据，按以下要求带我进行沉浸式实战复习（先只出题，等我作答后再批改）：");
-      out.push("1. **出题与评分（3 道举一反三剧情题）**：从题库中挑选并融合关键问题，举一反三设计 **3 道高度剧情化的实战情景题**。每道题都必须给出**完整的上下文背景、具体时间地点与细节、真实感的人物名字与对话/冲突来龙去脉**，让我作为主角身临其境思考「此时此刻我该怎么做」。同时，请你为每道题设定明确分值（重要、复杂或高危场景的题目分值给高一点）。");
-      out.push("2. **批改与欧拉式深度讲解**：先暂停等我提交 3 道题的答案；在我提交答案后，请你逐题给出具体得分，并像「欧拉」一样进行严谨、犀利、透彻的深度讲解——明确指出我的答案哪里切中要害、哪里存在思维漏洞或实际执行隐患、哪些地方需要改进（同时结合题库里的实操成功率、打勾打叉时间规律与未验证假设给出客观参考），并示范更优的实战应对思路。");
+      out.push("请你作为我的高阶实战教练，基于以上「#" + label + "」题库与真实记录，按以下要求带我进行沉浸式举一反三训练（**先只出题，等我作答后再批改**）：");
+      out.push("1. **母题与并存规则**：标题里标注 `同链归档X次` 或 `v>=2` 的属于高频常考母题，请重点考察；同一底层逻辑下的不同阶段/外壳卡片（例如“刚有苗头时坦白沟通”与“大吵上头后止损”），**属于互补关系而非重复冲突**，出题时请优先组合成连续剧情变式。");
+      out.push("2. **出题分层与分值（3 道举一反三剧情题）**：从题库中挑选并融合关键知识点，兼顾高频母题、易踩坑卡以及 `0/0` 尚未验证的新卡，设计 **3 道高度剧情化的实战情景题**。每道题都必须给出**完整的上下文背景、具体时间地点与细节、真实感的人物名字与对话/冲突来龙去脉**，让我作为主角身临其境作答；并为每道题设定明确分值（重要、复杂或高危场景分值给高一点）。");
+      out.push("3. **四步欧拉式深度批改**：先暂停等我提交 3 道题的答案；在我提交后，请你逐题给出具体得分，并按以下四步像「欧拉」一样严谨、犀利、透彻地拆解：① **触发锚点抓没抓准**（我有没有认出核心冲突和阶段）→ ② **本能第一反应有没有刹住**（前 3 秒情绪/惯性制动是否到位）→ ③ **具体话术/动作踩没踩禁忌红线**（落地可行性与现实代价）→ ④ **底层视角差与更优示范**（结合题库实操数据、未验证假设与举一反三规律，给出可直接照抄的更优应对）。");
       copyText(out.join("\n")).then(function(ok){
         var old = rdbCopyTopicBtn.textContent;
         rdbCopyTopicBtn.textContent = ok ? "✅ 已复制本专题，去问 AI 吧！" : "复制失败";
@@ -7198,22 +7244,75 @@
   function executeHypoAction(h, act, btn, card){
     if (!h) return;
     if (act === "promise"){
-      var prevLossP = hpState.lossStreak || 0;
-      if (xiaVfxMode){
-        triggerXiaSensory("wait", "🕯️ 亮灯等你 · 守约即回血/加盾", h, null);
-      } else {
-        triggerGojoSensory(btn, prevLossP, (hpState.streak || 0) + 1, null, false);
+      var oldPop = document.getElementById("candlePickerPop");
+      if (oldPop) oldPop.remove();
+      var pop = document.createElement("div");
+      pop.id = "candlePickerPop";
+      pop.className = "candle-picker-pop";
+      pop.innerHTML =
+        '<div class="cp-title"><span>🕯️ 选择观察天数（到期只提醒）</span><button type="button" class="cp-btn" data-cd="cancel" style="padding:1px 6px">✕</button></div>' +
+        '<button type="button" class="cp-btn" data-cd="0.5">0.5天</button>' +
+        '<button type="button" class="cp-btn" data-cd="1">1天</button>' +
+        '<button type="button" class="cp-btn rec" data-cd="3">3天</button>' +
+        '<button type="button" class="cp-btn" data-cd="7">7天</button>' +
+        '<button type="button" class="cp-btn" data-cd="21">21天</button>' +
+        '<input type="number" min="0.1" step="0.5" class="cp-custom" placeholder="自定">' +
+        '<button type="button" class="cp-btn" data-cd="custom">定</button>';
+      document.body.appendChild(pop);
+      var rect = btn.getBoundingClientRect();
+      var popW = Math.min(window.innerWidth * 0.94, 340);
+      var left = Math.max(8, Math.min(window.innerWidth - popW - 8, rect.left - popW/2 + rect.width/2));
+      var top = rect.top > 110 ? (rect.top - 86) : (rect.bottom + 8);
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+      function commitCandle(days){
+        pop.remove();
+        var d = Math.max(0.1, Number(days) || 3);
+        var nowTs = Date.now();
+        var prevLossP = hpState.lossStreak || 0;
+        if (xiaVfxMode){
+          triggerXiaSensory("wait", "🕯️ 亮灯 " + d + " 天 · 到期提醒拍板", h, null);
+        } else {
+          triggerGojoSensory(btn, prevLossP, (hpState.streak || 0) + 1, null, false);
+        }
+        try { if (navigator.vibrate) navigator.vibrate([45, 75, 55]); } catch(e){}
+        pendingPromises.unshift({
+          id: "pr_" + nowTs + "_" + Math.random().toString(36).slice(2, 6),
+          cardId: h.id,
+          ts: nowTs,
+          days: d,
+          expireAt: nowTs + Math.round(d * 86400000),
+          shield: 1
+        });
+        savePendingPromises(false);
+        renderSoulHud(0);
+        if (typeof renderInboxOrb === "function") renderInboxOrb();
+        if (typeof renderHypos === "function") renderHypos();
       }
-      try { if (navigator.vibrate) navigator.vibrate([45, 75, 55]); } catch(e){}
-      pendingPromises.unshift({
-        id: "pr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        cardId: h.id,
-        ts: Date.now(),
-        shield: 1
+      pop.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var cb = ev.target.closest("[data-cd]");
+        if (!cb) return;
+        var v = cb.getAttribute("data-cd");
+        if (v === "cancel"){ pop.remove(); return; }
+        if (v === "custom"){
+          var inp = pop.querySelector(".cp-custom");
+          var val = parseFloat(inp && inp.value);
+          if (!isFinite(val) || val <= 0){ if (inp) inp.focus(); return; }
+          commitCandle(val);
+          return;
+        }
+        commitCandle(parseFloat(v));
       });
-      savePendingPromises(false);
-      renderSoulHud(0);
-      if (typeof renderInboxOrb === "function") renderInboxOrb();
+      setTimeout(function(){
+        document.addEventListener("click", function onOutside(e){
+          if (!pop.contains(e.target)){
+            if (pop.parentNode) pop.remove();
+            document.removeEventListener("click", onOutside);
+          }
+        });
+      }, 20);
+      return;
       
       setTimeout(function(){
         renderHypos();
@@ -9561,36 +9660,60 @@
     if (!imBody) return;
     processAutoExpirePromises(true);
     renderInboxOrb();
+    var nowMs = Date.now();
     var cnt = pendingPromises.length;
     if (imTitle) imTitle.textContent = "💌 待回应心意 (" + cnt + ")";
     if (imSettleAllBtn) imSettleAllBtn.hidden = cnt === 0;
+    var imOverdueHint = document.getElementById("imOverdueHint");
     if (!cnt){
+      if (imOverdueHint) imOverdueHint.hidden = true;
       imBody.innerHTML = '<div style="padding:26px 12px;text-align:center;color:var(--muted);font-size:13.5px">当前所有赴约均已妥善交代，没有待处理项目 ✨</div>';
       return;
     }
+    var sorted = pendingPromises.slice().sort(function(a, b){
+      var expA = getPromiseExpireAt(a);
+      var expB = getPromiseExpireAt(b);
+      var overA = expA <= nowMs ? 0 : 1;
+      var overB = expB <= nowMs ? 0 : 1;
+      if (overA !== overB) return overA - overB;
+      return expA - expB;
+    });
+    var overdueCnt = 0;
     var html = "";
-    pendingPromises.forEach(function(p){
+    sorted.forEach(function(p){
       var h = findHypo(p.cardId);
       if (!h) return;
       var xAv = getCardXiaItem(h);
-      var elapsedMs = Math.max(0, Date.now() - (Number(p.ts) || Date.now()));
-      var leftH = Math.max(1, Math.ceil((PROMISE_AUTO_MS - elapsedMs) / 3600000));
+      var expAt = getPromiseExpireAt(p);
+      var remMs = expAt - nowMs;
+      var isOverdue = remMs <= 0;
+      if (isOverdue) overdueCnt++;
+      var statusTxt = isOverdue ? "已到期 · 请拍板" : (remMs >= 86400000 ? ("剩" + Math.ceil(remMs / 86400000) + "天") : ("剩" + Math.max(1, Math.ceil(remMs / 3600000)) + "h"));
       var iTitle = h.scene;
-      html += '<div class="sw-row inbox-item compact" data-pid="' + esc(p.id) + '" data-sw-row="1">'
+      html += '<div class="sw-row inbox-item compact' + (isOverdue ? ' overdue' : '') + '" data-pid="' + esc(p.id) + '" data-sw-row="1">'
             +   '<div class="sw-actions">'
+            +     '<span class="sw-status-chip">' + esc(statusTxt) + '</span>'
             +     '<div class="inbox-actions compact">'
             +       '<button type="button" class="inbox-act-btn ok" data-pact="ok" title="相拥·有效(+1HP)">🫂</button>'
-            +       '<button type="button" class="inbox-act-btn no" data-pact="no" title="护盾兜底·心意已到">🛡️</button>'
-            +       '<button type="button" class="inbox-act-btn bail" data-pact="ctrl_no" title="失约·微降(-2HP)">🥀</button>'
+            +       '<button type="button" class="inbox-act-btn no" data-pact="no" title="做了但无效(+0.5🛡️永久护盾)">🛡️</button>'
+            +       '<button type="button" class="inbox-act-btn bail" data-pact="ctrl_no" title="失约(-2先扣护盾再扣HP)">🥀</button>'
             +     '</div>'
             +   '</div>'
-            +   '<div class="sw-face" data-pjump="' + esc(h.id) + '" title="点击跳转主卡片，左滑操作">'
-            +     '<img class="xia-mini-avatar" src="' + xAv.src + '" alt="夏柠柒">'
+            +   '<div class="sw-face" data-pjump="' + esc(h.id) + '" title="' + esc(statusTxt) + '｜点击跳转，左滑结算">'
+            +     '<span class="avatar-wrap"><img class="xia-mini-avatar" src="' + xAv.src + '" alt="夏柠柒"></span>'
             +     '<div class="sw-scene">' + esc(iTitle) + '</div>'
             +     '<span class="sw-hint" aria-hidden="true">‹</span>'
             +   '</div>'
             + '</div>';
     });
+    if (imOverdueHint){
+      if (overdueCnt > 0){
+        imOverdueHint.textContent = "⏰ " + overdueCnt + " 条已到期，请拍板（已置顶高亮）";
+        imOverdueHint.hidden = false;
+      } else {
+        imOverdueHint.hidden = true;
+      }
+    }
     imBody.innerHTML = html || '<div style="padding:20px;text-align:center;color:var(--muted)">暂无有效赴约卡片</div>';
   }
 
@@ -9622,27 +9745,34 @@
         
       } else if (outcome === "no"){
         if (legacyRefund > 0){
-          hpState.hp = Math.max(0, hpState.hp - legacyRefund);
-          hpState.updatedAt = now;
-          saveHpState(true, -legacyRefund);
-        } else {
-          renderSoulHud(0);
+          hpState.hp = Math.max(0, roundHalf(hpState.hp - legacyRefund));
         }
-        h.history.push({ type: "no", ts: now, hpDelta: 0, fromPromise: true });
+        var prevShieldNo = roundHalf(hpState.shield || 0);
+        hpState.shield = roundHalf(prevShieldNo + 0.5);
+        hpState.updatedAt = now;
+        var hpDeltaNo = legacyRefund > 0 ? roundHalf(-legacyRefund) : 0;
+        h.history.push({ type: "no", ts: now, hpDelta: hpDeltaNo, shieldDelta: 0.5, fromPromise: true });
         h.promisesKept = (h.promisesKept || 0) + 1;
         h.updatedAt = now;
+        saveHpState(true, hpDeltaNo);
         if (xiaVfxMode){
-          triggerXiaSensory("pout", "🛡️💥 护盾兜底 · 心意已到", h, null);
+          triggerXiaSensory("pout", "遵守辛苦了 · +0.5🛡️ 永久护盾", h, null);
         }
         
       } else if (outcome === "ctrl_no"){
-        var prevHp = hpState.hp;
-        hpState.hp = Math.max(0, hpState.hp - legacyRefund - 2);
-        var netDelta = hpState.hp - prevHp;
+        var prevHp = roundHalf(hpState.hp);
+        var curShield = roundHalf(hpState.shield || 0);
+        var rawDmg = roundHalf(2 + legacyRefund);
+        var absorbed = Math.min(curShield, rawDmg);
+        hpState.shield = roundHalf(curShield - absorbed);
+        var shieldDeltaCtrl = roundHalf(-absorbed);
+        var remainDmg = roundHalf(rawDmg - absorbed);
+        hpState.hp = Math.max(0, roundHalf(prevHp - remainDmg));
+        var netDelta = roundHalf(hpState.hp - prevHp);
         hpState.streak = 0;
         hpState.lossStreak = (hpState.lossStreak || 0) + 1;
         hpState.updatedAt = now;
-        h.history.push({ type: "ctrl_no", ts: now, hpDelta: netDelta, fromPromise: true });
+        h.history.push({ type: "ctrl_no", ts: now, hpDelta: netDelta, shieldDelta: shieldDeltaCtrl, fromPromise: true });
         h.cardWinStreak = 0;
         h.cardLossStreak = (h.cardLossStreak || 0) + 1;
         h.lastRealm = "loss-blood-" + Math.min(4, h.cardLossStreak);
