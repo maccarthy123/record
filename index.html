@@ -898,6 +898,75 @@
     background:var(--sage);border-color:var(--sage);color:#FFF;
   }
 
+  /* AI 演练局（外置状态 · 零重复抽题） */
+  .drill-pill{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;
+    border:1px solid var(--line);background:var(--card-soft);color:var(--muted);
+    white-space:nowrap;
+  }
+  .drill-pill.low{background:#FDECE6;border-color:#F2C4B5;color:#A83B22}
+  .drill-pill.mid{background:#FEF3E6;border-color:#F5D4B3;color:#A85510}
+  .drill-pill.high{background:#E7F4ED;border-color:#BFE0CE;color:#2B6E50}
+  .drill-bar{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding-top:8px;border-top:1px dashed var(--indigo-line);
+  }
+  .drill-size-group{
+    display:inline-flex;border-radius:10px;overflow:hidden;border:1.5px solid var(--indigo-line);background:#FFF;
+  }
+  .drill-size-btn{
+    border:0;background:transparent;padding:5px 10px;font-size:12px;font-weight:700;color:var(--indigo);
+    cursor:pointer;font-family:inherit;
+  }
+  .drill-size-btn.active{background:var(--indigo);color:#FFF}
+  .drill-session-box{
+    background:#FFF;border:1.5px solid var(--indigo-line);border-radius:14px;
+    padding:11px 13px;display:flex;flex-direction:column;gap:8px;
+  }
+  .drill-session-box[hidden]{display:none}
+  .drill-session-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    font-size:12.5px;font-weight:800;color:var(--indigo);
+  }
+  .drill-row{
+    display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:11px;
+    background:#F8FAFC;border:1px solid #E2E8F0;
+  }
+  .drill-row.done{background:#F0FDF4;border-color:#BBF7D0}
+  .drill-row-top{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  }
+  .drill-row-title{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.4;flex:1;min-width:180px}
+  .drill-slot-num{
+    display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;margin-right:5px;
+    border-radius:999px;background:var(--indigo);color:#FFF;font-size:11px;font-weight:800;
+  }
+  .drill-row.done .drill-slot-num{background:var(--sage)}
+  .drill-row-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .drill-qbtn{
+    padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:#FFF;
+    font-size:11.5px;font-weight:700;color:var(--ink-2);cursor:pointer;font-family:inherit;
+  }
+  .drill-qbtn:hover{border-color:var(--indigo);color:var(--indigo)}
+  .drill-qbtn.b-40:hover,.drill-qbtn.b-40.on{background:#FDECE6;border-color:#E19F8E;color:#A83B22}
+  .drill-qbtn.b-60:hover,.drill-qbtn.b-60.on{background:#FEF3E6;border-color:#F5D4B3;color:#A85510}
+  .drill-qbtn.b-80:hover,.drill-qbtn.b-80.on{background:#EDF2F7;border-color:#94A3B8;color:#334155}
+  .drill-qbtn.b-95:hover,.drill-qbtn.b-95.on{background:#E7F4ED;border-color:#86EFAC;color:#166534}
+  .drill-custom-input{
+    width:56px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);font-size:11.5px;
+    font-family:inherit;text-align:center;color:var(--ink);background:#FFF;
+  }
+  .drill-backfill-row{
+    display:flex;gap:7px;align-items:stretch;flex-wrap:wrap;padding-top:4px;
+  }
+  .drill-backfill-input{
+    flex:1;min-width:200px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--indigo-line);
+    font-family:inherit;font-size:12.5px;color:var(--ink);background:#FFF;
+  }
+  .drill-backfill-msg{font-size:12px;font-weight:700;color:var(--sage-hi)}
+  .drill-backfill-msg[hidden]{display:none}
+
   /* 专题沉浸复习横幅 */
   .review-deck-banner{
     margin-bottom:16px;padding:14px 16px;border-radius:18px;
@@ -2439,7 +2508,7 @@
           <div class="rdb-title" id="rdbTitle">📖 正在整章复习</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap">
             <button type="button" class="btn-soft" id="rdbRenameTagBtn" style="padding:6px 11px;font-size:12px" hidden="">✏️ 重命名标签</button>
-            <button type="button" class="btn-soft ai" id="rdbCopyTopicBtn" style="padding:6px 11px;font-size:12px">✨ 复制本专题让 AI 出题考我</button>
+            <button type="button" class="btn-soft" id="rdbCopyTopicBtn" style="padding:6px 11px;font-size:12px">📋 复制纯专题内容</button>
             <button type="button" class="btn-soft" id="rdbExitBtn" style="padding:6px 11px;font-size:12px">退出专题复习</button>
           </div>
         </div>
@@ -2450,6 +2519,18 @@
             <span>同时复习已归档经验</span>
           </label>
         </div>
+        <div class="drill-bar">
+          <span style="font-size:12px;font-weight:800;color:var(--indigo)">🎯 AI 演练局</span>
+          <div class="drill-size-group" id="drillSizeGroup" role="group" aria-label="每局抽题数量">
+            <button type="button" class="drill-size-btn" data-dsize="1">1题</button>
+            <button type="button" class="drill-size-btn active" data-dsize="3">3题</button>
+            <button type="button" class="drill-size-btn" data-dsize="5">5题</button>
+          </div>
+          <button type="button" class="btn-soft ai" id="drillStartBtn" style="padding:6px 12px;font-size:12px">🎲 开一局（抽优先题并复制纯卡）</button>
+          <button type="button" class="btn-soft" id="drillRecopyBtn" style="padding:6px 11px;font-size:12px" hidden="">📋 再复制本局</button>
+          <button type="button" class="btn-soft" id="drillClearBtn" style="padding:6px 10px;font-size:12px" hidden="">清空本局</button>
+        </div>
+        <div class="drill-session-box" id="drillSessionBox" hidden=""></div>
       </div>
 
       <section class="prompt-shelf" id="promptShelf" aria-label="Prompt 快捷一键复制架">
@@ -5422,6 +5503,23 @@
     return Math.max(1, Math.min(5, n));
   }
 
+  function normalizeDrill(d){
+    if (!d || typeof d !== "object") return { count: 0, lastScore: null, lastAt: 0, history: [] };
+    var hist = Array.isArray(d.history) ? d.history.filter(function(x){
+      return x && typeof x.score === "number" && !isNaN(x.score);
+    }).map(function(x){
+      return { score: Math.max(0, Math.min(100, Math.round(x.score))), at: Number(x.at) || 0 };
+    }).slice(-20) : [];
+    var ls = (d.lastScore === null || d.lastScore === undefined || d.lastScore === "") ? null : Math.max(0, Math.min(100, Math.round(Number(d.lastScore))));
+    if (ls !== null && isNaN(ls)) ls = null;
+    return {
+      count: Math.max(0, parseInt(d.count, 10) || hist.length || 0),
+      lastScore: ls,
+      lastAt: Math.max(0, Number(d.lastAt) || 0),
+      history: hist
+    };
+  }
+
   function normalizeHypos(arr){
     if (!Array.isArray(arr)) return [];
     return arr.map(function(h, idx){
@@ -5458,6 +5556,7 @@
         cardWinStreak: Math.max(0, parseInt(h.cardWinStreak, 10) || 0),
         cardLossStreak: Math.max(0, parseInt(h.cardLossStreak, 10) || 0),
         promisesKept: Math.max(0, parseInt(h.promisesKept, 10) || 0),
+        drill: normalizeDrill(h.drill),
         history: hist
       };
     });
@@ -5602,10 +5701,16 @@
     var obeyDesc = st.obeyOk + "/" + st.obeyTotal + (st.obeyPct !== null ? " (" + st.obeyPct + "%)" : "（尚未实践）");
     var breakDesc = st.breakOk + "/" + st.breakTotal + (st.breakPct !== null ? " (" + st.breakPct + "%)" : "（无对照）");
     var liftDesc = st.lift !== null ? (" ｜ 净增益 " + (st.lift >= 0 ? "+" : "") + st.lift + "%") : "";
-    var unverifiedNote = (st.obeyTotal === 0 && st.breakTotal === 0) ? " ⚠️（0次实践，仅为待验证假设，非标准答案）" : "";
+    var unverifiedNote = (st.obeyTotal === 0 && st.breakTotal === 0) ? "（预案演练卡：现实暂未遇到）" : "";
     var pCnt = pendingPromises.filter(function(p){ return p.cardId === h.id; }).length;
     var promiseNote = " ｜ 已守约 " + (h.promisesKept || 0) + " 次" + (pCnt > 0 ? ("（另有 " + pCnt + " 条赴约待结算）") : "");
     out.push("- **实验数据**：遵守 " + obeyDesc + " vs 食言对照 " + breakDesc + liftDesc + promiseNote + unverifiedNote);
+    var dr = normalizeDrill(h.drill);
+    if (dr.count > 0 && dr.lastScore !== null){
+      out.push("- **AI 演练**：已演练 " + dr.count + " 次 ｜ 最近 " + dr.lastScore + " 分" + (dr.lastAt ? ("（" + dateTimeOf(dr.lastAt) + "）") : ""));
+    } else {
+      out.push("- **AI 演练**：尚未演练");
+    }
     if (Array.isArray(h.history) && h.history.length){
       var histItems = h.history.map(function(rec){
         return dateTimeOf(rec.ts) + " " + (HIST_TYPE_LABELS[rec.type] || rec.type);
@@ -5890,8 +5995,7 @@
         return matchTag && (rdbIncludeArch || !h.archived);
       }).sort(compareHypos);
       var out = [
-        "# 专题总复习：#" + label + "（共 " + list.length + " 条场景行动假设）",
-        "> ⚠️ 说明：以下内容是我的「行动假设题库」及真实实践统计与打勾/打叉时间戳记录（并非绝对标准答案；标注 0/0 的条目代表尚未实践验证，已归档条目含历史验证或证伪结论），请结合这些真实实验数据进行客观评估与出题。\n"
+        "# 专题总复习：#" + label + "（共 " + list.length + " 条场景行动假设）\n"
       ];
       list.forEach(function(h, idx){
         var chainArr = (typeof collectLineageChainOrdered === "function") ? collectLineageChainOrdered(h) : [];
@@ -5904,13 +6008,9 @@
         out = out.concat(formatHypoExperimentLines(h));
         out.push("");
       });
-      out.push("请你作为我的高阶实战教练，基于以上「#" + label + "」题库与真实记录，按以下要求带我进行沉浸式举一反三训练（**先只出题，等我作答后再批改**）：");
-      out.push("1. **母题与并存规则**：标题里标注 `同链归档X次` 或 `v>=2` 的属于高频常考母题，请重点考察；同一底层逻辑下的不同阶段/外壳卡片（例如“刚有苗头时坦白沟通”与“大吵上头后止损”），**属于互补关系而非重复冲突**，出题时请优先组合成连续剧情变式。");
-      out.push("2. **出题分层与分值（3 道举一反三剧情题）**：从题库中挑选并融合关键知识点，兼顾高频母题、易踩坑卡以及 `0/0` 尚未验证的新卡，设计 **3 道高度剧情化的实战情景题**。每道题都必须给出**完整的上下文背景、具体时间地点与细节、真实感的人物名字与对话/冲突来龙去脉**，让我作为主角身临其境作答；并为每道题设定明确分值（重要、复杂或高危场景分值给高一点）。");
-      out.push("3. **四步欧拉式深度批改**：先暂停等我提交 3 道题的答案；在我提交后，请你逐题给出具体得分，并按以下四步像「欧拉」一样严谨、犀利、透彻地拆解：① **触发锚点抓没抓准**（我有没有认出核心冲突和阶段）→ ② **本能第一反应有没有刹住**（前 3 秒情绪/惯性制动是否到位）→ ③ **具体话术/动作踩没踩禁忌红线**（落地可行性与现实代价）→ ④ **底层视角差与更优示范**（结合题库实操数据、未验证假设与举一反三规律，给出可直接照抄的更优应对）。");
       copyText(out.join("\n")).then(function(ok){
         var old = rdbCopyTopicBtn.textContent;
-        rdbCopyTopicBtn.textContent = ok ? "✅ 已复制本专题，去问 AI 吧！" : "复制失败";
+        rdbCopyTopicBtn.textContent = ok ? "✅ 已复制纯专题内容" : "复制失败";
         setTimeout(function(){ rdbCopyTopicBtn.textContent = old; }, 2000);
       });
     });
@@ -5925,6 +6025,287 @@
         el.classList.toggle("active", el === chip);
       });
       renderHypos();
+    });
+  }
+
+  /* ====== AI 演练局（外置状态 · 优先级抽题 · 零搜索一键回填） ====== */
+  var DRILL_SESSION_KEY = "hypo_drill_session_v1";
+  var drillSize = 3;
+  var drillSession = null;
+  var drillBackfillMsg = "";
+  try {
+    var _rawDs = localStorage.getItem(DRILL_SESSION_KEY);
+    if (_rawDs) drillSession = JSON.parse(_rawDs);
+  } catch(e){ drillSession = null; }
+  if (!drillSession || !Array.isArray(drillSession.items)) drillSession = null;
+
+  var drillSizeGroup = document.getElementById("drillSizeGroup");
+  var drillStartBtn = document.getElementById("drillStartBtn");
+  var drillRecopyBtn = document.getElementById("drillRecopyBtn");
+  var drillClearBtn = document.getElementById("drillClearBtn");
+  var drillSessionBox = document.getElementById("drillSessionBox");
+
+  function saveDrillSession(){
+    try {
+      if (drillSession) localStorage.setItem(DRILL_SESSION_KEY, JSON.stringify(drillSession));
+      else localStorage.removeItem(DRILL_SESSION_KEY);
+    } catch(e){}
+  }
+
+  function calcDrillPriority(h){
+    var dr = normalizeDrill(h.drill);
+    var chainArr = (typeof collectLineageChainOrdered === "function") ? collectLineageChainOrdered(h) : [];
+    var archInChain = chainArr.filter(function(c){ return c && c.archived; }).length;
+    var lineageBoost = archInChain * 5 + Math.max(0, (h.version || 1) - 1) * 3;
+    // Tier 0: 从未演练（最高优先级）
+    if (dr.count === 0){
+      return { tier: 0, score: -100000 - lineageBoost, lastAt: Number(h.createdAt) || 0 };
+    }
+    var lastScore = (dr.lastScore !== null) ? dr.lastScore : 50;
+    var daysSince = dr.lastAt ? Math.max(0, (Date.now() - dr.lastAt) / 86400000) : 99;
+    // Tier 1: 已演练但得分 < 75（低分优先，同样低分更久没练优先）
+    if (lastScore < 75){
+      return { tier: 1, score: lastScore - Math.min(20, daysSince * 1.5), lastAt: dr.lastAt || 0 };
+    }
+    // Tier 2: 已合格/高分 >= 75（分越低、隔越久越靠前，刚拿高分的排到最后）
+    return { tier: 2, score: lastScore - Math.min(35, daysSince * 2), lastAt: dr.lastAt || 0 };
+  }
+
+  function buildDrillSessionPureText(sess){
+    if (!sess || !Array.isArray(sess.items) || !sess.items.length) return "";
+    var tLabel = sess.tag === "__none__" ? "未分类" : sess.tag;
+    var out = ["# 本局演练卡：#" + tLabel + "（共 " + sess.items.length + " 题）", ""];
+    sess.items.forEach(function(it){
+      var h = findHypo(it.cardId);
+      if (!h) return;
+      var dr = normalizeDrill(h.drill);
+      var drTxt = dr.count > 0 && dr.lastScore !== null ? ("已演练 " + dr.count + " 次 · 上次 " + dr.lastScore + " 分") : "尚未演练（优先）";
+      var st = hypoStats(h);
+      var realTxt = (st.obeyTotal === 0 && st.breakTotal === 0) ? "预案演练卡（现实暂未遇到）" : ("现实记录：遵守 " + st.obeyOk + "/" + st.obeyTotal);
+      out.push("## [题号 #" + it.slot + "] 【场景】" + h.scene);
+      out.push("- **应对做法**：" + h.actions.replace(/\n+/g, "；"));
+      if (h.effect) out.push("- **预期利益**：" + (h.relation || "有助于") + " " + h.effect.replace(/\n+/g, "；"));
+      out.push("- **状态**：" + realTxt + " ｜ " + drTxt);
+      out.push("");
+    });
+    return out.join("\n").trim();
+  }
+
+  function recordCardDrillScore(cardId, scoreVal, slotObj){
+    var h = findHypo(cardId);
+    if (!h) return false;
+    var sc = Math.max(0, Math.min(100, Math.round(Number(scoreVal))));
+    if (isNaN(sc)) return false;
+    var now = Date.now();
+    h.drill = normalizeDrill(h.drill);
+    if (slotObj && slotObj.recordedScore !== null && slotObj.recordedScore !== undefined){
+      h.drill.lastScore = sc;
+      h.drill.lastAt = now;
+      if (h.drill.history.length){
+        h.drill.history[h.drill.history.length - 1] = { score: sc, at: now };
+      } else {
+        h.drill.history.push({ score: sc, at: now });
+      }
+    } else {
+      h.drill.count += 1;
+      h.drill.lastScore = sc;
+      h.drill.lastAt = now;
+      h.drill.history.push({ score: sc, at: now });
+      if (h.drill.history.length > 20) h.drill.history = h.drill.history.slice(-20);
+    }
+    if (slotObj){
+      slotObj.recordedScore = sc;
+      slotObj.recordedAt = now;
+    }
+    saveHypos();
+    saveDrillSession();
+    return true;
+  }
+
+  function renderDrillSession(){
+    if (!drillSessionBox) return;
+    if (!activeTopicTag){
+      drillSessionBox.hidden = true;
+      if (drillRecopyBtn) drillRecopyBtn.hidden = true;
+      if (drillClearBtn) drillClearBtn.hidden = true;
+      return;
+    }
+    var hasForTag = drillSession && drillSession.tag === activeTopicTag && Array.isArray(drillSession.items) && drillSession.items.length > 0;
+    if (drillRecopyBtn) drillRecopyBtn.hidden = !hasForTag;
+    if (drillClearBtn) drillClearBtn.hidden = !hasForTag;
+    if (!hasForTag){
+      drillSessionBox.hidden = true;
+      drillSessionBox.innerHTML = "";
+      return;
+    }
+    var doneCnt = drillSession.items.filter(function(it){ return it.recordedScore !== null && it.recordedScore !== undefined; }).length;
+    var rowsHtml = drillSession.items.map(function(it){
+      var h = findHypo(it.cardId);
+      if (!h) return "";
+      var isDone = it.recordedScore !== null && it.recordedScore !== undefined;
+      var dr = normalizeDrill(h.drill);
+      var meta = isDone
+        ? ('<span class="drill-pill high">本局已录 ' + it.recordedScore + ' 分</span>')
+        : (dr.count > 0 && dr.lastScore !== null
+            ? ('<span class="drill-pill ' + (dr.lastScore < 60 ? "low" : (dr.lastScore < 80 ? "mid" : "high")) + '">上次 ' + dr.lastScore + '分·' + dr.count + '次</span>')
+            : '<span class="drill-pill">待演练</span>');
+      var sceneShort = h.scene.length > 46 ? (h.scene.slice(0, 46) + "…") : h.scene;
+      return '<div class="drill-row' + (isDone ? ' done' : '') + '" data-dslot="' + it.slot + '">'
+        + '<div class="drill-row-top">'
+        +   '<div class="drill-row-title"><span class="drill-slot-num">#' + it.slot + '</span>' + esc(sceneShort) + '</div>'
+        +   meta
+        + '</div>'
+        + '<div class="drill-row-actions">'
+        +   '<button type="button" class="drill-qbtn b-40' + (it.recordedScore === 40 ? ' on' : '') + '" data-dact="score" data-val="40">崩 40</button>'
+        +   '<button type="button" class="drill-qbtn b-60' + (it.recordedScore === 60 ? ' on' : '') + '" data-dact="score" data-val="60">坑 60</button>'
+        +   '<button type="button" class="drill-qbtn b-80' + (it.recordedScore === 80 ? ' on' : '') + '" data-dact="score" data-val="80">稳 80</button>'
+        +   '<button type="button" class="drill-qbtn b-95' + (it.recordedScore === 95 ? ' on' : '') + '" data-dact="score" data-val="95">熟 95</button>'
+        +   '<input type="number" min="0" max="100" class="drill-custom-input" placeholder="分数" value="' + (isDone ? it.recordedScore : '') + '" data-dinput="custom">'
+        +   '<button type="button" class="drill-qbtn" data-dact="save_custom">存分</button>'
+        + '</div>'
+        + '</div>';
+    }).join("");
+
+    drillSessionBox.hidden = false;
+    drillSessionBox.innerHTML =
+      '<div class="drill-session-head">'
+      + '<span>📌 当前对局已锁定（已回填 ' + doneCnt + '/' + drillSession.items.length + ' 题）— 退出 Talk Live 回来不用搜卡</span>'
+      + '<span style="font-size:11px;font-weight:500;color:var(--muted)">' + dateTimeOf(drillSession.createdAt) + '</span>'
+      + '</div>'
+      + rowsHtml
+      + '<div class="drill-backfill-row">'
+      +   '<input type="text" class="drill-backfill-input" id="drillBackfillInput" placeholder="粘贴【回填】#1:55, #2:82（或整段复盘文字）自动批量更新">'
+      +   '<button type="button" class="btn-soft primary" id="drillBackfillBtn" style="padding:6px 12px;font-size:12px">⚡ 一键回填</button>'
+      + '</div>'
+      + '<div class="drill-backfill-msg" id="drillBackfillMsg"' + (drillBackfillMsg ? '' : ' hidden') + '>' + esc(drillBackfillMsg) + '</div>';
+  }
+
+  if (drillSizeGroup){
+    drillSizeGroup.addEventListener("click", function(ev){
+      var btn = ev.target.closest("[data-dsize]");
+      if (!btn) return;
+      drillSize = parseInt(btn.getAttribute("data-dsize"), 10) || 3;
+      drillSizeGroup.querySelectorAll(".drill-size-btn").forEach(function(el){
+        el.classList.toggle("active", el === btn);
+      });
+    });
+  }
+
+  if (drillStartBtn){
+    drillStartBtn.addEventListener("click", function(){
+      if (!activeTopicTag) return;
+      var pool = hypos.filter(function(h){
+        var tg = (h.tag || "").trim();
+        var matchTag = activeTopicTag === "__none__" ? !tg : (tg === activeTopicTag);
+        return matchTag && (rdbIncludeArch || !h.archived);
+      });
+      if (!pool.length){
+        drillBackfillMsg = "当前专题没有可抽取的卡片。";
+        renderDrillSession();
+        return;
+      }
+      pool.sort(function(a, b){
+        var pa = calcDrillPriority(a);
+        var pb = calcDrillPriority(b);
+        if (pa.tier !== pb.tier) return pa.tier - pb.tier;
+        if (pa.score !== pb.score) return pa.score - pb.score;
+        return pa.lastAt - pb.lastAt;
+      });
+      var picked = pool.slice(0, Math.min(drillSize, pool.length));
+      drillSession = {
+        tag: activeTopicTag,
+        createdAt: Date.now(),
+        items: picked.map(function(h, idx){
+          return { slot: idx + 1, cardId: h.id, recordedScore: null, recordedAt: 0 };
+        })
+      };
+      drillBackfillMsg = "已锁定本局 " + picked.length + " 题并复制纯卡正文（无 Prompt），去 Talk Live 开练吧！";
+      saveDrillSession();
+      renderDrillSession();
+      copyText(buildDrillSessionPureText(drillSession));
+    });
+  }
+
+  if (drillRecopyBtn){
+    drillRecopyBtn.addEventListener("click", function(){
+      if (!drillSession) return;
+      copyText(buildDrillSessionPureText(drillSession)).then(function(ok){
+        drillBackfillMsg = ok ? "已重新复制本局纯卡正文（无 Prompt）。" : "复制失败，请手动重试。";
+        renderDrillSession();
+      });
+    });
+  }
+
+  if (drillClearBtn){
+    drillClearBtn.addEventListener("click", function(){
+      drillSession = null;
+      drillBackfillMsg = "";
+      saveDrillSession();
+      renderDrillSession();
+    });
+  }
+
+  if (drillSessionBox){
+    drillSessionBox.addEventListener("click", function(ev){
+      var bfBtn = ev.target.closest("#drillBackfillBtn");
+      if (bfBtn){
+        var inp = document.getElementById("drillBackfillInput");
+        var txt = inp ? inp.value.trim() : "";
+        if (!txt || !drillSession){ return; }
+        var mLine = txt.match(/【\s*回填\s*】([^\n]+)/);
+        var scanTxt = mLine ? mLine[1] : txt;
+        var re = /(?:#|题\s*)(\d{1,2})\s*[:：]\s*(\d{1,3})/g;
+        var m;
+        var updates = [];
+        var seenSlots = {};
+        while ((m = re.exec(scanTxt)) !== null){
+          var slotNum = parseInt(m[1], 10);
+          var scoreNum = parseInt(m[2], 10);
+          if (slotNum >= 1 && scoreNum >= 0 && scoreNum <= 100 && !seenSlots[slotNum]){
+            var it = drillSession.items.find(function(x){ return x.slot === slotNum; });
+            if (it && recordCardDrillScore(it.cardId, scoreNum, it)){
+              seenSlots[slotNum] = true;
+              updates.push("#" + slotNum + "→" + scoreNum + "分");
+            }
+          }
+        }
+        if (updates.length){
+          drillBackfillMsg = "✅ 已回填 " + updates.length + " 题：" + updates.join("，");
+          renderHypos();
+        } else {
+          drillBackfillMsg = "未识别到 #1:55 格式的分数，请检查粘贴内容或直接点上方快捷按钮。";
+          renderDrillSession();
+        }
+        return;
+      }
+
+      var qBtn = ev.target.closest("[data-dact]");
+      if (!qBtn || !drillSession) return;
+      var row = qBtn.closest("[data-dslot]");
+      if (!row) return;
+      var slot = parseInt(row.getAttribute("data-dslot"), 10);
+      var item = drillSession.items.find(function(x){ return x.slot === slot; });
+      if (!item) return;
+      var act = qBtn.getAttribute("data-dact");
+      if (act === "score"){
+        var val = parseInt(qBtn.getAttribute("data-val"), 10);
+        if (recordCardDrillScore(item.cardId, val, item)){
+          drillBackfillMsg = "✅ #" + slot + " 已记录 " + val + " 分";
+          renderHypos();
+        }
+      } else if (act === "save_custom"){
+        var cInp = row.querySelector('[data-dinput="custom"]');
+        var cv = cInp ? parseInt(cInp.value, 10) : NaN;
+        if (isNaN(cv) || cv < 0 || cv > 100){
+          drillBackfillMsg = "请输入 0～100 之间的分数。";
+          renderDrillSession();
+          return;
+        }
+        if (recordCardDrillScore(item.cardId, cv, item)){
+          drillBackfillMsg = "✅ #" + slot + " 已记录 " + cv + " 分";
+          renderHypos();
+        }
+      }
     });
   }
 
@@ -6030,6 +6411,7 @@
          +     '<div class="meta-left">'
          +       ''
          +       (h.tag ? '<button type="button" class="tag-pill" data-hact="review_tag" data-tag="' + esc(h.tag) + '" title="点击进入「#' + esc(h.tag) + '」专题总复习">#' + esc(h.tag) + '</button>' : '')
+         +       (function(){ var dr = normalizeDrill(h.drill); if (!dr.count) return '<span class="drill-pill" title="尚未进行 AI 演练，抽题时优先级最高">🎯 待演练</span>'; var sc = dr.lastScore !== null ? dr.lastScore : 0; var cls = sc < 60 ? "low" : (sc < 80 ? "mid" : "high"); var dt = dr.lastAt ? (" · 最近 " + dateTimeOf(dr.lastAt)) : ""; return '<span class="drill-pill ' + cls + '" title="AI 演练已做 ' + dr.count + ' 次' + dt + '">🎯 ' + sc + '分·' + dr.count + '次</span>'; })()
          +       ((hasLineageRelatives(h) ? '<button type="button" class="ver-pill" data-hact="lineage" title="查看迭代进化史">v' + (h.version || 1) + '</button>' : '<span class="ver-pill">v' + (h.version || 1) + '</span>') + '<button type="button" class="ver-pill" data-hact="copy_lineage" title="复制本卡或整条迭代进化链发给 AI 分析" style="background:var(--indigo-soft);border-color:var(--indigo-line);color:var(--indigo)">📋 进化链</button>')
          +       ((h.cardLossStreak || 0) >= 2 && cardPendingCnt === 0 ? '<span class="promise-kept-pill insecure" title="连续食言让这张卡感到不安，给它一次赴约吧">🥀 缺乏安全感</span>' : '')
          +       (isLonging && (h.cardLossStreak || 0) < 2 ? '<span class="promise-kept-pill longing" title="超过 7 天没陪这张核心卡了">🫧 ' + daysSilent + '天未见·想你</span>' : '')
@@ -6119,8 +6501,10 @@
         return true;
       }).sort(compareHypos);
       if (activeHypoCount) activeHypoCount.textContent = displayList.length + " 条专题卡片";
+      if (typeof renderDrillSession === "function") renderDrillSession();
     } else {
       if (reviewDeckBanner) reviewDeckBanner.hidden = true;
+      if (typeof renderDrillSession === "function") renderDrillSession();
       if (mainSecTitle) mainSecTitle.textContent = "待验证场景假设";
       displayList = allActive.filter(function(h){
         return true;
@@ -8845,6 +9229,7 @@
       noteSearchHistory: noteSearchHistory,
       promptData: promptData,
       hypotheses: hypos,
+      drillSession: drillSession,
       deletedHypoIds: deletedHypoIds,
       notesData: notesData,
       noteImages: noteImages,
